@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import katex from 'katex';
 import { modules, chapterNames } from '../src/data/modules';
 import { glossary } from '../src/data/glossary';
+import { FIGURE_TABLE } from '../src/data/figures';
 import { buildUsecaseHtml } from '../src/data/usecaseGuide';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
@@ -344,7 +345,7 @@ const FIGURES: Record<string, string> = {
 
 function stripMarkdownSegment(text: string): string {
   return text
-    .replace(/\[\[([a-z0-9-]+)\]\]/g, (_m, k) => FIGURES[k] || '')
+    .replace(/\[\[([a-z0-9-]+)\]\]/g, (_m, k) => FIGURES[k] || FIGURE_TABLE[k] || '')
     .replace(/\[([^\]\n]+)\]\([^)\n]+\)/g, '$1') // [ラベル](URL) → ラベルだけ残す
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/\*\*(.*?)\*\*/g, '$1')
