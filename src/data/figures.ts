@@ -79,11 +79,98 @@ function varianceSquaresSvg(): string {
   </svg>`;
 }
 
+// 1.2 節1：変数の種類から、使うグラフへの分かれ道（記号は各グラフの形の見本）
+function chartChoiceSvg(): string {
+  const box = (x: number, y: number, w: number, h: number, label: string, color: string) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${color}" fill-opacity="0.12" stroke="${color}" stroke-width="1.5" /><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${color}">${label}</text>`;
+  const icon = (kind: string, x: number, y: number, c: string) => {
+    if (kind === 'bar') return [0, 1, 2].map((i) => `<rect x="${x + i * 8}" y="${y + 12 - [8, 12, 5][i]}" width="6" height="${[8, 12, 5][i]}" fill="${c}" />`).join('');
+    if (kind === 'pie') return `<circle cx="${x + 11}" cy="${y + 7}" r="7" fill="none" stroke="${c}" stroke-width="1.5" /><path d="M${x + 11} ${y + 7} L${x + 11} ${y} A7 7 0 0 1 ${x + 18} ${y + 7} Z" fill="${c}" />`;
+    if (kind === 'hist') return [0, 1, 2, 3].map((i) => `<rect x="${x + i * 6}" y="${y + 12 - [4, 9, 12, 6][i]}" width="6" height="${[4, 9, 12, 6][i]}" fill="${c}" fill-opacity="0.75" stroke="#fff" stroke-width="0.6" />`).join('');
+    if (kind === 'line') return `<polyline points="${x},${y + 11} ${x + 7},${y + 5} ${x + 14},${y + 8} ${x + 22},${y}" fill="none" stroke="${c}" stroke-width="2" />`;
+    return [[0, 10], [6, 7], [11, 8], [16, 3], [22, 1]].map(([dx, dy]) => `<circle cx="${x + dx + 1}" cy="${y + dy}" r="2" fill="${c}" />`).join('');
+  };
+  const row = (x: number, y: number, kind: string, ask: string, name: string, c: string) =>
+    `${icon(kind, x, y - 8, c)}<text x="${x + 32}" y="${y + 2}" font-size="11" fill="#615d59">${ask}</text><text x="${x + 32}" y="${y + 17}" font-size="11.5" font-weight="700" fill="${c}">→ ${name}</text>`;
+  return `<svg viewBox="0 0 360 252" role="img" aria-label="グラフ選びの分かれ道：質的変数なら件数の比較は棒グラフ、割合は円グラフ。量的変数なら分布の形はヒストグラム、時間の流れは折れ線、2変数の関係は散布図" class="g2-fig-svg">
+    ${box(110, 6, 140, 28, 'データは何の種類？', INK)}
+    <line x1="180" y1="34" x2="180" y2="44" stroke="${GRAY}" stroke-width="1.5" /><line x1="86" y1="44" x2="274" y2="44" stroke="${GRAY}" stroke-width="1.5" />
+    <line x1="86" y1="44" x2="86" y2="54" stroke="${GRAY}" stroke-width="1.5" /><line x1="274" y1="44" x2="274" y2="54" stroke="${GRAY}" stroke-width="1.5" />
+    ${box(8, 54, 156, 40, '質的（血液型・県名）', ORANGE)}
+    ${box(196, 54, 156, 40, '量的（点数・身長）', TEAL)}
+    ${row(10, 124, 'bar', '件数を比べたい', '棒グラフ', ORANGE)}
+    ${row(10, 170, 'pie', '割合を見たい', '円グラフ', ORANGE)}
+    ${row(198, 124, 'hist', '散らばりを見たい', 'ヒストグラム', TEAL)}
+    ${row(198, 170, 'line', '時間の流れを見たい', '折れ線', TEAL)}
+    ${row(198, 216, 'dots', '2つの量の関係を見たい', '散布図', TEAL)}
+  </svg>`;
+}
+
+// 1.2 節2：同じ100人の点数を、階級幅2点・10点・50点で描き分ける
+function histogramBinsSvg(): string {
+  let a = 20261208;
+  const rnd = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const scores: number[] = [];
+  while (scores.length < 100) {
+    const g = Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+    const v = Math.round(58 + 15 * g);
+    if (v >= 0 && v <= 99) scores.push(v);
+  }
+  const panel = (w: number, top: number, title: string, note: string, color: string) => {
+    const n = Math.ceil(100 / w);
+    const counts = new Array(n).fill(0);
+    scores.forEach((v) => counts[Math.floor(v / w)]++);
+    const mx = Math.max(...counts);
+    const base = top + 70;
+    const bw = 320 / n;
+    const bars = counts
+      .map((c, i) => `<rect x="${(20 + i * bw).toFixed(1)}" y="${(base - (c / mx) * 52).toFixed(1)}" width="${bw.toFixed(1)}" height="${((c / mx) * 52).toFixed(1)}" fill="${color}" fill-opacity="0.7" stroke="#fff" stroke-width="${n > 20 ? 0.5 : 1}" />`)
+      .join('');
+    return `<text x="14" y="${top + 8}" font-size="11.5" font-weight="700" fill="${INK}">${title}</text><text x="346" y="${top + 8}" text-anchor="end" font-size="11" fill="#615d59">${note}</text>${bars}<line x1="20" y1="${base}" x2="340" y2="${base}" stroke="${GRAY}" />`;
+  };
+  const ticks = [0, 50, 100].map((v) => `<text x="${20 + v * 3.2 - (v === 100 ? 6 : 0)}" y="251" text-anchor="middle" font-size="11" fill="#615d59">${v}</text>`).join('');
+  return `<svg viewBox="0 0 360 262" role="img" aria-label="同じ100人の試験点数を、階級幅2点・10点・50点で描いたヒストグラム。2点だとぎざぎざで形が分からず、10点だと山の形が見え、50点だと2本だけで形が消える" class="g2-fig-svg">
+    ${panel(2, 4, '階級幅 2点', 'ぎざぎざで形が見えない', GRAY)}
+    ${panel(10, 90, '階級幅 10点', '山の形が見える', TEAL)}
+    ${panel(50, 176, '階級幅 50点', '2本だけで形が消える', ORANGE)}
+    ${ticks}<text x="352" y="251" text-anchor="end" font-size="11" fill="#615d59">点</text>
+  </svg>`;
+}
+
+// 1.2 節4：擬相関。気温が、アイス売上と水難事故の両方を押し上げている
+function spuriousSvg(): string {
+  const node = (x: number, y: number, w: number, label: string, c: string) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="30" rx="6" fill="${c}" fill-opacity="0.13" stroke="${c}" stroke-width="1.5" /><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">${label}</text>`;
+  return `<svg viewBox="0 0 360 214" role="img" aria-label="擬相関：気温が上がるとアイス売上も水難事故も増えるので、アイス売上と水難事故に相関が出る。気温の影響をそろえると相関は0に近づく" class="g2-fig-svg">
+    <defs><marker id="g2sp-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${TEAL}" /></marker></defs>
+    ${node(120, 8, 120, '気温（交絡変数）', TEAL)}
+    <line x1="150" y1="40" x2="82" y2="96" stroke="${TEAL}" stroke-width="2" marker-end="url(#g2sp-a)" />
+    <line x1="210" y1="40" x2="278" y2="96" stroke="${TEAL}" stroke-width="2" marker-end="url(#g2sp-a)" />
+    <text x="96" y="62" text-anchor="end" font-size="11" fill="#615d59">暑いと増える</text>
+    <text x="264" y="62" font-size="11" fill="#615d59">暑いと増える</text>
+    ${node(14, 100, 136, 'アイス売上', ORANGE)}
+    ${node(210, 100, 136, '水難事故', ORANGE)}
+    <line x1="150" y1="115" x2="210" y2="115" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="4 4" />
+    <text x="180" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="${ORANGE}">見かけの相関 r &gt; 0</text>
+    <text x="180" y="167" text-anchor="middle" font-size="11" fill="#615d59">（直接の原因ではない）</text>
+    <line x1="30" y1="178" x2="330" y2="178" stroke="${GRAY}" stroke-dasharray="2 3" />
+    <text x="180" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">気温をそろえて見る（偏相関）と ≈ 0</text>
+  </svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
   'f-center-lines': fig(centerLinesSvg(), '年収（万円）10人の例。最頻値は300、中央値は425、平均は605。2000万円の1人が平均だけを右へ大きく引き上げます。'),
   'f-variance-squares': fig(varianceSquaresSvg(), '点数 3・5・7・9・11 の5人。各人の偏差を一辺とする正方形の面積を足し、n−1 で割ったものが不偏分散です。'),
+  'f-chart-choice': fig(chartChoiceSvg(), '質的変数は棒グラフか円グラフ、量的変数はヒストグラム・折れ線・散布図。何を見たいかで選びます。'),
+  'f-histogram-bins': fig(histogramBinsSvg(), '同じ100人の試験点数。階級の幅を変えるだけで、見える形が変わります。本文の例は10点幅です。'),
+  'f-spurious': fig(spuriousSvg(), '気温が両方を押し上げるので、アイスと水難事故は一緒に増えて見えます。気温をそろえると、この相関は消えます。'),
 };
 
 export const FIGURE_TAG = /\[\[f-[a-z0-9-]+\]\]/;
