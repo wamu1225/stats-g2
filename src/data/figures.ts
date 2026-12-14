@@ -163,9 +163,79 @@ function spuriousSvg(): string {
   </svg>`;
 }
 
+// 1.3 節1：数学と英語の素点を、同じ z の物差しに載せる（旧 [[zscore]] は文字が小さかったので作り直し）
+function zscoreLaneSvg(): string {
+  const X = (z: number) => 150 + z * 54;
+  const lane = (y: number, title: string, mean: number, sd: number, value: number, color: string) => {
+    const ticks = [-2, -1, 0, 1, 2]
+      .map((z) => `<line x1="${X(z)}" y1="${y}" x2="${X(z)}" y2="${y + 5}" stroke="${GRAY}" /><text x="${X(z)}" y="${y + 19}" text-anchor="middle" font-size="11" fill="#615d59">${mean + z * sd}</text>`)
+      .join('');
+    const z = (value - mean) / sd;
+    return `<text x="8" y="${y - 30}" font-size="12" font-weight="700" fill="${color}">${title}</text>
+    <line x1="30" y1="${y}" x2="300" y2="${y}" stroke="${GRAY}" stroke-width="1.5" />${ticks}
+    <circle cx="${X(z)}" cy="${y}" r="5.5" fill="${color}" /><text x="${X(z)}" y="${y - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}">${value}点</text>`;
+  };
+  const zt = [-2, -1, 0, 1, 2]
+    .map((z) => `<line x1="${X(z)}" y1="186" x2="${X(z)}" y2="191" stroke="${GRAY}" /><text x="${X(z)}" y="205" text-anchor="middle" font-size="11" fill="#615d59">${z > 0 ? '+' + z : z}</text>`)
+    .join('');
+  return `<svg viewBox="0 0 330 240" role="img" aria-label="数学（平均60・SD10）の80点と英語（平均70・SD5）の75点を、同じz得点の物差しに載せる。数学はz=2、英語はz=1で、数学の方が相対的に上" class="g2-fig-svg">
+    ${lane(52, '数学（平均60・SD10）', 60, 10, 80, TEAL)}
+    ${lane(116, '英語（平均70・SD5）', 70, 5, 75, ORANGE)}
+    <line x1="${X(2)}" y1="76" x2="${X(2)}" y2="104" stroke="${TEAL}" stroke-dasharray="3 3" /><line x1="${X(2)}" y1="144" x2="${X(2)}" y2="180" stroke="${TEAL}" stroke-dasharray="3 3" />
+    <line x1="${X(1)}" y1="144" x2="${X(1)}" y2="180" stroke="${ORANGE}" stroke-dasharray="3 3" />
+    <line x1="30" y1="${186}" x2="300" y2="186" stroke="${GRAY}" stroke-width="1.5" />${zt}
+    <circle cx="${X(2)}" cy="186" r="5.5" fill="${TEAL}" /><circle cx="${X(1)}" cy="186" r="5.5" fill="${ORANGE}" />
+    <text x="${X(2) + 9}" y="190" font-size="12" font-weight="700" fill="${TEAL}">数学 z=2</text>
+    <text x="${X(1) - 9}" y="190" text-anchor="end" font-size="12" font-weight="700" fill="${ORANGE}">英語 z=1</text>
+    <text x="8" y="226" font-size="11" fill="#615d59">z得点（平均からSDいくつ分か）</text>
+  </svg>`;
+}
+
+// 1.3 節2：体重（平均60kg・SD8kg）と小遣い（平均15,000円・SD3,000円）を、平均を1にそろえた帯で比べる
+function cvBandSvg(): string {
+  const X = (r: number) => 165 + (r - 1) * 300;
+  const row = (y: number, title: string, cv: number, lo: string, hi: string, color: string) => {
+    return `<text x="8" y="${y - 12}" font-size="12" font-weight="700" fill="${color}">${title}</text>
+    <line x1="${X(0.65)}" y1="${y + 14}" x2="${X(1.35)}" y2="${y + 14}" stroke="${GRAY}" />
+    <rect x="${X(1 - cv)}" y="${y}" width="${X(1 + cv) - X(1 - cv)}" height="28" fill="${color}" fill-opacity="0.22" stroke="${color}" stroke-width="1.5" />
+    <line x1="${X(1)}" y1="${y - 4}" x2="${X(1)}" y2="${y + 32}" stroke="${INK}" stroke-width="2" />
+    <text x="${X(1 - cv)}" y="${y + 45}" text-anchor="middle" font-size="11" fill="#615d59">${lo}</text>
+    <text x="${X(1 + cv)}" y="${y + 45}" text-anchor="middle" font-size="11" fill="#615d59">${hi}</text>
+    <text x="${X(1)}" y="${y + 62}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}">帯の幅は平均の ±${(cv * 100).toFixed(cv === 0.2 ? 0 : 1)}%</text>`;
+  };
+  return `<svg viewBox="0 0 330 222" role="img" aria-label="平均を1にそろえると、体重のばらつきは平均の±13.3%、小遣いは±20%。小遣いの方が相対的にばらついている" class="g2-fig-svg">
+    ${row(30, '成人の体重（平均60kg・SD8kg）', 8 / 60, '52kg', '68kg', TEAL)}
+    ${row(140, '大学生の小遣い（平均1.5万円・SD0.3万円）', 0.2, '1.2万', '1.8万', ORANGE)}
+    <text x="${X(1)}" y="217" text-anchor="middle" font-size="11" fill="#615d59">黒線＝平均（どちらも 1 にそろえた）</text>
+  </svg>`;
+}
+
+// 1.3 節3：同じ売上でも、基準年を変えると指数が変わる
+function indexBaseSvg(): string {
+  const panel = (x0: number, title: string, a: number, b: number, labA: string, labB: string) => {
+    const base = 150;
+    const h = (v: number) => (v / 130) * 92;
+    const bar = (x: number, v: number, lab: string, year: string, color: string) =>
+      `<rect x="${x}" y="${base - h(v)}" width="50" height="${h(v)}" fill="${color}" fill-opacity="0.75" />
+      <text x="${x + 25}" y="${base - h(v) - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${lab}</text>
+      <text x="${x + 25}" y="${base + 16}" text-anchor="middle" font-size="11" fill="#615d59">${year}</text>`;
+    return `<text x="${x0}" y="22" font-size="12" font-weight="700" fill="${INK}">${title}</text>
+    <line x1="${x0 - 4}" y1="${base}" x2="${x0 + 136}" y2="${base}" stroke="${GRAY}" />
+    ${bar(x0 + 6, a, labA, '2020年', GRAY)}${bar(x0 + 76, b, labB, '2024年', TEAL)}`;
+  };
+  return `<svg viewBox="0 0 330 200" role="img" aria-label="売上1,000万円（2020年）と1,300万円（2024年）。2020年を基準にすると指数は100と130、2024年を基準にすると約76.9と100。棒の形は同じで、指数の数字だけが変わる" class="g2-fig-svg">
+    ${panel(14, '基準＝2020年', 100, 130, '100', '130')}
+    ${panel(180, '基準＝2024年', 76.9, 100, '76.9', '100')}
+    <text x="165" y="190" text-anchor="middle" font-size="11" fill="#615d59">売上は同じ（1,000万円→1,300万円）。基準だけを替えた</text>
+  </svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
+  'f-zscore': fig(zscoreLaneSvg(), '数学80点（平均60・SD10）と英語75点（平均70・SD5）。素点の目盛りは別々でも、z得点の物差しに載せると並べて比べられます。数学は平均から2SD上（z=2）、英語は1SD上（z=1）です。'),
+  'f-cv-band': fig(cvBandSvg(), '平均を1にそろえると、帯の幅がそのまま変動係数です。単位（kgと円）が違っても、帯の広い小遣いの方が相対的にばらついています。'),
+  'f-index-base': fig(indexBaseSvg(), '棒の高さは同じ。基準にした年を100として読み替えるので、基準を変えると同じデータでも指数が変わります。'),
   'f-center-lines': fig(centerLinesSvg(), '年収（万円）10人の例。最頻値は300、中央値は425、平均は605。2000万円の1人が平均だけを右へ大きく引き上げます。'),
   'f-variance-squares': fig(varianceSquaresSvg(), '点数 3・5・7・9・11 の5人。各人の偏差を一辺とする正方形の面積を足し、n−1 で割ったものが不偏分散です。'),
   'f-chart-choice': fig(chartChoiceSvg(), '質的変数は棒グラフか円グラフ、量的変数はヒストグラム・折れ線・散布図。何を見たいかで選びます。'),
