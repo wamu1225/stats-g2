@@ -77,19 +77,18 @@ export const ExamGuide: React.FC = () => (
     {/* 試験の概要 */}
     <Section title="試験の概要">
       <Row label="実施方式" value="CBT（Computer Based Testing）— 全国のテストセンターで通年受験可" />
-      <Row label="出題形式" value="4〜5肢選択 ＋ 数値入力（半角数字のみ）" />
+      <Row label="出題形式" value="4〜5肢選択（選択肢を選ぶか、正解の番号を入力する）" />
       <Row label="問題数 / 試験時間" value="約35問 / 90分（1問あたり約2.5分）" />
       <Row label="合格基準" value="100点満点中 60点以上" />
-      <Row label="合格率の目安" value="30〜60%台で変動（年度・難易度により差あり）" />
-      <Row label="受験料" value="一般 7,000円 / 学割 5,000円（税込）" />
-      <Row label="電卓" value="持ち込み可（四則演算・ルート・メモリ機能のある一般電卓）" />
-      <Row label="再受験" value="前回受験終了から最短1週間後に可" />
+      <Row label="受験料" value="一般 7,000円 / 学割 5,000円（税込、2026年12月時点）" />
+      <Row label="電卓" value="持ち込み可（四則演算・百分率・平方根が計算できる一般電卓か事務用電卓を1台まで。関数電卓は不可）" />
+      <Row label="再受験" value="前回の試験終了から7日（168時間）以上あければ可" />
       <div style={{ marginTop: '0.75rem', padding: '0.6rem 0.8rem', background: '#f0fdf4', borderRadius: 8, fontSize: '0.8rem', color: '#166534' }}>
         <Lightbulb size={13} style={{ marginRight: 4, verticalAlign: 'middle' }} />
         2級は「統計的な考え方を使いこなせる」レベルを問う試験。公式・計算手順を丸暗記するより、<strong>なぜその式が成り立つのかを理解</strong>することが合格への近道です。
       </div>
       <div style={{ marginTop: '0.6rem', fontSize: '0.75rem', color: '#94a3b8' }}>
-        ※ 受験料・試験形式は変更される場合があります。最新情報は<a href="https://www.toukei-kentei.jp/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>統計検定公式サイト</a>でご確認ください。
+        ※ 受験料・試験形式は変更される場合があります。最新情報は<a href="https://www.toukei-kentei.jp/grade/grade2/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>統計検定公式サイトの2級の頁</a>でご確認ください。
       </div>
     </Section>
 
@@ -137,7 +136,7 @@ export const ExamGuide: React.FC = () => (
         phase="4"
         title="CBT特化対策・総仕上げフェーズ"
         period="直前2週間"
-        body="数値入力問題の端数処理（小数第〇位まで）や電卓のメモリ機能の操作を練習。チートシートで公式を最終確認し、CBTの画面操作（見直しフラグ機能など）に慣れる。"
+        body="電卓の平方根やメモリ機能の操作を練習。チートシートで公式を最終確認し、CBTの画面操作（見直しフラグ機能など）に慣れる。"
       />
     </Section>
 
@@ -161,7 +160,7 @@ export const ExamGuide: React.FC = () => (
 
     {/* 重要出題分野 */}
     <Section title="重要出題分野">
-      <FieldItem priority="最重要" title="正規分布・標準化・信頼区間" detail="z変換・t分布・信頼区間の計算が頻出。標準正規分布表の読み方も必須。配点が高い山場。" />
+      <FieldItem priority="最重要" title="正規分布・標準化・信頼区間" detail="z変換・t分布・信頼区間の計算が頻出。標準正規分布表の読み方も必須。" />
       <FieldItem priority="最重要" title="仮説検定" detail="t検定・カイ二乗検定の手順。p値・有意水準・第1種/第2種の誤りの意味。2択に絞れる問題も多い。" />
       <FieldItem priority="重要" title="確率分布" detail="二項分布・ポアソン分布・正規分布・t分布・カイ二乗分布・F分布の期待値・分散・形状の特徴。" />
       <FieldItem priority="重要" title="回帰分析・分散分析" detail="最小二乗法・決定係数・回帰係数の解釈。F値の構成（郡内変動・郡間変動への分解）も出題される。" />
@@ -174,8 +173,8 @@ export const ExamGuide: React.FC = () => (
       {[
         { icon: '⏱', title: '1問あたり2.5分を意識する', body: '90分・約35問で1問平均2.5分。確実に解ける問題から先に解き、計算に詰まったら見直しフラグを付けて次へ進む。' },
         { icon: '🔢', title: '電卓のメモリ機能を練習する', body: 'M+でメモリ加算、M-でメモリ減算、MRで呼び出し。分散や標準偏差の計算で各項を計算してメモリに足していくと大幅な時間節約になる。' },
-        { icon: '📊', title: '正規分布表の読み方を練習する', body: 'z = 1.96 で95%、z = 2.58 で99%など基本値は暗記。CBTでは別ウィンドウで表が開くため、画面上での視線移動に慣れておく。' },
-        { icon: '💻', title: '数値入力の注意点', body: '数値入力問題は半角数字のみ有効。カンマ（,）を入力すると不正解となる場合があるため要注意。小数点と負符号も半角で入力する。' },
+        { icon: '📊', title: '正規分布表の読み方を練習する', body: 'z = 1.96 で95%、z = 2.58 で99%など基本値は暗記。統計数値表は紙で配られ試験後に回収されるので、画面の問題と手元の表を行き来する練習をしておきます。' },
+        { icon: '💻', title: '解答の入力方法', body: '2級はすべて選択問題です。画面のラジオボタンで選択肢を1つ選ぶ問題と、正解の番号をキーボードで入力する問題があります。' },
       ].map(a => (
         <div key={a.title} style={{ display: 'flex', gap: '0.75rem', padding: '0.5rem 0', borderBottom: '1px solid #f1f5f9' }}>
           <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>{a.icon}</span>
