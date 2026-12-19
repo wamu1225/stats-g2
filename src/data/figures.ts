@@ -342,6 +342,36 @@ function factoryPosteriorSvg(): string {
   </svg>`;
 }
 
+// 6.1 節2：尺度の4水準。下の水準の「できる計算」を積み上げた帯で、上の水準ほど長くなる
+// （12-19 計画4b。旧 [[scaleladder]] は静的HTMLで例の文字が7.5pxだった。viewBox 幅を描画幅316に合わせ、文字11px以上）
+function scaleLadderSvg(): string {
+  const rows = [
+    { name: '名義尺度', ex: '例：血液型・都道府県' },
+    { name: '順序尺度', ex: '例：満足度・順位' },
+    { name: '間隔尺度', ex: '例：摂氏温度・西暦' },
+    { name: '比例尺度', ex: '例：身長・体重' },
+  ];
+  const ops = ['分類する', '大小を比べる', '差を計算', '比を計算'];
+  const seg = 76;
+  const x0 = 6;
+  const out = rows
+    .map((r, i) => {
+      const y = 8 + i * 52;
+      const segs = ops
+        .slice(0, i + 1)
+        .map((op, j) => {
+          const sx = x0 + j * seg;
+          const fillOp = (0.2 + j * 0.22).toFixed(2);
+          const txt = j >= 2 ? '#ffffff' : '#0b5a54';
+          return `<rect x="${sx}" y="${y + 20}" width="${seg - 2}" height="24" rx="4" fill="${TEAL}" fill-opacity="${fillOp}" stroke="${TEAL}" stroke-width="1.2" /><text x="${sx + (seg - 2) / 2}" y="${y + 36}" text-anchor="middle" font-size="11" font-weight="700" fill="${txt}">${op}</text>`;
+        })
+        .join('');
+      return `<text x="${x0}" y="${y + 13}" font-size="12.5" font-weight="800" fill="${INK}">${r.name}</text><text x="${x0 + 62}" y="${y + 13}" font-size="11" fill="#615d59">${r.ex}</text>${segs}`;
+    })
+    .join('');
+  return `<svg viewBox="0 0 316 214" role="img" aria-label="尺度の4水準：名義尺度は分類だけ、順序尺度は大小も、間隔尺度は差も、比例尺度は比も計算できる。上の水準は下の水準の操作をすべて含む" class="g2-fig-svg">${out}</svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
@@ -356,6 +386,7 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-variance-squares': fig(varianceSquaresSvg(), '点数 3・5・7・9・11 の5人。各人の偏差を一辺とする正方形の面積を足し、n−1 で割ったものが不偏分散です。'),
   'f-chart-choice': fig(chartChoiceSvg(), '質的変数は棒グラフか円グラフ、量的変数はヒストグラム・折れ線・散布図。何を見たいかで選びます。'),
   'f-histogram-bins': fig(histogramBinsSvg(), '同じ100人の試験点数。階級の幅を変えるだけで、見える形が変わります。本文の例は10点幅です。'),
+  'f-scale-ladder': fig(scaleLadderSvg(), '帯の1区画が1つの計算です。下の水準でできることは、上の水準でもすべてできます。「180cmは90cmの2倍」と言えるのは、比まで計算できる比例尺度だけです。'),
   'f-spurious': fig(spuriousSvg(), '気温が両方を押し上げるので、アイスと水難事故は一緒に増えて見えます。気温をそろえると、この相関は消えます。'),
 };
 

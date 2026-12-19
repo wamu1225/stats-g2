@@ -243,24 +243,6 @@ function timeseriesSvgG2(): string {
     <text x="${x0 + 172}" y="${y0 + plotH + 19}" font-size="9.5" fill="#0b5a54">移動平均＝トレンド</text>
   </svg>`;
 }
-function scaleladderSvg(): string {
-  const steps = [
-    { name: '名義尺度', ex: '血液型・都道府県', op: '分類できる' },
-    { name: '順序尺度', ex: '満足度・順位', op: '＋ 大小がわかる' },
-    { name: '間隔尺度', ex: '摂氏温度・西暦', op: '＋ 差を計算できる' },
-    { name: '比例尺度', ex: '身長・体重', op: '＋ 比を計算できる' },
-  ];
-  const sw = 78, gap = 4, baseY = 176, unit = 34, x0 = 6;
-  let out = '';
-  steps.forEach((s, i) => {
-    const h = unit * (i + 1), x = x0 + i * (sw + gap), y = baseY - h, op = 0.35 + i * 0.2;
-    out += `<g><rect x="${x}" y="${y}" width="${sw}" height="${h}" rx="5" fill="#0f766e" fill-opacity="${op}" stroke="#0f766e" stroke-width="1.3" />
-      <text x="${x + sw / 2}" y="${y + 16}" text-anchor="middle" font-size="11" font-weight="800" fill="${i >= 2 ? '#ffffff' : '#0b5a54'}">${s.name}</text>
-      <text x="${x + sw / 2}" y="${y + 30}" text-anchor="middle" font-size="8" fill="${i >= 2 ? '#e6f5f2' : '#615d59'}">${s.ex}</text>
-      <text x="${x + sw / 2}" y="${baseY + 13}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0b5a54">${s.op}</text></g>`;
-  });
-  return `<svg viewBox="0 0 336 196" role="img" aria-label="尺度の4水準の階段：名義＜順序＜間隔＜比例、上位ほど使える操作が増える" class="g2-fig-svg">${out}<line x1="${x0}" y1="${baseY}" x2="${x0 + 4 * (sw + gap)}" y2="${baseY}" stroke="#c9c3ba" stroke-width="1" /></svg>`;
-}
 function binomialSvg(): string {
   const nB = 10, pB = 0.3;
   const logFact = (m: number) => { let v = 0; for (let i = 2; i <= m; i++) v += Math.log(i); return v; };
@@ -331,7 +313,6 @@ const FIGURES: Record<string, string> = {
   'twosample': `<figure class="g2-figure">${twosampleSvg()}<figcaption class="g2-fig-cap">2群のデータは分布が重なっているため、平均の差 x̄_B − x̄_A が見かけ上あっても「たまたま」かもしれない。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ_A ≠ μ_B）を判断する。重なりが大きく差が小さいほど、有意と言いにくくなる。</figcaption></figure>`,
   'sampling': `<figure class="g2-figure">${samplingSvg()}<figcaption class="g2-fig-cap"><strong>単純無作為抽出</strong>は母集団全体から等確率でばらばらに選ぶ。<strong>層化抽出</strong>は母集団を似た者どうしの層（例：年代）に分け、各層から選ぶことで偏りを抑える。<strong>クラスター抽出</strong>は母集団を集団（例：学校・地区）に分け、選ばれた集団を丸ごと調べる（コストは低いが精度は下がりやすい）。</figcaption></figure>`,
   'timeseries': `<figure class="g2-figure">${timeseriesSvgG2()}<figcaption class="g2-fig-cap">生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。各点を「前後数点の平均」に置きかえる移動平均（ティール）を取ると、ノイズが打ち消し合ってなめらかになり、右肩上がりのトレンドがはっきり見える。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。</figcaption></figure>`,
-  'scaleladder': `<figure class="g2-figure">${scaleladderSvg()}<figcaption class="g2-fig-cap">尺度は名義＜順序＜間隔＜比例の順に「できる計算」が増える階段。上位の尺度は下位の操作をすべて含む。名義は分類だけ、順序は大小、間隔はさらに差、比例は差に加えて比まで意味を持つ（「180cmは90cmの2倍」と言えるのは比例尺度だけ）。</figcaption></figure>`,
   'venn': `<figure class="g2-figure"><svg viewBox="0 0 320 172" role="img" aria-label="加法定理のベン図：A∪B は A と B を足して重なり A∩B を引く" class="g2-fig-svg">
     <circle cx="124" cy="84" r="62" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="1.8" /><circle cx="196" cy="84" r="62" fill="#dd5b2a" fill-opacity="0.14" stroke="#dd5b2a" stroke-width="1.8" />
     <text x="86" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#0b5a54">A</text><text x="234" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#b8461c">B</text>
