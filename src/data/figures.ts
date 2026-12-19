@@ -342,6 +342,35 @@ function factoryPosteriorSvg(): string {
   </svg>`;
 }
 
+// 2.2 節3：1000人の自然頻度で数える陽性適中率（12-19 計画4bの続き。旧 [[ppv]] は静的HTMLで「真陽性」が7.9pxだった。viewBox 幅316・文字11px以上）
+function ppvCountSvg(): string {
+  const box = (x: number, y: number, w: number, label: string, fill: string, stroke: string, color: string, op = '1') =>
+    `<rect x="${x}" y="${y}" width="${w}" height="24" rx="4" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="1.2" /><text x="${x + w / 2}" y="${y + 16.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${color}">${label}</text>`;
+  const edge = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c9c3ba" stroke-width="1.2" />`;
+  const barX = 24, barW = 268, barY = 198, tp = 9, fp = 50;
+  const tpW = (tp / (tp + fp)) * barW;
+  return `<svg viewBox="0 0 316 278" role="img" aria-label="1000人の自然頻度で見る陽性適中率：病気10人のうち陽性9人、健康990人のうち陽性50人。陽性59人のうち本当に病気は9人で、PPVは約15%" class="g2-fig-svg">
+    <text x="158" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">有病率1%・感度90%・特異度95%を1000人で</text>
+    ${edge(158, 48, 82, 70)}${edge(158, 48, 234, 70)}
+    ${box(126, 24, 64, '1000人', TEAL, TEAL, '#0b5a54', '0.1')}
+    ${box(36, 70, 92, '病気 10人', TEAL, TEAL, '#0b5a54', '0.1')}
+    ${box(188, 70, 92, '健康 990人', '#efe9e1', '#c9c3ba', '#615d59')}
+    ${edge(82, 94, 56, 118)}${edge(82, 94, 110, 118)}${edge(234, 94, 208, 118)}${edge(234, 94, 272, 118)}
+    ${box(24, 118, 64, '陽性 9', TEAL, '#0b5a54', '#ffffff')}
+    <text x="110" y="134.5" text-anchor="middle" font-size="11.5" fill="#615d59">陰性 1</text>
+    ${box(176, 118, 64, '陽性 50', ORANGE, '#b8461c', '#ffffff')}
+    <text x="276" y="134.5" text-anchor="middle" font-size="11.5" fill="#615d59">陰性 940</text>
+    <text x="56" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">真陽性</text>
+    <text x="208" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#b8461c">偽陽性</text>
+    <text x="158" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">陽性は合計 59人。その内訳は？</text>
+    <rect x="${barX}" y="${barY}" width="${tpW.toFixed(1)}" height="24" fill="${TEAL}" /><rect x="${(barX + tpW).toFixed(1)}" y="${barY}" width="${(barW - tpW).toFixed(1)}" height="24" fill="${ORANGE}" /><rect x="${barX}" y="${barY}" width="${barW}" height="24" fill="none" stroke="${GRAY}" stroke-width="1" />
+    <text x="${(barX + tpW / 2).toFixed(1)}" y="${barY + 16.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">9</text>
+    <text x="${(barX + tpW + (barW - tpW) / 2).toFixed(1)}" y="${barY + 16.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">偽陽性 50</text>
+    <text x="158" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#0b5a54">PPV ＝ 9 ÷ 59 ≈ 15%</text>
+    <text x="158" y="268" text-anchor="middle" font-size="11" fill="#615d59">陽性でも 85% は病気ではない</text>
+  </svg>`;
+}
+
 // 6.1 節2：尺度の4水準。下の水準の「できる計算」を積み上げた帯で、上の水準ほど長くなる
 // （12-19 計画4b。旧 [[scaleladder]] は静的HTMLで例の文字が7.5pxだった。viewBox 幅を描画幅316に合わせ、文字11px以上）
 function scaleLadderSvg(): string {
@@ -386,6 +415,7 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-variance-squares': fig(varianceSquaresSvg(), '点数 3・5・7・9・11 の5人。各人の偏差を一辺とする正方形の面積を足し、n−1 で割ったものが不偏分散です。'),
   'f-chart-choice': fig(chartChoiceSvg(), '質的変数は棒グラフか円グラフ、量的変数はヒストグラム・折れ線・散布図。何を見たいかで選びます。'),
   'f-histogram-bins': fig(histogramBinsSvg(), '同じ100人の試験点数。階級の幅を変えるだけで、見える形が変わります。本文の例は10点幅です。'),
+  'f-ppv-count': fig(ppvCountSvg(), '確率でなく人数で数えます。病気の10人の9割が陽性で9人、健康な990人の5%が陽性で約50人。陽性59人のうち本当に病気なのは9人だけなので、陽性適中率は約15%です。'),
   'f-scale-ladder': fig(scaleLadderSvg(), '帯の1区画が1つの計算です。下の水準でできることは、上の水準でもすべてできます。「180cmは90cmの2倍」と言えるのは、比まで計算できる比例尺度だけです。'),
   'f-spurious': fig(spuriousSvg(), '気温が両方を押し上げるので、アイスと水難事故は一緒に増えて見えます。気温をそろえると、この相関は消えます。'),
 };

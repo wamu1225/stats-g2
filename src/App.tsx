@@ -175,7 +175,7 @@ function App() {
 
   const parseInlineContent = useCallback((text: string): React.ReactNode => {
     function parseInline(t: string): React.ReactNode {
-      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[term:.*?\]\][\s\S]*?\[\[\/term\]\]|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[boxplot\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[lorenz\]\]|\[\[correlation\]\]|\[\[zscore\]\]|\[\[ppv\]\]|\[\[venn\]\]|\[\[binomial\]\]|\[\[timeseries\]\]|\[\[twosample\]\]|\[\[sampling\]\]|\[\[vartransform\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
+      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[term:.*?\]\][\s\S]*?\[\[\/term\]\]|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[boxplot\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[lorenz\]\]|\[\[correlation\]\]|\[\[zscore\]\]|\[\[venn\]\]|\[\[binomial\]\]|\[\[timeseries\]\]|\[\[twosample\]\]|\[\[sampling\]\]|\[\[vartransform\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
       const parts = t.split(regex);
       return (
         <>
@@ -642,55 +642,6 @@ function App() {
                   </svg>
                   <figcaption className="g2-fig-cap">
                     平均も散らばりも違う数学（平均60・SD10）と英語（平均70・SD5）は、素点のままでは比べられない。各得点を z ＝ (得点 − 平均) ÷ SD に変換すると、どちらも「平均0・SD1」の共通の物差しに載る。数学80点は平均から2SD上（z=2）、英語75点は1SD上（z=1）なので、相対的には数学の方が上だとわかる。
-                  </figcaption>
-                </figure>
-              );
-            }
-            if (part === '[[ppv]]') {
-              // natural-frequency tree: 1000 people, prevalence 1%, sens 90%, spec 95%
-              const barX = 40, barW = 280, barY = 208, barH = 22;
-              const tp = 9, fp = 50, total = tp + fp; // 59 positives
-              const tpW = (tp / total) * barW;
-              return (
-                <figure key={key} className="g2-figure">
-                  <svg viewBox="0 0 360 276" role="img" aria-label="1000人の自然頻度で見る陽性適中率：陽性59人のうち本当に病気は9人でPPV約15%" className="g2-fig-svg">
-                    <text x={180} y={13} textAnchor="middle" fontSize={11} fontWeight={700} fill="#33302c">有病率1%・感度90%・特異度95% を1000人で考える</text>
-                    {/* root */}
-                    <rect x={150} y={22} width={60} height={22} rx={4} fill="#0f766e" fillOpacity={0.1} stroke="#0f766e" strokeWidth={1.2} />
-                    <text x={180} y={37} textAnchor="middle" fontSize={11} fontWeight={700} fill="#0b5a54">1000人</text>
-                    {/* branches to disease/healthy */}
-                    <line x1={180} y1={44} x2={96} y2={66} stroke="#c9c3ba" strokeWidth={1.2} />
-                    <line x1={180} y1={44} x2={264} y2={66} stroke="#c9c3ba" strokeWidth={1.2} />
-                    <rect x={54} y={66} width={84} height={22} rx={4} fill="#0f766e" fillOpacity={0.1} stroke="#0f766e" strokeWidth={1.2} />
-                    <text x={96} y={81} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#0b5a54">病気 10人</text>
-                    <rect x={222} y={66} width={84} height={22} rx={4} fill="#efe9e1" stroke="#c9c3ba" strokeWidth={1.2} />
-                    <text x={264} y={81} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#615d59">健康 990人</text>
-                    {/* leaves */}
-                    <line x1={96} y1={88} x2={70} y2={110} stroke="#c9c3ba" strokeWidth={1} />
-                    <line x1={96} y1={88} x2={122} y2={110} stroke="#c9c3ba" strokeWidth={1} />
-                    <line x1={264} y1={88} x2={238} y2={110} stroke="#c9c3ba" strokeWidth={1} />
-                    <line x1={264} y1={88} x2={290} y2={110} stroke="#c9c3ba" strokeWidth={1} />
-                    <rect x={44} y={110} width={52} height={20} rx={3} fill="#0f766e" stroke="#0b5a54" strokeWidth={1} />
-                    <text x={70} y={124} textAnchor="middle" fontSize={10} fontWeight={700} fill="#ffffff">陽性 9</text>
-                    <text x={122} y={124} textAnchor="middle" fontSize={10} fill="#615d59">陰性 1</text>
-                    <rect x={212} y={110} width={52} height={20} rx={3} fill="#dd5b2a" stroke="#b8461c" strokeWidth={1} />
-                    <text x={238} y={124} textAnchor="middle" fontSize={10} fontWeight={700} fill="#ffffff">陽性 50</text>
-                    <text x={294} y={124} textAnchor="middle" fontSize={10} fill="#615d59">陰性 940</text>
-                    {/* true vs false positive labels */}
-                    <text x={70} y={144} textAnchor="middle" fontSize={9} fill="#0b5a54">真陽性</text>
-                    <text x={238} y={144} textAnchor="middle" fontSize={9} fill="#b8461c">偽陽性</text>
-                    {/* punchline bar */}
-                    <text x={180} y={172} textAnchor="middle" fontSize={11} fontWeight={700} fill="#33302c">陽性は合計 59人。その内訳は？</text>
-                    <rect x={barX} y={barY} width={tpW} height={barH} fill="#0f766e" />
-                    <rect x={barX + tpW} y={barY} width={barW - tpW} height={barH} fill="#dd5b2a" />
-                    <rect x={barX} y={barY} width={barW} height={barH} fill="none" stroke="#8a857e" strokeWidth={1} />
-                    <text x={barX + tpW / 2} y={barY + 15} textAnchor="middle" fontSize={10} fontWeight={700} fill="#ffffff">9</text>
-                    <text x={barX + tpW + (barW - tpW) / 2} y={barY + 15} textAnchor="middle" fontSize={10} fontWeight={700} fill="#ffffff">偽陽性 50</text>
-                    <text x={180} y={252} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#0b5a54">PPV ＝ 9 / 59 ≈ 15%</text>
-                    <text x={180} y={268} textAnchor="middle" fontSize={9.5} fill="#615d59">陽性でも 85% は病気ではない</text>
-                  </svg>
-                  <figcaption className="g2-fig-cap">
-                    感度・特異度が高くても、有病率が低いと陽性の大半が偽陽性になる（基本率の誤謬）。1000人のうち病気は10人で、その9割＝9人が陽性（真陽性）。一方で健康な990人の5%＝約50人も陽性になる（偽陽性）。陽性は合わせて59人だが、本当に病気なのは9人だけ。だから陽性適中率 PPV は 9/59 ≈ 15% にとどまる。確率でなく「実際の人数」で数えると直感がつかみやすい。
                   </figcaption>
                 </figure>
               );

@@ -284,26 +284,6 @@ function zscoreSvg(): string {
     <text x="180" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#33302c">同じ土俵なら 数学80(z=2) の方が相対的に上</text>
   </svg>`;
 }
-function ppvSvgG2(): string {
-  const barX = 40, barW = 280, barY = 208, barH = 22, tp = 9, fp = 50, total = tp + fp;
-  const tpW = (tp / total) * barW;
-  return `<svg viewBox="0 0 360 276" role="img" aria-label="1000人の自然頻度で見る陽性適中率：陽性59人のうち本当に病気は9人でPPV約15%" class="g2-fig-svg">
-    <text x="180" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">有病率1%・感度90%・特異度95% を1000人で考える</text>
-    <rect x="150" y="22" width="60" height="22" rx="4" fill="#0f766e" fill-opacity="0.1" stroke="#0f766e" stroke-width="1.2" /><text x="180" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">1000人</text>
-    <line x1="180" y1="44" x2="96" y2="66" stroke="#c9c3ba" stroke-width="1.2" /><line x1="180" y1="44" x2="264" y2="66" stroke="#c9c3ba" stroke-width="1.2" />
-    <rect x="54" y="66" width="84" height="22" rx="4" fill="#0f766e" fill-opacity="0.1" stroke="#0f766e" stroke-width="1.2" /><text x="96" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0b5a54">病気 10人</text>
-    <rect x="222" y="66" width="84" height="22" rx="4" fill="#efe9e1" stroke="#c9c3ba" stroke-width="1.2" /><text x="264" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="#615d59">健康 990人</text>
-    <line x1="96" y1="88" x2="70" y2="110" stroke="#c9c3ba" stroke-width="1" /><line x1="96" y1="88" x2="122" y2="110" stroke="#c9c3ba" stroke-width="1" /><line x1="264" y1="88" x2="238" y2="110" stroke="#c9c3ba" stroke-width="1" /><line x1="264" y1="88" x2="290" y2="110" stroke="#c9c3ba" stroke-width="1" />
-    <rect x="44" y="110" width="52" height="20" rx="3" fill="#0f766e" stroke="#0b5a54" stroke-width="1" /><text x="70" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">陽性 9</text><text x="122" y="124" text-anchor="middle" font-size="10" fill="#615d59">陰性 1</text>
-    <rect x="212" y="110" width="52" height="20" rx="3" fill="#dd5b2a" stroke="#b8461c" stroke-width="1" /><text x="238" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">陽性 50</text><text x="294" y="124" text-anchor="middle" font-size="10" fill="#615d59">陰性 940</text>
-    <text x="70" y="144" text-anchor="middle" font-size="9" fill="#0b5a54">真陽性</text><text x="238" y="144" text-anchor="middle" font-size="9" fill="#b8461c">偽陽性</text>
-    <text x="180" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">陽性は合計 59人。その内訳は？</text>
-    <rect x="${barX}" y="${barY}" width="${tpW}" height="${barH}" fill="#0f766e" /><rect x="${barX + tpW}" y="${barY}" width="${barW - tpW}" height="${barH}" fill="#dd5b2a" /><rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" fill="none" stroke="#8a857e" stroke-width="1" />
-    <text x="${barX + tpW / 2}" y="${barY + 15}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">9</text><text x="${barX + tpW + (barW - tpW) / 2}" y="${barY + 15}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">偽陽性 50</text>
-    <text x="180" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b5a54">PPV ＝ 9 / 59 ≈ 15%</text><text x="180" y="268" text-anchor="middle" font-size="9.5" fill="#615d59">陽性でも 85% は病気ではない</text>
-  </svg>`;
-}
-
 const FIGURES: Record<string, string> = {
   'boxplot': `<figure class="g2-figure">${boxplotSvg()}<figcaption class="g2-fig-cap">箱ひげ図の読み方。箱の左端が Q₁、右端が Q₃ で、箱の長さが四分位範囲 IQR ＝ Q₃−Q₁（中央50%の散らばり）。箱の中の線が中央値。ひげは Q₁−1.5×IQR ／ Q₃+1.5×IQR のフェンス内にある最小値・最大値まで伸び、その外側の点（赤）が外れ値候補として識別される。</figcaption></figure>`,
   'skewshape': `<figure class="g2-figure">${skewshapeSvg()}<figcaption class="g2-fig-cap">正の歪度（右に長い裾）では、裾に引っ張られる平均が最も右へ動き、最頻値＜中央値＜平均の順に並ぶ。負の歪度ではこの並びが左右反転し、平均＜中央値＜最頻値になる。「歪度の符号＝平均が引っ張られる方向」と覚えると迷わない。</figcaption></figure>`,
@@ -321,7 +301,6 @@ const FIGURES: Record<string, string> = {
   </svg><figcaption class="g2-fig-cap">「A または B」（A∪B）の確率は、A と B をそのまま足すと重なり A∩B を<strong>二重に数えて</strong>しまう。だから重なりの分 P(A∩B) を1回引く——これが加法定理。A と B が排反（重なりなし＝A∩B が空）なら引く分がゼロなので、単純な足し算になる。</figcaption></figure>`,
   'binomial': `<figure class="g2-figure">${binomialSvg()}<figcaption class="g2-fig-cap">n＝10 回試して成功確率 p＝0.3 のときの「成功回数 k」の分布。棒の高さが各 k の起こりやすさ P(X＝k)。平均 np＝3 のあたりが最も高く、そこから離れるほど低くなる。左右非対称（p が 0.5 より小さいので右にやや裾を引く）なのが二項分布の特徴。</figcaption></figure>`,
   'zscore': `<figure class="g2-figure">${zscoreSvg()}<figcaption class="g2-fig-cap">平均も散らばりも違う数学（平均60・SD10）と英語（平均70・SD5）は、素点のままでは比べられない。各得点を z ＝ (得点 − 平均) ÷ SD に変換すると、どちらも「平均0・SD1」の共通の物差しに載る。数学80点は平均から2SD上（z=2）、英語75点は1SD上（z=1）なので、相対的には数学の方が上だとわかる。</figcaption></figure>`,
-  'ppv': `<figure class="g2-figure">${ppvSvgG2()}<figcaption class="g2-fig-cap">感度・特異度が高くても、有病率が低いと陽性の大半が偽陽性になる（基本率の誤謬）。1000人のうち病気は10人で、その9割＝9人が陽性（真陽性）。一方で健康な990人の5%＝約50人も陽性になる（偽陽性）。陽性は合わせて59人だが、本当に病気なのは9人だけ。だから陽性適中率 PPV は 9/59 ≈ 15% にとどまる。確率でなく「実際の人数」で数えると直感がつかみやすい。</figcaption></figure>`,
 };
 
 function stripMarkdownSegment(text: string): string {
