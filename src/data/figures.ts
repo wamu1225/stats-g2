@@ -303,9 +303,50 @@ function cardsConditionSvg(): string {
   </svg>`;
 }
 
+// 2.2 節1：工場A・Bの木。原因ごとに枝分かれし、不良の枝を足すと全確率
+function factoryTreeSvg(): string {
+  const node = (x: number, y: number, w: number, label: string, c: string, strong = false) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="24" rx="4" fill="${c}" fill-opacity="${strong ? 0.28 : 0.12}" stroke="${c}" stroke-width="1.4" /><text x="${x + w / 2}" y="${y + 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">${label}</text>`;
+  const edge = (x1: number, y1: number, x2: number, y2: number, lab: string, lx: number, ly: number) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GRAY}" stroke-width="1.5" /><text x="${lx}" y="${ly}" font-size="11.5" font-weight="700" fill="#615d59">${lab}</text>`;
+  return `<svg viewBox="0 0 330 238" role="img" aria-label="1品を選ぶと、工場Aが60%・工場Bが40%。不良率はAが2%、Bが5%。不良の枝の確率は0.012と0.020で、足した0.032が全確率" class="g2-fig-svg">
+    ${node(6, 106, 52, '1品選ぶ', INK)}
+    ${edge(58, 112, 112, 60, '60%', 64, 78)}${edge(58, 130, 112, 176, '40%', 64, 162)}
+    ${node(112, 48, 62, '工場A', TEAL)}${node(112, 164, 62, '工場B', ORANGE)}
+    ${edge(174, 56, 214, 36, '2%', 184, 36)}${edge(174, 60, 214, 72, '98%', 178, 78)}
+    ${edge(174, 172, 214, 152, '5%', 184, 152)}${edge(174, 176, 214, 188, '95%', 178, 194)}
+    ${node(214, 24, 110, '不良 0.012', TEAL, true)}${node(214, 62, 110, '良 0.588', TEAL)}
+    ${node(214, 140, 110, '不良 0.020', ORANGE, true)}${node(214, 178, 110, '良 0.380', ORANGE)}
+    <text x="6" y="226" font-size="12" font-weight="700" fill="${INK}">不良の枝を足す：0.012 ＋ 0.020 ＝ 0.032（3.2%）</text>
+  </svg>`;
+}
+
+// 2.2 節2：不良が出たという情報で、工場Bの確率が40%から62.5%に更新される
+function factoryPosteriorSvg(): string {
+  const W = 280;
+  const X0 = 24;
+  const bar = (y: number, a: number, aLab: string, bLab: string) => {
+    const wa = W * a;
+    return `<rect x="${X0}" y="${y}" width="${wa}" height="34" fill="${TEAL}" fill-opacity="0.6" stroke="${TEAL}" /><rect x="${X0 + wa}" y="${y}" width="${W - wa}" height="34" fill="${ORANGE}" fill-opacity="0.6" stroke="${ORANGE}" />
+    <text x="${X0 + wa / 2}" y="${y + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${aLab}</text>
+    <text x="${X0 + wa + (W - wa) / 2}" y="${y + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${bLab}</text>`;
+  };
+  return `<svg viewBox="0 0 330 214" role="img" aria-label="全製品ではAが60%・Bが40%。不良品だけを見るとAが37.5%・Bが62.5%。不良という情報で、工場Bの確率が40%から62.5%に更新される" class="g2-fig-svg">
+    <text x="${X0}" y="20" font-size="12" font-weight="700" fill="${INK}">事前：全製品の内訳（結果を見る前）</text>
+    ${bar(28, 0.6, 'A 60%', 'B 40%')}
+    <text x="${X0}" y="92" font-size="11.5" fill="#615d59">不良品だけを集める（0.012 と 0.020 の比）</text>
+    <text x="${X0}" y="124" font-size="12" font-weight="700" fill="${INK}">事後：不良品の内訳（不良と分かった後）</text>
+    ${bar(132, 0.375, 'A 37.5%', 'B 62.5%')}
+    <text x="${X0}" y="190" font-size="12" fill="${INK}">P(B｜不良) ＝ 0.020 ÷ 0.032 ＝ <tspan font-weight="700" fill="${ORANGE}">62.5%</tspan></text>
+    <text x="${X0}" y="208" font-size="11.5" fill="#615d59">分母は全確率の公式で出した 0.032</text>
+  </svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
+  'f-factory-tree': fig(factoryTreeSvg(), '原因（工場）ごとに枝分かれさせ、各枝の確率を掛けます。不良に届く枝を足したものが全確率の公式の答えです。'),
+  'f-factory-posterior': fig(factoryPosteriorSvg(), '不良品だけを集めて内訳を見直すのがベイズの定理です。工場Bの生産割合は40%でも、不良品に限ると62.5%になります。'),
   'f-dice-events': fig(diceEventsSvg(), 'サイコロ1つの例。2の目は A にも B にも入るので、足すと二重に数えます。足し算から重なり1つ分を引くのが加法定理、どちらにも入らない目が余事象です。'),
   'f-cards-condition': fig(cardsConditionSvg(), '条件付き確率は「起きた後の世界」を新しい全体にして数え直したものです。当たり（スペード）も全体も1枚ずつ減るので、確率は 13/52 から 12/51 に変わります。'),
   'f-zscore': fig(zscoreLaneSvg(), '数学80点（平均60・SD10）と英語75点（平均70・SD5）。素点の目盛りは別々でも、z得点の物差しに載せると並べて比べられます。数学は平均から2SD上（z=2）、英語は1SD上（z=1）です。'),
