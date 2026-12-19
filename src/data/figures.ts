@@ -230,9 +230,84 @@ function indexBaseSvg(): string {
   </svg>`;
 }
 
+// 2.1 節2：サイコロ1つ。A（3以下）とB（偶数）が「2の目」で重なる
+function diceEventsSvg(): string {
+  const cw = 46;
+  const x0 = 27;
+  const faces = [
+    { n: 1, a: true, b: false },
+    { n: 2, a: true, b: true },
+    { n: 3, a: true, b: false },
+    { n: 4, a: false, b: true },
+    { n: 5, a: false, b: false },
+    { n: 6, a: false, b: true },
+  ];
+  const cells = faces
+    .map((f, i) => {
+      const x = x0 + i * cw;
+      const y = 46;
+      const h = 44;
+      let fill = `<rect x="${x}" y="${y}" width="${cw - 4}" height="${h}" fill="#f3efe9" stroke="${GRAY}" />`;
+      if (f.a && f.b) fill = `<rect x="${x}" y="${y}" width="${cw - 4}" height="${h / 2}" fill="${TEAL}" fill-opacity="0.35" stroke="${TEAL}" /><rect x="${x}" y="${y + h / 2}" width="${cw - 4}" height="${h / 2}" fill="${ORANGE}" fill-opacity="0.35" stroke="${ORANGE}" />`;
+      else if (f.a) fill = `<rect x="${x}" y="${y}" width="${cw - 4}" height="${h}" fill="${TEAL}" fill-opacity="0.35" stroke="${TEAL}" />`;
+      else if (f.b) fill = `<rect x="${x}" y="${y}" width="${cw - 4}" height="${h}" fill="${ORANGE}" fill-opacity="0.35" stroke="${ORANGE}" />`;
+      return `${fill}<text x="${x + (cw - 4) / 2}" y="${y + 29}" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">${f.n}</text>`;
+    })
+    .join('');
+  return `<svg viewBox="0 0 330 214" role="img" aria-label="サイコロの目1〜6。A（3以下）は1・2・3、B（偶数）は2・4・6で、2の目が両方に入る。足すと6/6だが2が二重なので引いて5/6。どちらでもない5の目が余事象で1/6" class="g2-fig-svg">
+    <text x="${x0}" y="22" font-size="12" font-weight="700" fill="${TEAL}">A＝3以下（1・2・3）</text>
+    <text x="${x0 + 270}" y="38" text-anchor="end" font-size="12" font-weight="700" fill="${ORANGE}">B＝偶数（2・4・6）</text>
+    ${cells}
+    <text x="${x0 + cw + 21}" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">2 は A にも B にも入る</text>
+    <text x="${x0 + 4 * cw + 21}" y="128" text-anchor="middle" font-size="11" fill="#615d59">どちらでもない＝A∪B の余事象</text>
+    <line x1="${x0 + 4 * cw + 21}" y1="92" x2="${x0 + 4 * cw + 21}" y2="118" stroke="${GRAY}" />
+    <line x1="${x0 + cw + 21}" y1="92" x2="${x0 + cw + 21}" y2="100" stroke="${INK}" />
+    <text x="${x0}" y="160" font-size="12" fill="${INK}">足すだけ：3/6 ＋ 3/6 ＝ 6/6　<tspan fill="${ORANGE}" font-weight="700">（2 を二重に数えた）</tspan></text>
+    <text x="${x0}" y="182" font-size="12" font-weight="700" fill="${TEAL}">引いて直す：3/6 ＋ 3/6 − 1/6 ＝ 5/6</text>
+    <text x="${x0}" y="204" font-size="12" fill="${INK}">余事象：1 − 5/6 ＝ 1/6（5 の目）</text>
+  </svg>`;
+}
+
+// 2.1 節3：トランプ52枚。スペードを1枚引くと、分母が52から51になる
+function cardsConditionSvg(): string {
+  const cw = 20;
+  const x0 = 56;
+  const grid = (top: number, removed: boolean) => {
+    let out = '';
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 13; c++) {
+        const x = x0 + c * cw;
+        const y = top + r * 18;
+        if (r === 0 && c === 0 && removed) {
+          out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="none" stroke="${GRAY}" stroke-dasharray="2 2" /><text x="${x + 9}" y="${y + 12}" text-anchor="middle" font-size="11" fill="${GRAY}">×</text>`;
+        } else if (r === 0) {
+          out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="${TEAL}" fill-opacity="0.6" stroke="${TEAL}" />`;
+        } else {
+          out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="#f3efe9" stroke="#cfc9c0" />`;
+        }
+      }
+    }
+    return out;
+  };
+  return `<svg viewBox="0 0 330 262" role="img" aria-label="トランプ52枚のうちスペードは13枚で13/52。スペードを1枚引いた後は残り51枚のうちスペードは12枚で12/51。条件が付くと分母が変わる" class="g2-fig-svg">
+    <text x="8" y="16" font-size="12" font-weight="700" fill="${INK}">最初：52枚のうちスペードは13枚 → 13/52</text>
+    ${grid(26, false)}
+    <text x="4" y="39" font-size="11" fill="${TEAL}">スペード</text>
+    <text x="4" y="75" font-size="11" fill="#615d59">ほか</text><text x="4" y="89" font-size="11" fill="#615d59">39枚</text>
+    <text x="8" y="132" font-size="12" font-weight="700" fill="${INK}">スペードを1枚引いた後：残り51枚 → 12/51</text>
+    ${grid(142, true)}
+    <text x="4" y="155" font-size="11" fill="${TEAL}">スペード</text>
+    <text x="4" y="191" font-size="11" fill="#615d59">ほか</text><text x="4" y="205" font-size="11" fill="#615d59">39枚</text>
+    <text x="8" y="240" font-size="12" fill="${INK}">「引いた」という情報で、</text>
+    <text x="8" y="256" font-size="12" font-weight="700" fill="${ORANGE}">全体（分母）が 52 → 51、当たりが 13 → 12</text>
+  </svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
+  'f-dice-events': fig(diceEventsSvg(), 'サイコロ1つの例。2の目は A にも B にも入るので、足すと二重に数えます。足し算から重なり1つ分を引くのが加法定理、どちらにも入らない目が余事象です。'),
+  'f-cards-condition': fig(cardsConditionSvg(), '条件付き確率は「起きた後の世界」を新しい全体にして数え直したものです。当たり（スペード）も全体も1枚ずつ減るので、確率は 13/52 から 12/51 に変わります。'),
   'f-zscore': fig(zscoreLaneSvg(), '数学80点（平均60・SD10）と英語75点（平均70・SD5）。素点の目盛りは別々でも、z得点の物差しに載せると並べて比べられます。数学は平均から2SD上（z=2）、英語は1SD上（z=1）です。'),
   'f-cv-band': fig(cvBandSvg(), '平均を1にそろえると、帯の幅がそのまま変動係数です。単位（kgと円）が違っても、帯の広い小遣いの方が相対的にばらついています。'),
   'f-index-base': fig(indexBaseSvg(), '棒の高さは同じ。基準にした年を100として読み替えるので、基準を変えると同じデータでも指数が変わります。'),
