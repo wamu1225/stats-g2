@@ -15,7 +15,7 @@ const BASE_URL = 'https://study-apps.com/stats-g2';
 // stats-pre1/stats-g3と同じオプション・クラス名を使い、ハイドレーション後との見た目の一致を狙う。
 function renderMath(formula: string, block: boolean): string {
   try {
-    const html = katex.renderToString(formula, { displayMode: block, throwOnError: false, output: 'html' });
+    const html = katex.renderToString(formula, { displayMode: block, throwOnError: false, output: 'htmlAndMathml' });
     return block ? `<div class="math-block-container" style="margin:1rem 0"><div class="katex-display">${html}</div></div>` : `<span class="katex-inline">${html}</span>`;
   } catch {
     return formula;
@@ -306,6 +306,7 @@ const FIGURES: Record<string, string> = {
 function stripMarkdownSegment(text: string): string {
   return text
     .replace(/\[\[([a-z0-9-]+)\]\]/g, (_m, k) => FIGURES[k] || FIGURE_TABLE[k] || '')
+    .replace(/\[\[interactive:[^\]]*\]\]/g, '')
     .replace(/\[([^\]\n]+)\]\([^)\n]+\)/g, '$1') // [ラベル](URL) → ラベルだけ残す
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/\*\*(.*?)\*\*/g, '$1')
