@@ -36,7 +36,7 @@ export function buildUsecaseHtml(base: string): string {
   <h2 style="font-size:1.2rem;font-weight:700;margin:20px 0 8px">3. 関係・変化を調べる手法</h2>
   <p style="color:#444;margin-bottom:4px">変数どうしの関係や時間変化を分析します。</p>
   ${wrapOpen}<thead><tr>${th('目的')}${th('使う手法')}${th('参照')}</tr></thead><tbody>
-  ${row(['2変数の関係の強さ・向きを見る', '相関・散布図', lk('1.3-standardization','1.3')])}
+  ${row(['2変数の関係の強さ・向きを見る', '相関・散布図', lk('1.2-visualization','1.2')])}
   ${row(['ある変数から別の変数を予測する', '回帰分析', lk('5.1-regression','5.1')])}
   ${row(['時間にそった変化の傾向をつかむ', '時系列データの処理', lk('5.3-timeseries','5.3')])}
   ${row(['事前の情報を加えて確率を更新する', 'ベイズの定理', lk('2.2-bayes','2.2')])}

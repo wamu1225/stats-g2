@@ -525,6 +525,15 @@ function ciWidthSvg(): string {
   </svg>`;
 }
 
+// 分散分析表（平方和・自由度・平均平方・F）を表で出す図。表は文字なので、画面の幅が狭いときは横にスクロールできる。
+function anovaTable(rows: string[][], firstHead: string): string {
+  const th = (t: string, left = false) => `<th style="padding:6px 8px;border-bottom:2px solid ${TEAL};font-size:13px;text-align:${left ? 'left' : 'right'};white-space:nowrap">${t}</th>`;
+  const td = (t: string, left = false) => `<td style="padding:6px 8px;border-bottom:1px solid #e8e7e5;font-size:13px;text-align:${left ? 'left' : 'right'};white-space:nowrap">${t}</td>`;
+  const head = `<tr>${th(firstHead, true)}${th('平方和')}${th('自由度')}${th('平均平方')}${th('F値')}</tr>`;
+  const body = rows.map((r) => `<tr>${r.map((c, i) => td(c, i === 0)).join('')}</tr>`).join('');
+  return `<div style="overflow-x:auto"><table style="border-collapse:collapse;margin:0 auto;color:${INK}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
@@ -547,6 +556,8 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-normal-shape': fig(normalShapeSvg(), '上は身長の例。170±6cm（±1σ）に約68%、±2σに約95%、±3σに約99.7%が入ります。下は、平均μを動かすと山が横へ、標準偏差σを大きくすると山が低く広がることを示します。'),
   'f-ci-width': fig(ciWidthSvg(), '標本平均は同じ50でも、標本の大きさ n が25、100、400と4倍ずつ増えると、信頼区間の幅は7.84、3.92、1.96と半分ずつになります（母標準偏差10・母分散既知の場合）。'),
   'f-spurious': fig(spuriousSvg(), '気温が両方を押し上げるので、アイスと水難事故は一緒に増えて見えます。気温をそろえると、この相関は消えます。'),
+  'f-anova-table': fig(anovaTable([['群間', '32', '2', '16', '12.0'], ['群内', '12', '9', '1.33', '―'], ['全体', '44', '11', '―', '―']], '要因'), '3種類の肥料の収穫量（各4区画）の分散分析表。平方和と自由度は群間と群内を足すと全体に一致します。'),
+  'f-reg-anova': fig(anovaTable([['回帰', '230.4', '1', '230.4', '192'], ['残差', '3.6', '3', '1.2', '―'], ['全体', '234', '4', '―', '―']], '要因'), '勉強時間と点数の5人の例の分散分析表。回帰の平均平方を残差の平均平方で割ったものが F 値です。'),
 };
 
 export const FIGURE_TAG = /\[\[f-[a-z0-9-]+\]\]/;

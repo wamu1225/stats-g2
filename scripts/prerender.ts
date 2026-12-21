@@ -6,6 +6,9 @@ import { modules, chapterNames } from '../src/data/modules';
 import { glossary } from '../src/data/glossary';
 import { FIGURE_TABLE } from '../src/data/figures';
 import { buildUsecaseHtml } from '../src/data/usecaseGuide';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ExamGuide } from '../src/components/ExamGuide';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
@@ -303,10 +306,19 @@ const FIGURES: Record<string, string> = {
   'zscore': `<figure class="g2-figure">${zscoreSvg()}<figcaption class="g2-fig-cap">平均も散らばりも違う数学（平均60・SD10）と英語（平均70・SD5）は、素点のままでは比べられない。各得点を z ＝ (得点 − 平均) ÷ SD に変換すると、どちらも「平均0・SD1」の共通の物差しに載る。数学80点は平均から2SD上（z=2）、英語75点は1SD上（z=1）なので、相対的には数学の方が上だとわかる。</figcaption></figure>`,
 };
 
+// 動く図（[[interactive:*]]）は、スクリプトの動かない環境や検索エンジン向けに、何が見える図かを短い文で置き換える。
+const INTERACTIVE_NOTE: Record<string, string> = {
+  normal: '【動く図（ブラウザ版で表示）】標本サイズ n のスライダーで、標本平均を標準化した分布が標準正規分布 N(0,1) に近づく様子を見る図です。',
+  t: '【動く図（ブラウザ版で表示）】自由度のスライダーで、t分布の裾の厚さと両側5%の臨界値が変わる図です。臨界値は自由度1で12.71、5で2.571、15で2.131、30で2.042、自由度が大きくなると標準正規分布の1.96に近づきます。',
+  regression: '【動く図（ブラウザ版で表示）】相関の強さのスライダーで、30点の散布図と最小二乗直線が変わり、その30点から計算した標本の r と R²（単回帰では r の2乗）が表示される図です。',
+  chi2: '【動く図（ブラウザ版で表示）】自由度のスライダーで、カイ二乗分布の形が変わる図です。自由度が小さいと山が左に寄って右の裾が長く、大きくなるほど山が右へ移って左右対称に近づきます。',
+  f: '【動く図（ブラウザ版で表示）】分子と分母の自由度のスライダーで、F分布の形が変わる図です。右の裾が長い非対称な分布で、自由度が大きくなるほど1のまわりに集まります。',
+};
+
 function stripMarkdownSegment(text: string): string {
   return text
     .replace(/\[\[([a-z0-9-]+)\]\]/g, (_m, k) => FIGURES[k] || FIGURE_TABLE[k] || '')
-    .replace(/\[\[interactive:[^\]]*\]\]/g, '')
+    .replace(/\[\[interactive:([a-z0-9-]+)\]\]/g, (_m, k) => INTERACTIVE_NOTE[k] ?? '')
     .replace(/\[([^\]\n]+)\]\([^)\n]+\)/g, '$1') // [ラベル](URL) → ラベルだけ残す
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/\*\*(.*?)\*\*/g, '$1')
@@ -474,14 +486,18 @@ const glossaryTermsHtml = Object.values(glossary).slice(0, 30).map((t: { term: s
   </div>`
 ).join('\n');
 
+// 試験ガイドは画面と同じ部品（ExamGuide）から作る。文面を2か所に持つと、片方だけ古くなるため。
+const examGuideHtml = renderToStaticMarkup(createElement(ExamGuide))
+  .replace(/<h2 style="margin:0;font-size:1\.1rem">試験ガイド<\/h2>/, '<h1 style="margin:0;font-size:1.3rem">試験ガイド</h1>');
+
 const staticPageContents: Record<string, { title: string; description: string; bodyHtml: string }> = {
   glossary: {
     title: '用語集',
-    description: '統計検定2級の頻出用語を一覧で解説。確率分布・推定・検定・回帰分析・多変量解析など試験に出る統計用語を網羅。',
+    description: '統計検定2級で使う統計用語を一覧で解説。確率分布・推定・検定・回帰分析から、さらに進むときに出てくる発展的な用語まで、難易度（基礎・中級・上級）別に載せています。',
     bodyHtml: `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:20px">用語集</h1>
-  <p style="color:#555;margin-bottom:24px">統計検定2級の頻出用語を一覧で解説します。確率分布・推定・検定・回帰分析・多変量解析など試験に出る統計用語を網羅しています。</p>
+  <p style="color:#555;margin-bottom:24px">統計検定2級で使う用語を中心に、確率分布・推定・検定・回帰分析、さらに進むときに出てくる発展的な用語を、難易度（基礎・中級・上級）別に解説します。</p>
 ${glossaryTermsHtml}
 </article>`
   },
@@ -510,63 +526,7 @@ ${glossaryTermsHtml}
     description: '統計検定2級の試験概要・出題範囲・学習の進め方を解説。合格基準・試験時間・推奨学習時間など受験に必要な情報をまとめました。',
     bodyHtml: `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:20px">試験ガイド</h1>
-  <p style="color:#555;margin-bottom:24px">統計検定2級の試験概要・学習戦略・推奨リソースをまとめています。</p>
-
-  <h2 style="font-size:1.2rem;font-weight:700;margin:20px 0 10px">試験の概要</h2>
-  <table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin-bottom:12px">
-    <tbody>
-      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#64748b">実施方式</td><td style="padding:6px 0;text-align:right;font-weight:600">CBT（Computer Based Testing）— 全国のテストセンターで通年受験可</td></tr>
-      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#64748b">出題形式</td><td style="padding:6px 0;text-align:right;font-weight:600">4〜5肢選択（選択肢を選ぶか、正解の番号を入力する）</td></tr>
-      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#64748b">問題数 / 試験時間</td><td style="padding:6px 0;text-align:right;font-weight:600">約35問 / 90分（1問あたり約2.5分）</td></tr>
-      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#64748b">合格基準</td><td style="padding:6px 0;text-align:right;font-weight:600">100点満点中 60点以上</td></tr>
-      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#64748b">受験料</td><td style="padding:6px 0;text-align:right;font-weight:600">一般 7,000円 / 学割 5,000円（税込、2026年12月時点）</td></tr>
-      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#64748b">電卓</td><td style="padding:6px 0;text-align:right;font-weight:600">持ち込み可（四則演算・百分率・平方根が計算できる一般電卓か事務用電卓を1台まで。関数電卓は不可）</td></tr>
-      <tr><td style="padding:6px 0;color:#64748b">再受験</td><td style="padding:6px 0;text-align:right;font-weight:600">前回の試験終了から7日（168時間）以上あければ可</td></tr>
-    </tbody>
-  </table>
-  <p style="color:#166534;background:#f0fdf4;border-radius:8px;padding:10px 12px;font-size:0.88rem">2級は「統計的な考え方を使いこなせる」レベルを問う試験。公式・計算手順を丸暗記するより、<strong>なぜその式が成り立つのかを理解</strong>することが合格への近道です。</p>
-  <p style="font-size:0.8rem;color:#94a3b8">※ 受験料・試験形式は変更される場合があります。最新情報は<a href="https://www.toukei-kentei.jp/grade/grade2/" target="_blank" rel="noopener noreferrer" style="color:#2563eb">統計検定公式サイトの2級の頁</a>でご確認ください。</p>
-
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 10px">必要な学習時間の目安</h2>
-  <p style="color:#444"><strong>統計学が初めて（文系）</strong>：80〜150時間（2〜5ヶ月）。高校数学の基礎から出発。シグマ記号・確率の復習も含む。</p>
-  <p style="color:#444"><strong>数学・理系の素養あり</strong>：30〜60時間（2週間〜1ヶ月）。微積分・確率の基礎があれば統計特有の理論習得に集中できる。</p>
-  <p style="color:#64748b;font-size:0.88rem">※ 2級は大学教養レベルの統計学が試験範囲。高校数学（数ⅡB）の確率・統計・微分の基礎を固めてから取り組むとスムーズです。</p>
-
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 10px">4段階の学習フェーズ</h2>
-  <p style="color:#444"><strong>①概念の浸透フェーズ（1〜2週目）</strong>：入門書や動画で「標準偏差・正規分布・仮説検定が何の役に立つのか」というイメージを形成する。この段階では厳密な証明は後回しにし、全体の流れを掴むことに注力。</p>
-  <p style="color:#444"><strong>②理論の体系化フェーズ（3〜5週目）</strong>：「統計WEB」などで2級の全範囲を精読する。特に「標本分布」と「推定・検定」は2級の核心。数式を理解しながら読み進め、重要公式をノートに整理する。</p>
-  <p style="color:#444"><strong>③過去問演習・弱点抽出フェーズ（6〜8週目）</strong>：公式問題集を時間を計って解く。間違えた問題は「なぜその公式を使うのか・なぜ他の選択肢は誤りなのか」を説明できるまで復習する。</p>
-  <p style="color:#444"><strong>④CBT特化対策・総仕上げフェーズ（直前2週間）</strong>：電卓の平方根やメモリ機能の操作を練習。チートシートで公式を最終確認し、CBTの画面操作（見直しフラグ機能など）に慣れる。</p>
-
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 10px">推奨書籍</h2>
-  <p style="color:#444"><strong>統計学入門（東京大学出版会）</strong>★★★★★必須：通称「赤本」。2級の試験範囲をほぼ網羅。丁寧な導出で理解が深まる定番テキスト。辞書的に使うのも◎。</p>
-  <p style="color:#444"><strong>統計検定2級 公式問題集（CBT対応版）</strong>★★★★★必須：過去問を解いて出題パターンを把握。直近3〜5年分を3周が目安。解説が簡素な問題はテキストで補完。</p>
-  <p style="color:#444"><strong>完全独習 統計学入門</strong>★★★★☆入門：統計学の直感的理解に優れた入門書。数学への抵抗感がある初学者が赤本に入る前の足がかりに最適。</p>
-  <p style="color:#444"><strong>マンガでわかる統計学</strong>★★★★☆入門：概念の視覚的理解に最適。図解中心で確率・検定の全体像を素早く掴みたいときに有効。</p>
-  <p style="color:#444"><strong>統計学が最強の学問である</strong>★★★☆☆参考：統計学の全体像・活用事例を知るための読み物。モチベーション維持や背景知識の補強に。</p>
-
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 10px">おすすめ無料リソース</h2>
-  <p style="color:#444"><strong>統計WEB（BC Learning）</strong>：2級の全範囲を無料で解説。Step1（基礎編）は必読。図解が豊富でわかりやすく、受験生の定番サイト。</p>
-  <p style="color:#444"><strong>とけたろうチャンネル</strong>（YouTube）：統計検定2級に特化した解説動画。計算手順を丁寧に説明しており、紙と電卓を手元に置いて一緒に解くのが効果的。</p>
-  <p style="color:#444"><strong>予備校のノリで学ぶ「大学の数学・物理」（ヨビノリ）</strong>（YouTube）：推定・検定の直感的理解に最適な大学数学解説チャンネル。数式の意味を丁寧に教えてくれる。</p>
-  <p style="color:#444"><strong>高校数学の美しい物語</strong>：確率・数列・微分など数学の基礎をわかりやすく解説。2級前の数学復習に役立つ。</p>
-  <p style="color:#444"><strong>生成AI（ChatGPT / Claude）</strong>：わからない数式・概念をその場でステップバイステップで解説してもらえる。24時間使える個別指導として活用。</p>
-
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 10px">重要出題分野</h2>
-  <p style="color:#444"><strong>［最重要］正規分布・標準化・信頼区間</strong>：z変換・t分布・信頼区間の計算が頻出。標準正規分布表の読み方も必須。</p>
-  <p style="color:#444"><strong>［最重要］仮説検定</strong>：t検定・カイ二乗検定の手順。p値・有意水準・第1種/第2種の誤りの意味。2択に絞れる問題も多い。</p>
-  <p style="color:#444"><strong>［重要］確率分布</strong>：二項分布・ポアソン分布・正規分布・t分布・カイ二乗分布・F分布の期待値・分散・形状の特徴。</p>
-  <p style="color:#444"><strong>［重要］回帰分析・分散分析</strong>：最小二乗法・決定係数・回帰係数の解釈。F値の構成（郡内変動・郡間変動への分解）も出題される。</p>
-  <p style="color:#444"><strong>［重要］記述統計</strong>：平均・分散・標準偏差・四分位数・相関係数の計算と解釈。歪度・尖度・ジニ係数も出題範囲。</p>
-  <p style="color:#444"><strong>［標準］確率の基礎・ベイズの定理</strong>：加法定理・乗法定理・条件付き確率。ベイズの定理は感度・特異度の計算問題として出題されることが多い。</p>
-
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 10px">本番に向けた実践アドバイス</h2>
-  <p style="color:#444"><strong>1問あたり2.5分を意識する</strong>：90分・約35問で1問平均2.5分。確実に解ける問題から先に解き、計算に詰まったら見直しフラグを付けて次へ進む。</p>
-  <p style="color:#444"><strong>電卓のメモリ機能を練習する</strong>：M+でメモリ加算、M-でメモリ減算、MRで呼び出し。分散や標準偏差の計算で各項を計算してメモリに足していくと大幅な時間節約になる。</p>
-  <p style="color:#444"><strong>正規分布表の読み方を練習する</strong>：z = 1.96 で95%、z = 2.58 で99%など基本値は暗記。統計数値表は紙で配られ試験後に回収されるので、画面の問題と手元の表を行き来する練習をしておきます。</p>
-  <p style="color:#444"><strong>解答の入力方法</strong>：2級はすべて選択問題です。画面のラジオボタンで選択肢を1つ選ぶ問題と、正解の番号をキーボードで入力する問題があります。</p>
-  <p style="color:#166534;background:#f0fdf4;border-radius:8px;padding:10px 12px;font-size:0.88rem">このサイトの学習リファレンスは、2級の試験範囲に沿って構成されています。各モジュールの理解度チェックで定着を確認しながら進めましょう。</p>
+${examGuideHtml}
 
   <p style="margin-top:16px"><a href="/stats-g2/" style="color:#2563eb">← ホームへ戻る</a></p>
 </article>`
@@ -599,7 +559,7 @@ ${glossaryTermsHtml}
     <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:10px">コンテンツ構成</h2>
     <ul style="color:#444;padding-left:20px;line-height:2">
       <li><strong>学習モジュール（全19モジュール・6章構成）</strong>：データの整理／確率／確率分布／推定／検定／回帰分析／分散分析／カイ二乗検定／時系列／公的統計・統計ソフト</li>
-      <li><strong>用語集</strong>：2級頻出用語の解説（難易度別）</li>
+      <li><strong>用語集</strong>：統計用語の解説（難易度別）</li>
       <li><strong>公式集</strong>：全分野の重要公式を一覧</li>
       <li><strong>試験ガイド</strong>：試験概要・出題範囲・学習の進め方</li>
       <li><strong>確認クイズ</strong>：各モジュール10問・全モジュール合計190問</li>

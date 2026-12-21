@@ -82,7 +82,7 @@ export const ExamGuide: React.FC = () => (
       <Row label="合格基準" value="100点満点中 60点以上" />
       <Row label="受験料" value="一般 7,000円 / 学割 5,000円（税込、2026年12月時点）" />
       <Row label="電卓" value="持ち込み可（四則演算・百分率・平方根が計算できる一般電卓か事務用電卓を1台まで。関数電卓は不可）" />
-      <Row label="再受験" value="前回の試験終了から7日（168時間）以上あければ可" />
+      <Row label="再受験" value="前回の受験から7日（168時間）以上あければ可" />
       <div style={{ marginTop: '0.75rem', padding: '0.6rem 0.8rem', background: '#f0fdf4', borderRadius: 8, fontSize: '0.8rem', color: '#166534' }}>
         <Lightbulb size={13} style={{ marginRight: 4, verticalAlign: 'middle' }} />
         2級は「統計的な考え方を使いこなせる」レベルを問う試験。公式・計算手順を丸暗記するより、<strong>なぜその式が成り立つのかを理解</strong>することが合格への近道です。
@@ -160,12 +160,12 @@ export const ExamGuide: React.FC = () => (
 
     {/* 重要出題分野 */}
     <Section title="重要出題分野">
-      <FieldItem priority="最重要" title="正規分布・標準化・信頼区間" detail="z変換・t分布・信頼区間の計算が頻出。標準正規分布表の読み方も必須。" />
-      <FieldItem priority="最重要" title="仮説検定" detail="t検定・カイ二乗検定の手順。p値・有意水準・第1種/第2種の誤りの意味。2択に絞れる問題も多い。" />
+      <FieldItem priority="最重要" title="正規分布・標準化・信頼区間" detail="z変換・t分布・信頼区間の計算。標準正規分布表の読み方も身につけたい。" />
+      <FieldItem priority="最重要" title="仮説検定" detail="t検定・カイ二乗検定の手順。p値・有意水準・第1種/第2種の誤りの意味。" />
       <FieldItem priority="重要" title="確率分布" detail="二項分布・ポアソン分布・正規分布・t分布・カイ二乗分布・F分布の期待値・分散・形状の特徴。" />
       <FieldItem priority="重要" title="回帰分析・分散分析" detail="最小二乗法・決定係数・回帰係数の解釈。F値の構成（群内変動・群間変動への分解）も出題される。" />
       <FieldItem priority="重要" title="記述統計" detail="平均・分散・標準偏差・四分位数・相関係数の計算と解釈。歪度・尖度・ジニ係数も出題範囲。" />
-      <FieldItem priority="標準" title="確率の基礎・ベイズの定理" detail="加法定理・乗法定理・条件付き確率。ベイズの定理は感度・特異度の計算問題として出題されることが多い。" />
+      <FieldItem priority="標準" title="確率の基礎・ベイズの定理" detail="加法定理・乗法定理・条件付き確率。ベイズの定理は感度・特異度の計算に使う。" />
       <FieldItem priority="標準" title="ほかにも出題範囲に入るもの" detail="データの収集法（観察研究と実験研究、標本調査と無作為抽出、フィッシャーの3原則）、時系列（指数化・移動平均）、点推定（不偏性・一致性）、カテゴリカルデータの分析、重回帰（偏回帰係数・回帰係数の検定・ダミー変数）も公式の出題範囲表に入っています。上の重要度はこのサイトの見立てで、公式は重要度を示していません。" />
     </Section>
 
