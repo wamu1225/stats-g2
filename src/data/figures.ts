@@ -459,6 +459,72 @@ function geometricSvg(): string {
   </svg>`;
 }
 
+
+// 3.2 節2：身長 N(170, 6²) の山と ±1σ・±2σ・±3σ の面積。μ を動かすと横へ、σ を変えると幅が変わる
+function normalShapeSvg(): string {
+  const pdf = (x: number, m: number, sd: number) => Math.exp(-((x - m) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI));
+  const X = (h: number) => 165 + (h - 170) * 6.2; // 身長 cm → x
+  const path = (m: number, sd: number, base: number, scale: number, lo: number, hi: number) => {
+    const pts: string[] = [];
+    for (let h = lo; h <= hi + 1e-9; h += 0.5) pts.push(`${X(h).toFixed(1)} ${(base - pdf(h, m, sd) * scale).toFixed(1)}`);
+    return pts;
+  };
+  const base1 = 112;
+  const sc = 1000;
+  const band = (a: number, b: number, color: string, op: number) => {
+    const pts = path(170, 6, base1, sc, a, b);
+    return `<path d="M${X(a).toFixed(1)} ${base1} L${pts.join(' L')} L${X(b).toFixed(1)} ${base1} Z" fill="${color}" fill-opacity="${op}" />`;
+  };
+  const curve1 = `<path d="M${path(170, 6, base1, sc, 146, 194).join(' L')}" fill="none" stroke="${TEAL}" stroke-width="2.2" />`;
+  const ticks = [152, 158, 164, 170, 176, 182, 188]
+    .map((h) => `<line x1="${X(h)}" y1="${base1}" x2="${X(h)}" y2="${base1 + 4}" stroke="${GRAY}" /><text x="${X(h)}" y="${base1 + 17}" text-anchor="middle" font-size="11" fill="#615d59">${h}</text>`)
+    .join('');
+  const base2 = 238;
+  const sc2 = 1000;
+  const c2 = (m: number, sd: number, color: string, dash: string) =>
+    `<path d="M${path(m, sd, base2, sc2, 140, 200).join(' L')}" fill="none" stroke="${color}" stroke-width="2.2" ${dash} />`;
+  return `<svg viewBox="0 0 330 296" role="img" aria-label="身長170cm・標準偏差6cmの正規分布。170±6cmに約68%、±12cmに約95%、±18cmに約99.7%。下の段は、平均を176cmへ動かすと山が右へ、標準偏差を9cmにすると山が低く広がる" class="g2-fig-svg">
+    <text x="14" y="16" font-size="12" font-weight="700" fill="${INK}">身長 N(170, 6²) の面積</text>
+    ${band(146, 194, TEAL, 0.1)}${band(158, 182, TEAL, 0.2)}${band(164, 176, TEAL, 0.38)}${curve1}
+    <line x1="14" y1="${base1}" x2="316" y2="${base1}" stroke="${GRAY}" stroke-width="1.2" />${ticks}
+    <text x="165" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">68%</text>
+    <text x="${X(179.2)}" y="82" text-anchor="start" font-size="11.5" font-weight="700" fill="${TEAL}">±2σで95%</text>
+    <text x="${X(183.8)}" y="104" text-anchor="start" font-size="11" fill="#615d59">±3σで99.7%</text>
+    <text x="316" y="${base1 + 31}" text-anchor="end" font-size="11" fill="#615d59">身長（cm）</text>
+    <text x="14" y="164" font-size="12" font-weight="700" fill="${INK}">μ と σ を変えると</text>
+    ${c2(170, 6, TEAL, '')}${c2(176, 6, ORANGE, '')}${c2(170, 9, GRAY, 'stroke-dasharray="5 3"')}
+    <line x1="14" y1="${base2}" x2="316" y2="${base2}" stroke="${GRAY}" stroke-width="1.2" />
+    <text x="${X(176)}" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ORANGE}">μ＝176（右へ）</text>
+    <text x="${X(150)}" y="${base2 - 10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">σ＝9（低く広い）</text>
+    <text x="${X(158)}" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="${TEAL}">μ＝170, σ＝6</text>
+    <text x="316" y="${base2 + 16}" text-anchor="end" font-size="11" fill="#615d59">身長（cm）</text>
+  </svg>`;
+}
+
+// 4.1 節3：σ＝10 の母集団で、n を4倍ごとにすると95%信頼区間の幅が半分になる
+function ciWidthSvg(): string {
+  const sd = 10;
+  const rows = [25, 100, 400];
+  const X = (v: number) => 175 + (v - 50) * 22;
+  const body = rows
+    .map((n, i) => {
+      const h = 1.96 * (sd / Math.sqrt(n));
+      const y = 52 + i * 52;
+      return `<text x="14" y="${y + 4}" font-size="12" font-weight="700" fill="${INK}">n＝${n}</text>
+      <line x1="${X(50 - h)}" y1="${y}" x2="${X(50 + h)}" y2="${y}" stroke="${i === 1 ? ORANGE : TEAL}" stroke-width="7" stroke-linecap="butt" />
+      <line x1="${X(50)}" y1="${y - 11}" x2="${X(50)}" y2="${y + 11}" stroke="${INK}" stroke-width="2" />
+      <text x="${X(50)}" y="${y - 15}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${i === 1 ? ORANGE : TEAL}">幅 ${(2 * h).toFixed(2)}（±${h.toFixed(2)}）</text>`;
+    })
+    .join('');
+  return `<svg viewBox="0 0 330 214" role="img" aria-label="母標準偏差10の母集団で、標本平均50のまわりの95%信頼区間。nが25なら幅7.84、100なら3.92、400なら1.96。nを4倍にすると幅は半分" class="g2-fig-svg">
+    <text x="14" y="16" font-size="12" font-weight="700" fill="${INK}">95%信頼区間 ＝ x̄ ± 1.96 × σ/√n（σ＝10、x̄＝50）</text>
+    ${body}
+    <line x1="${X(50)}" y1="30" x2="${X(50)}" y2="190" stroke="${GRAY}" stroke-dasharray="3 3" />
+    <text x="${X(50)}" y="206" text-anchor="middle" font-size="11" fill="#615d59">標本平均 50</text>
+    <text x="316" y="206" text-anchor="end" font-size="11.5" font-weight="700" fill="${ORANGE}">n を4倍で幅は半分</text>
+  </svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
@@ -478,6 +544,8 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-histogram-bins': fig(histogramBinsSvg(), '同じ100人の試験点数。階級の幅を変えるだけで、見える形が変わります。本文の例は10点幅です。'),
   'f-ppv-count': fig(ppvCountSvg(), '確率でなく人数で数えます。病気の10人の9割が陽性で9人、健康な990人の5%が陽性で約50人。陽性59人のうち本当に病気なのは9人だけなので、陽性適中率は約15%です。'),
   'f-scale-ladder': fig(scaleLadderSvg(), '帯の1区画が1つの計算です。下の水準でできることは、上の水準でもすべてできます。「180cmは90cmの2倍」と言えるのは、比まで計算できる比例尺度だけです。'),
+  'f-normal-shape': fig(normalShapeSvg(), '上は身長の例。170±6cm（±1σ）に約68%、±2σに約95%、±3σに約99.7%が入ります。下は、平均μを動かすと山が横へ、標準偏差σを大きくすると山が低く広がることを示します。'),
+  'f-ci-width': fig(ciWidthSvg(), '標本平均は同じ50でも、標本の大きさ n が25、100、400と4倍ずつ増えると、信頼区間の幅は7.84、3.92、1.96と半分ずつになります（母標準偏差10・母分散既知の場合）。'),
   'f-spurious': fig(spuriousSvg(), '気温が両方を押し上げるので、アイスと水難事故は一緒に増えて見えます。気温をそろえると、この相関は消えます。'),
 };
 

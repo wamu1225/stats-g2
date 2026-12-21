@@ -146,7 +146,8 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       const intercept = my - slope * mx;
       const r2 = syy > 0 ? (sxy * sxy) / (sxx * syy) : 0;
       const line = [{ x: -3.5, y: intercept + slope * -3.5 }, { x: 3.5, y: intercept + slope * 3.5 }];
-      return { dots, line, r2 };
+      const rSample = syy > 0 && sxx > 0 ? sxy / Math.sqrt(sxx * syy) : 0;
+      return { dots, line, r2, rSample };
     }
     return data;
   }, [type, n, df, degree, corr, tCrit]);
@@ -192,11 +193,11 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
     }
 
     if (type === 'regression') {
-      const { dots, line, r2 } = chartData as { dots: { x: number; y: number }[]; line: { x: number; y: number }[]; r2: number };
+      const { dots, line, r2, rSample } = chartData as { dots: { x: number; y: number }[]; line: { x: number; y: number }[]; r2: number; rSample: number };
       return (
         <div style={{ position: 'relative' }}>
           <div className="stat-badge" style={{ position: 'absolute', top: -10, right: 0, zIndex: 10, background: 'var(--primary)', color: 'white' }}>
-            R² = {r2.toFixed(2)}（当てはまり {r2 >= 0.7 ? '良好' : r2 >= 0.3 ? 'ふつう' : '弱い'}）
+            標本の r = {rSample.toFixed(2)}、R² = r² = {r2.toFixed(2)}（当てはまり {r2 >= 0.7 ? '良好' : r2 >= 0.3 ? 'ふつう' : '弱い'}）
           </div>
           <ResponsiveContainer width="100%" height={200}>
             <ComposedChart margin={{ top: 20, right: 12, left: -20, bottom: 0 }}>
@@ -228,7 +229,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
             </ComposedChart>
           </ResponsiveContainer>
           <div style={{ textAlign: 'center', fontSize: '0.68rem', color: '#94a3b8', marginTop: 2 }}>
-            点線: N(0,1)（収束の目標）。n を増やすと青い分布が近づく様子が分かります。
+            点線: N(0,1)（収束の目標）。n を増やすと緑の塗りの分布が点線に近づく様子が分かります。
           </div>
         </div>
       );
@@ -373,7 +374,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
         )}
         {type === 'regression' && (
           <div className="slider-container">
-            <div className="slider-label"><span>相関の強さ (r)</span> <span>{corr.toFixed(2)}</span></div>
+            <div className="slider-label"><span>点の作り方の目標 r（標本の r はバッジに表示）</span> <span>{corr.toFixed(2)}</span></div>
             <input type="range" min="0" max="0.99" step="0.01" value={corr} onChange={e => setCorr(parseFloat(e.target.value))} />
           </div>
         )}
