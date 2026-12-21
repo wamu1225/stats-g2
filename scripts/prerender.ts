@@ -468,9 +468,9 @@ for (const mod of modules) {
 
 const glossaryTermsHtml = Object.values(glossary).slice(0, 30).map((t: { term: string; level: string; explanation: string }) =>
   `<div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
-    <strong style="font-size:1rem;color:#1e3a5f">${t.term}</strong>
+    <strong style="font-size:1rem;color:#1e3a5f">${renderInlineMath(t.term)}</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:${t.level === '基礎' ? '#16a34a' : t.level === '中級' ? '#2563eb' : '#9333ea'};padding:1px 6px;border-radius:4px;margin-left:8px">${t.level}</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">${t.explanation.replace(/\$[^$]+\$/g, '').replace(/\*\*(.*?)\*\*/g, '$1')}</p>
+    <p style="margin:6px 0 0;color:#444;line-height:1.6">${renderInlineMath(t.explanation.replace(/\*\*(.*?)\*\*/g, '$1'))}</p>
   </div>`
 ).join('\n');
 
