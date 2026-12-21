@@ -479,11 +479,11 @@ function normalShapeSvg(): string {
   const ticks = [152, 158, 164, 170, 176, 182, 188]
     .map((h) => `<line x1="${X(h)}" y1="${base1}" x2="${X(h)}" y2="${base1 + 4}" stroke="${GRAY}" /><text x="${X(h)}" y="${base1 + 17}" text-anchor="middle" font-size="11" fill="#615d59">${h}</text>`)
     .join('');
-  const base2 = 238;
+  const base2 = 254;
   const sc2 = 1000;
   const c2 = (m: number, sd: number, color: string, dash: string) =>
     `<path d="M${path(m, sd, base2, sc2, 140, 200).join(' L')}" fill="none" stroke="${color}" stroke-width="2.2" ${dash} />`;
-  return `<svg viewBox="0 0 330 296" role="img" aria-label="身長170cm・標準偏差6cmの正規分布。170±6cmに約68%、±12cmに約95%、±18cmに約99.7%。下の段は、平均を176cmへ動かすと山が右へ、標準偏差を9cmにすると山が低く広がる" class="g2-fig-svg">
+  return `<svg viewBox="0 0 330 312" role="img" aria-label="身長170cm・標準偏差6cmの正規分布。170±6cmに約68%、±12cmに約95%、±18cmに約99.7%。下の段は、平均を176cmへ動かすと山が右へ、標準偏差を9cmにすると山が低く広がる" class="g2-fig-svg">
     <text x="14" y="16" font-size="12" font-weight="700" fill="${INK}">身長 N(170, 6²) の面積</text>
     ${band(146, 194, TEAL, 0.1)}${band(158, 182, TEAL, 0.2)}${band(164, 176, TEAL, 0.38)}${curve1}
     <line x1="14" y1="${base1}" x2="316" y2="${base1}" stroke="${GRAY}" stroke-width="1.2" />${ticks}
@@ -494,9 +494,9 @@ function normalShapeSvg(): string {
     <text x="14" y="164" font-size="12" font-weight="700" fill="${INK}">μ と σ を変えると</text>
     ${c2(170, 6, TEAL, '')}${c2(176, 6, ORANGE, '')}${c2(170, 9, GRAY, 'stroke-dasharray="5 3"')}
     <line x1="14" y1="${base2}" x2="316" y2="${base2}" stroke="${GRAY}" stroke-width="1.2" />
-    <text x="${X(176)}" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ORANGE}">μ＝176（右へ）</text>
-    <text x="${X(150)}" y="${base2 - 10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">σ＝9（低く広い）</text>
-    <text x="${X(158)}" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="${TEAL}">μ＝170, σ＝6</text>
+    <text x="14" y="184" font-size="11.5" font-weight="700" fill="${TEAL}">― μ170・σ6</text>
+    <text x="118" y="184" font-size="11.5" font-weight="700" fill="${ORANGE}">― μ176（右へ）</text>
+    <text x="230" y="184" font-size="11.5" font-weight="700" fill="${INK}">┄ σ9（低く広い）</text>
     <text x="316" y="${base2 + 16}" text-anchor="end" font-size="11" fill="#615d59">身長（cm）</text>
   </svg>`;
 }
