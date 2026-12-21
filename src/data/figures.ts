@@ -401,9 +401,70 @@ function scaleLadderSvg(): string {
   return `<svg viewBox="0 0 316 214" role="img" aria-label="尺度の4水準：名義尺度は分類だけ、順序尺度は大小も、間隔尺度は差も、比例尺度は比も計算できる。上の水準は下の水準の操作をすべて含む" class="g2-fig-svg">${out}</svg>`;
 }
 
+// 棒グラフの共通部品（3.1 の PMF 系の図で使う）。vals[i] を高さ vmax 基準で描く
+function pmfBars(opts: { x0: number; base: number; hmax: number; bw: number; vmax: number; vals: number[]; xl: (i: number) => string; color: (i: number) => string; label: (i: number) => string }): string {
+  const { x0, base, hmax, bw, vmax, vals, xl, color, label } = opts;
+  const bars = vals
+    .map((v, i) => {
+      const h = (v / vmax) * hmax;
+      const x = x0 + i * bw;
+      const lab = label(i);
+      return `<rect x="${(x + 2).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw - 4}" height="${h.toFixed(1)}" fill="${color(i)}" fill-opacity="0.75" />${lab ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(base - h - 5).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">${lab}</text>` : ''}<text x="${(x + bw / 2).toFixed(1)}" y="${base + 15}" text-anchor="middle" font-size="11" fill="#615d59">${xl(i)}</text>`;
+    })
+    .join('');
+  return `<line x1="${x0}" y1="${base}" x2="${x0 + vals.length * bw}" y2="${base}" stroke="${GRAY}" stroke-width="1.5" />${bars}`;
+}
+
+// 3.1 節1：サイコロのPMF。棒の重みが釣り合う点が期待値3.5
+function diePmfSvg(): string {
+  const x0 = 30;
+  const bw = 44;
+  const cx = x0 + 3.5 * bw; // 目 3.5 の位置（棒の中心は x0 + (k-0.5)*bw）
+  const px = x0 + (3.5 - 0.5) * bw + bw / 2 - bw / 2 + 0; // 3 と 4 の境
+  void cx;
+  return `<svg viewBox="0 0 330 178" role="img" aria-label="サイコロの目1〜6の確率はどれも1/6の同じ高さの棒。棒を重りとみなして釣り合う点が期待値3.5" class="g2-fig-svg">
+    <text x="30" y="18" font-size="12" font-weight="700" fill="${INK}">サイコロ：どの目も確率 1/6</text>
+    ${pmfBars({ x0, base: 110, hmax: 70, bw, vmax: 1 / 6, vals: [1, 1, 1, 1, 1, 1].map((v) => v / 6), xl: (i) => String(i + 1), color: () => TEAL, label: (i) => (i === 0 ? '1/6' : '') })}
+    <path d="M${px} 128 l-8 14 h16 z" fill="${ORANGE}" />
+    <text x="${px}" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="${ORANGE}">期待値 3.5（棒が釣り合う点）</text>
+  </svg>`;
+}
+
+// 3.1 節3：ポアソン分布 λ=2（本文の電話の例）。3件の確率が約0.18
+function poissonSvg(): string {
+  const lam = 2;
+  const fact = (n: number): number => (n <= 1 ? 1 : n * fact(n - 1));
+  const vals = Array.from({ length: 9 }, (_, k) => (lam ** k * Math.exp(-lam)) / fact(k));
+  return `<svg viewBox="0 0 330 196" role="img" aria-label="平均2件/時間の電話の件数。0件0.14、1件0.27、2件0.27、3件0.18、4件0.09。平均と分散はどちらも2" class="g2-fig-svg">
+    <text x="30" y="18" font-size="12" font-weight="700" fill="${INK}">1時間の電話の件数（平均 λ＝2件）</text>
+    ${pmfBars({ x0: 30, base: 148, hmax: 100, bw: 30, vmax: 0.3, vals, xl: (i) => String(i), color: (i) => (i === 3 ? ORANGE : TEAL), label: (i) => (i <= 4 ? vals[i].toFixed(2) : '') })}
+    <text x="300" y="176" text-anchor="end" font-size="11" fill="#615d59">件数 k</text>
+    <text x="30" y="190" font-size="12" font-weight="700" fill="${ORANGE}">3件来る確率 ≒ 0.18　平均 ＝ 分散 ＝ 2</text>
+  </svg>`;
+}
+
+// 3.1 節4：幾何分布 p=0.2（本文のくじ）。3回外れた後も同じ形（無記憶性）
+function geometricSvg(): string {
+  const p = 0.2;
+  const n = 12;
+  const top = Array.from({ length: n }, (_, i) => (1 - p) ** i * p);
+  const px = (k: number) => 30 + (k - 1) * 23 + 11.5;
+  return `<svg viewBox="0 0 330 284" role="img" aria-label="当たる確率0.2のくじで、初めて当たるまでの回数の分布。1回目が0.20で、あとは1回ごとに0.8倍に減る。3回外れた後に引き始めても、同じ形が4回目から始まる（無記憶性）" class="g2-fig-svg">
+    <text x="30" y="16" font-size="12" font-weight="700" fill="${INK}">初めて当たるまでの回数（当たる確率 0.2）</text>
+    ${pmfBars({ x0: 30, base: 96, hmax: 60, bw: 23, vmax: 0.2, vals: top, xl: (i) => String(i + 1), color: () => TEAL, label: (i) => (i === 0 ? '0.20' : '') })}
+    <path d="M${px(5)} 106 l-7 12 h14 z" fill="${ORANGE}" /><text x="${px(5) + 12}" y="132" font-size="11.5" font-weight="700" fill="${ORANGE}">平均 5回</text>
+    <text x="30" y="160" font-size="12" font-weight="700" fill="${INK}">3回外れた後に引き始めると</text>
+    ${pmfBars({ x0: 30, base: 248, hmax: 58, bw: 23, vmax: 0.2, vals: [0, 0, 0, ...top.slice(0, n - 3)], xl: (i) => String(i + 1), color: () => ORANGE, label: (i) => (i === 3 ? '0.20' : '') })}
+    <text x="${30 + 3 * 23}" y="276" font-size="11.5" fill="#615d59">同じ形が 4回目から始まる（無記憶性）</text>
+  </svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
+  'f-die-pmf': fig(diePmfSvg(), '確率質量関数は「各値に積んだ確率の棒」です。期待値は、その棒を重りと見たときに釣り合う点です。'),
+  'f-poisson': fig(poissonSvg(), '平均2件/時間の電話。0件から4件で確率の大半を占め、3件は約0.18です。右へ長く裾を引きます。'),
+  'f-geometric': fig(geometricSvg(), '外れが続いても、次に当たるまでの回数の分布は最初と同じ形です。「そろそろ当たる」は起きません。'),
   'f-factory-tree': fig(factoryTreeSvg(), '原因（工場）ごとに枝分かれさせ、各枝の確率を掛けます。不良に届く枝を足したものが全確率の公式の答えです。'),
   'f-factory-posterior': fig(factoryPosteriorSvg(), '不良品だけを集めて内訳を見直すのがベイズの定理です。工場Bの生産割合は40%でも、不良品に限ると62.5%になります。'),
   'f-dice-events': fig(diceEventsSvg(), 'サイコロ1つの例。2の目は A にも B にも入るので、足すと二重に数えます。足し算から重なり1つ分を引くのが加法定理、どちらにも入らない目が余事象です。'),
