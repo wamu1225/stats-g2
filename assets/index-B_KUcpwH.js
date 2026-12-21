@@ -1619,7 +1619,7 @@ $-2\\ln L$（対数尤度の $-2$ 倍）はモデルの「当てはまりの悪�
     <text x="30" y="160" font-size="12" font-weight="700" fill="${E}">3回外れた後に引き始めると</text>
     ${I({x0:30,base:248,hmax:58,bw:23,vmax:.2,vals:[0,0,0,...t.slice(0,9)],xl:e=>String(e+1),color:()=>T,label:e=>e===3?`0.20`:``})}
     <text x="99" y="276" font-size="11.5" fill="#615d59">同じ形が 4回目から始まる（無記憶性）</text>
-  </svg>`}function le(){let e=(e,t,n)=>Math.exp(-((e-t)**2)/(2*n*n))/(n*Math.sqrt(2*Math.PI)),t=e=>165+(e-170)*6.2,n=(n,r,i,a,o,s)=>{let c=[];for(let l=o;l<=s+1e-9;l+=.5)c.push(`${t(l).toFixed(1)} ${(i-e(l,n,r)*a).toFixed(1)}`);return c},r=1e3,i=(e,i,a,o)=>{let s=n(170,6,112,r,e,i);return`<path d="M${t(e).toFixed(1)} 112 L${s.join(` L`)} L${t(i).toFixed(1)} 112 Z" fill="${a}" fill-opacity="${o}" />`},a=`<path d="M${n(170,6,112,r,146,194).join(` L`)}" fill="none" stroke="${w}" stroke-width="2.2" />`,o=[152,158,164,170,176,182,188].map(e=>`<line x1="${t(e)}" y1="112" x2="${t(e)}" y2="116" stroke="${D}" /><text x="${t(e)}" y="129" text-anchor="middle" font-size="11" fill="#615d59">${e}</text>`).join(``),s=(e,t,r,i)=>`<path d="M${n(e,t,238,1e3,140,200).join(` L`)}" fill="none" stroke="${r}" stroke-width="2.2" ${i} />`;return`<svg viewBox="0 0 330 296" role="img" aria-label="身長170cm・標準偏差6cmの正規分布。170±6cmに約68%、±12cmに約95%、±18cmに約99.7%。下の段は、平均を176cmへ動かすと山が右へ、標準偏差を9cmにすると山が低く広がる" class="g2-fig-svg">
+  </svg>`}function le(){let e=(e,t,n)=>Math.exp(-((e-t)**2)/(2*n*n))/(n*Math.sqrt(2*Math.PI)),t=e=>165+(e-170)*6.2,n=(n,r,i,a,o,s)=>{let c=[];for(let l=o;l<=s+1e-9;l+=.5)c.push(`${t(l).toFixed(1)} ${(i-e(l,n,r)*a).toFixed(1)}`);return c},r=1e3,i=(e,i,a,o)=>{let s=n(170,6,112,r,e,i);return`<path d="M${t(e).toFixed(1)} 112 L${s.join(` L`)} L${t(i).toFixed(1)} 112 Z" fill="${a}" fill-opacity="${o}" />`},a=`<path d="M${n(170,6,112,r,146,194).join(` L`)}" fill="none" stroke="${w}" stroke-width="2.2" />`,o=[152,158,164,170,176,182,188].map(e=>`<line x1="${t(e)}" y1="112" x2="${t(e)}" y2="116" stroke="${D}" /><text x="${t(e)}" y="129" text-anchor="middle" font-size="11" fill="#615d59">${e}</text>`).join(``),s=(e,t,r,i)=>`<path d="M${n(e,t,254,1e3,140,200).join(` L`)}" fill="none" stroke="${r}" stroke-width="2.2" ${i} />`;return`<svg viewBox="0 0 330 312" role="img" aria-label="身長170cm・標準偏差6cmの正規分布。170±6cmに約68%、±12cmに約95%、±18cmに約99.7%。下の段は、平均を176cmへ動かすと山が右へ、標準偏差を9cmにすると山が低く広がる" class="g2-fig-svg">
     <text x="14" y="16" font-size="12" font-weight="700" fill="${E}">身長 N(170, 6²) の面積</text>
     ${i(146,194,w,.1)}${i(158,182,w,.2)}${i(164,176,w,.38)}${a}
     <line x1="14" y1="112" x2="316" y2="112" stroke="${D}" stroke-width="1.2" />${o}
@@ -1629,11 +1629,11 @@ $-2\\ln L$（対数尤度の $-2$ 倍）はモデルの「当てはまりの悪�
     <text x="316" y="143" text-anchor="end" font-size="11" fill="#615d59">身長（cm）</text>
     <text x="14" y="164" font-size="12" font-weight="700" fill="${E}">μ と σ を変えると</text>
     ${s(170,6,w,``)}${s(176,6,T,``)}${s(170,9,D,`stroke-dasharray="5 3"`)}
-    <line x1="14" y1="238" x2="316" y2="238" stroke="${D}" stroke-width="1.2" />
-    <text x="${t(176)}" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="${T}">μ＝176（右へ）</text>
-    <text x="${t(150)}" y="228" text-anchor="middle" font-size="11.5" font-weight="700" fill="${E}">σ＝9（低く広い）</text>
-    <text x="${t(158)}" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="${w}">μ＝170, σ＝6</text>
-    <text x="316" y="254" text-anchor="end" font-size="11" fill="#615d59">身長（cm）</text>
+    <line x1="14" y1="254" x2="316" y2="254" stroke="${D}" stroke-width="1.2" />
+    <text x="14" y="184" font-size="11.5" font-weight="700" fill="${w}">― μ170・σ6</text>
+    <text x="118" y="184" font-size="11.5" font-weight="700" fill="${T}">― μ176（右へ）</text>
+    <text x="230" y="184" font-size="11.5" font-weight="700" fill="${E}">┄ σ9（低く広い）</text>
+    <text x="316" y="270" text-anchor="end" font-size="11" fill="#615d59">身長（cm）</text>
   </svg>`}function ue(){let e=[25,100,400],t=e=>175+(e-50)*22;return`<svg viewBox="0 0 330 214" role="img" aria-label="母標準偏差10の母集団で、標本平均50のまわりの95%信頼区間。nが25なら幅7.84、100なら3.92、400なら1.96。nを4倍にすると幅は半分" class="g2-fig-svg">
     <text x="14" y="16" font-size="12" font-weight="700" fill="${E}">95%信頼区間 ＝ x̄ ± 1.96 × σ/√n（σ＝10、x̄＝50）</text>
     ${e.map((e,n)=>{let r=10/Math.sqrt(e)*1.96,i=52+n*52;return`<text x="14" y="${i+4}" font-size="12" font-weight="700" fill="${E}">n＝${e}</text>
