@@ -228,7 +228,7 @@ function timeseriesSvgG2(): string {
   const rnd = mulberryRnd(7);
   const raw: number[] = [];
   for (let t = 0; t < N; t++) raw.push(1 + 0.04 * t + 0.6 * Math.sin((2 * Math.PI * t) / 12) + (rnd() - 0.5) * 0.7);
-  // 項数12の中心化移動平均（両端の項は半分の重み）。前後6点がそろう t だけ計算する。
+  // 項数12の中心化移動平均（両端の項は半分の重み）。前後6点がそろう t だけを使います
   const ma: { t: number; v: number }[] = [];
   for (let t = 6; t < N - 6; t++) { let s = (raw[t - 6] + raw[t + 6]) / 2; for (let j = -5; j <= 5; j++) s += raw[t + j]; ma.push({ t, v: s / 12 }); }
   const all = raw.concat(ma.map(p => p.v)), mn = Math.min(...all), mx = Math.max(...all);
