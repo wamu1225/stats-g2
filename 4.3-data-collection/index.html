@@ -41,7 +41,7 @@
         }
       })();
     </script>
-    <script type="module" crossorigin src="../assets/index-Hersak-l.js"></script>
+    <script type="module" crossorigin src="../assets/index-B9Tp3AlN.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
@@ -62,9 +62,9 @@
 
 観察研究と実験研究：因果を言えるかどうかの分岐点
 
-データ収集の方法は大きく2つに分かれます。観察研究は研究者が何も介入せず、自然に発生したデータを収集・観察します。例えば「喫煙者と非喫煙者の肺がん発生率を追跡する」などです。手軽に大量のデータが得られますが、「喫煙が肺がんの原因だ」という因果関係を直接証明するのは難しいです。「お酒を飲む人は喫煙者も多い」という交絡因子が潜んでいるかもしれないからです。
+データ収集の方法は大きく2つに分かれます。観察研究は研究者が何も介入せず、自然に発生したデータを収集・観察します。例えば「喫煙者と非喫煙者の肺がん発生率を追跡する」などです。手軽に大量のデータが得られますが、「喫煙が肺がんの原因だ」という因果関係を直接証明するのは難しいです。たとえば飲酒と肺がんの関係を調べて、飲酒する人に肺がんが多く見えたとしても、飲酒する人に喫煙者が多ければ、喫煙が交絡因子になっているかもしれません。
 
-実験研究では研究者が条件を意図的に操作し、対象を処置群と対照群に無作為に割り付けます。代表例が新薬の効果を評価する無作為化比較試験（RCT）です。無作為化（ランダム化）によって、既知・未知を含む全ての交絡因子が2グループ間で統計的に均等になります。これが実験研究が「因果推論」を可能にする最大の理由です。
+実験研究では研究者が条件を意図的に操作し、対象を処置群と対照群に無作為に割り付けます。代表例が新薬の効果を評価する無作為化比較試験（RCT）です。無作為化（ランダム化）をすると、既知・未知を問わず、どの要因も平均的にはどちらかの群に偏らなくなります。1回の実験でぴったり均等になるわけではなく、人数が少ないと偶然の偏りは残りますが、研究者や対象者の都合による系統的な偏りは除けます。これが実験研究が「因果推論」を可能にする最大の理由です。
 
  観察研究→相関はわかるが因果は言いにくい。実験研究（RCT）→無作為化で因果推論が可能。
 
@@ -74,7 +74,7 @@
 
 代表的な抽出法を、全国の世論調査を例に考えましょう（国勢調査は全員を調べる全数調査なので、標本の抽出はしません）：
 単純無作為抽出：全国民から等確率で抽出。最も公平だが、名簿が必要で実施が大変
-系統抽出：名簿の最初からランダムに開始点を選び、以降 <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></span> 番目ごとに抽出。操作が簡単で効率的
+系統抽出：名簿の最初からランダムに開始点を選び、以降 <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></span> 番目ごとに抽出。操作が簡単で効率的。ただし名簿の並びに間隔 <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></span> と重なる周期があると偏る
 層化抽出：年齢・地域などでグループ（層）に分け、各層から抽出。層内変動が小さければ精度が上がる
 クラスター抽出：まず地区（クラスター）をランダムに選び、選ばれた地区内の全員を調査。コスト削減に有効
 多段抽出：都道府県 → 市区町村 → 世帯と複数段階で絞り込む。全国規模の調査で広く使用
@@ -89,7 +89,7 @@
 
 ①反復（Replication）：同じ処置を複数の実験単位（複数の畑）に適用します。1回の測定だけでは偶然のばらつきと真の効果を区別できません。繰り返しによって誤差変動を推定し、処置効果との「差」を統計的に評価できます。
 
-②無作為化（Randomization）：「肥料Aは日当たりの良い畑に、肥料Bは悪い畑に」という割り付けでは日当たりが交絡します。どの畑にどの肥料を使うかをランダムに決めることで、交絡因子の影響を均等化します。
+②無作為化（Randomization）：「肥料Aは日当たりの良い畑に、肥料Bは悪い畑に」という割り付けでは日当たりが交絡します。どの畑にどの肥料を使うかをランダムに決めることで、交絡因子の影響が一方の処置に偏らないようにします。
 
 ③局所管理（Local Control）：実験単位をあらかじめ均質なブロックに分け、ブロック内で各処置をランダムに割り付けます（ブロック化）。ブロック間の変動を誤差から除去することで、処置効果をより正確に検出できます。
 
@@ -118,7 +118,7 @@
 </div>
 <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. 層化抽出法の利点として正しいのはどれか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 各層から確実に標本を取るため推定精度が上がる</p>
+  <p style="margin:0;color:#444;font-size:0.92rem">A. 層内が似通っていれば推定精度が上がる</p>
 </div>
   <p style="margin-top:12px;font-size:0.9rem;color:#555">全10問のクイズはサイトのインタラクティブ版でお試しください。</p>
 </section>
