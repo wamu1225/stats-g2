@@ -81,12 +81,12 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
         data.push({ x: xr, y: dens, normal: normalPDF(xr, 0, 1), reject: Math.abs(xr) >= tCrit ? dens : 0 });
       }
     } else if (type === 'chi2') {
-      for (let x = 0; x <= 20; x += 0.2) {
+      for (let x = 0.2; x <= 20; x += 0.2) {
         data.push({ x: parseFloat(x.toFixed(1)), y: chi2PDF(x, df) });
       }
     } else if (type === 'f') {
-      for (let x = 0; x <= 5; x += 0.1) {
-        data.push({ x: parseFloat(x.toFixed(1)), y: fPDF(x, df1, df) });
+      for (let x = 0.05; x <= 5; x += 0.05) {
+        data.push({ x: parseFloat(x.toFixed(2)), y: fPDF(x, df1, df) });
       }
     } else if (type === 'update') {
       // Simple Bayesian Update Visualization
@@ -285,7 +285,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
     return (
       <div>
       <ResponsiveContainer width="100%" height={200}>
-        <ComposedChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: type === 't' ? 4 : 0 }}>
+        <ComposedChart data={data} margin={{ top: 10, right: 10, left: type === 'chi2' || type === 'f' ? 10 : -20, bottom: type === 't' ? 4 : 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           {type === 't' ? (
             <XAxis dataKey="x" type="number" domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]} tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
