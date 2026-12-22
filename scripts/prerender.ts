@@ -256,12 +256,12 @@ function binomialSvg(): string {
   const x0 = 34, y0 = 12, plotW = 276, plotH = 118, bw = plotW / (nB + 1), mean = nB * pB;
   const rects = bars.map(b => {
     const h = (b.p / maxP) * plotH, bx = x0 + b.k * bw + bw * 0.16, near = Math.abs(b.k - mean) <= 0.5;
-    return `<g><rect x="${bx}" y="${y0 + 8 + (plotH - h)}" width="${bw * 0.68}" height="${h}" rx="2" fill="#0f766e" fill-opacity="${near ? 0.95 : 0.4}" /><text x="${bx + bw * 0.34}" y="${y0 + 8 + plotH + 12}" text-anchor="middle" font-size="9" fill="#615d59">${b.k}</text></g>`;
+    return `<g><rect x="${bx}" y="${y0 + 8 + (plotH - h)}" width="${bw * 0.68}" height="${h}" rx="2" fill="#0f766e" fill-opacity="${near ? 0.95 : 0.4}" /><text x="${bx + bw * 0.34}" y="${y0 + 8 + plotH + 12}" text-anchor="middle" font-size="11.5" fill="#615d59">${b.k}</text></g>`;
   }).join('');
   return `<svg viewBox="0 0 324 176" role="img" aria-label="二項分布 B(10,0.3) の確率分布：k=3付近が最も高い棒グラフ" class="g2-fig-svg">
     <text x="162" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">二項分布 B(n=10, p=0.3)：成功回数 k の確率</text>${rects}
     <line x1="${x0}" y1="${y0 + 8 + plotH}" x2="${x0 + plotW}" y2="${y0 + 8 + plotH}" stroke="#c9c3ba" stroke-width="1" />
-    <text x="162" y="168" text-anchor="middle" font-size="9.5" fill="#615d59">成功回数 k（平均 np ＝ 3 が最も出やすい）</text>
+    <text x="162" y="168" text-anchor="middle" font-size="11.5" fill="#615d59">成功回数 k（この例では 3 が最も出やすい）</text>
   </svg>`;
 }
 function zscoreSvg(): string {
@@ -303,7 +303,7 @@ const FIGURES: Record<string, string> = {
     <text x="160" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">A∩B</text><text x="160" y="94" text-anchor="middle" font-size="8.5" fill="#615d59">（重なり）</text>
     <text x="160" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">P(A∪B) ＝ P(A) ＋ P(B) − P(A∩B)</text>
   </svg><figcaption class="g2-fig-cap">「A または B」（A∪B）の確率は、A と B をそのまま足すと重なり A∩B を<strong>二重に数えて</strong>しまう。だから重なりの分 P(A∩B) を1回引く——これが加法定理。A と B が排反（重なりなし＝A∩B が空）なら引く分がゼロなので、単純な足し算になる。</figcaption></figure>`,
-  'binomial': `<figure class="g2-figure">${binomialSvg()}<figcaption class="g2-fig-cap">n＝10 回試して成功確率 p＝0.3 のときの「成功回数 k」の分布。棒の高さが各 k の起こりやすさ P(X＝k)。平均 np＝3 のあたりが最も高く、そこから離れるほど低くなる。左右非対称（p が 0.5 より小さいので右にやや裾を引く）なのが二項分布の特徴。</figcaption></figure>`,
+  'binomial': `<figure class="g2-figure">${binomialSvg()}<figcaption class="g2-fig-cap">n＝10 回試して成功確率 p＝0.3 のときの「成功回数 k」の分布。棒の高さが各 k の起こりやすさ P(X＝k)。平均 np＝3 のあたりが最も高く、そこから離れるほど低くなる。p＝0.3 は 0.5 より小さいので左右対称にならず、右にやや裾を引く（p＝0.5 なら左右対称）。</figcaption></figure>`,
   'zscore': `<figure class="g2-figure">${zscoreSvg()}<figcaption class="g2-fig-cap">平均も散らばりも違う数学（平均60・SD10）と英語（平均70・SD5）は、素点のままでは比べられない。各得点を z ＝ (得点 − 平均) ÷ SD に変換すると、どちらも「平均0・SD1」の共通の物差しに載る。数学80点は平均から2SD上（z=2）、英語75点は1SD上（z=1）なので、相対的には数学の方が上だとわかる。</figcaption></figure>`,
 };
 

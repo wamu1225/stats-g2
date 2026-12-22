@@ -572,15 +572,15 @@ function App() {
                       return (
                         <g key={b.k}>
                           <rect x={bx} y={y0 + 8 + (plotH - h)} width={bw * 0.68} height={h} rx={2} fill={near ? '#0f766e' : '#0f766e'} fillOpacity={near ? 0.95 : 0.4} />
-                          <text x={bx + bw * 0.34} y={y0 + 8 + plotH + 12} textAnchor="middle" fontSize={9} fill="#615d59">{b.k}</text>
+                          <text x={bx + bw * 0.34} y={y0 + 8 + plotH + 12} textAnchor="middle" fontSize={11.5} fill="#615d59">{b.k}</text>
                         </g>
                       );
                     })}
                     <line x1={x0} y1={y0 + 8 + plotH} x2={x0 + plotW} y2={y0 + 8 + plotH} stroke="#c9c3ba" strokeWidth={1} />
-                    <text x={162} y={168} textAnchor="middle" fontSize={9.5} fill="#615d59">成功回数 k（平均 np ＝ 3 が最も出やすい）</text>
+                    <text x={162} y={168} textAnchor="middle" fontSize={11.5} fill="#615d59">成功回数 k（この例では 3 が最も出やすい）</text>
                   </svg>
                   <figcaption className="g2-fig-cap">
-                    n＝10 回試して成功確率 p＝0.3 のときの「成功回数 k」の分布。棒の高さが各 k の起こりやすさ P(X＝k)。平均 np＝3 のあたりが最も高く、そこから離れるほど低くなる。左右非対称（p が 0.5 より小さいので右にやや裾を引く）なのが二項分布の特徴。
+                    n＝10 回試して成功確率 p＝0.3 のときの「成功回数 k」の分布。棒の高さが各 k の起こりやすさ P(X＝k)。平均 np＝3 のあたりが最も高く、そこから離れるほど低くなる。p＝0.3 は 0.5 より小さいので左右対称にならず、右にやや裾を引く（p＝0.5 なら左右対称）。
                   </figcaption>
                 </figure>
               );

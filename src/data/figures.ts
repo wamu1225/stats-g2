@@ -409,7 +409,7 @@ function pmfBars(opts: { x0: number; base: number; hmax: number; bw: number; vma
       const h = (v / vmax) * hmax;
       const x = x0 + i * bw;
       const lab = label(i);
-      return `<rect x="${(x + 2).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw - 4}" height="${h.toFixed(1)}" fill="${color(i)}" fill-opacity="0.75" />${lab ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(base - h - 5).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">${lab}</text>` : ''}<text x="${(x + bw / 2).toFixed(1)}" y="${base + 15}" text-anchor="middle" font-size="11" fill="#615d59">${xl(i)}</text>`;
+      return `<rect x="${(x + 2).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw - 4}" height="${h.toFixed(1)}" fill="${color(i)}" fill-opacity="0.75" />${lab ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(base - h - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${lab}</text>` : ''}<text x="${(x + bw / 2).toFixed(1)}" y="${base + 15}" text-anchor="middle" font-size="12" fill="#615d59">${xl(i)}</text>`;
     })
     .join('');
   return `<line x1="${x0}" y1="${base}" x2="${x0 + vals.length * bw}" y2="${base}" stroke="${GRAY}" stroke-width="1.5" />${bars}`;
@@ -438,7 +438,7 @@ function poissonSvg(): string {
   return `<svg viewBox="0 0 330 196" role="img" aria-label="平均2件/時間の電話の件数。0件0.14、1件0.27、2件0.27、3件0.18、4件0.09。平均と分散はどちらも2" class="g2-fig-svg">
     <text x="30" y="18" font-size="12" font-weight="700" fill="${INK}">1時間の電話の件数（平均 λ＝2件）</text>
     ${pmfBars({ x0: 30, base: 148, hmax: 100, bw: 30, vmax: 0.3, vals, xl: (i) => String(i), color: (i) => (i === 3 ? ORANGE : TEAL), label: (i) => (i <= 4 ? vals[i].toFixed(2) : '') })}
-    <text x="300" y="176" text-anchor="end" font-size="11" fill="#615d59">件数 k</text>
+    <text x="300" y="176" text-anchor="end" font-size="12" fill="#615d59">件数 k</text>
     <text x="30" y="190" font-size="12" font-weight="700" fill="${ORANGE}">3件来る確率 ≒ 0.18　平均 ＝ 分散 ＝ 2</text>
   </svg>`;
 }
@@ -452,10 +452,10 @@ function geometricSvg(): string {
   return `<svg viewBox="0 0 330 284" role="img" aria-label="当たる確率0.2のくじで、初めて当たるまでの回数の分布。1回目が0.20で、あとは1回ごとに0.8倍に減る。3回外れた後に引き始めても、同じ形が4回目から始まる（無記憶性）" class="g2-fig-svg">
     <text x="30" y="16" font-size="12" font-weight="700" fill="${INK}">初めて当たるまでの回数（当たる確率 0.2）</text>
     ${pmfBars({ x0: 30, base: 96, hmax: 60, bw: 23, vmax: 0.2, vals: top, xl: (i) => String(i + 1), color: () => TEAL, label: (i) => (i === 0 ? '0.20' : '') })}
-    <path d="M${px(5)} 106 l-7 12 h14 z" fill="${ORANGE}" /><text x="${px(5) + 12}" y="132" font-size="11.5" font-weight="700" fill="${ORANGE}">平均 5回</text>
-    <text x="30" y="160" font-size="12" font-weight="700" fill="${INK}">3回外れた後に引き始めると</text>
+    <path d="M${px(5)} 106 l-7 12 h14 z" fill="${ORANGE}" /><text x="${px(5) + 12}" y="132" font-size="12" font-weight="700" fill="${ORANGE}">平均 5回</text>
+    <text x="30" y="160" font-size="12" font-weight="700" fill="${INK}">3回外れたと分かった後の確率</text>
     ${pmfBars({ x0: 30, base: 248, hmax: 58, bw: 23, vmax: 0.2, vals: [0, 0, 0, ...top.slice(0, n - 3)], xl: (i) => String(i + 1), color: () => ORANGE, label: (i) => (i === 3 ? '0.20' : '') })}
-    <text x="${30 + 3 * 23}" y="276" font-size="11.5" fill="#615d59">同じ形が 4回目から始まる（無記憶性）</text>
+    <text x="${30 + 3 * 23}" y="276" font-size="12" fill="#615d59">同じ形が 4回目から始まる（無記憶性）</text>
   </svg>`;
 }
 
@@ -534,12 +534,96 @@ function anovaTable(rows: string[][], firstHead: string): string {
   return `<div style="overflow-x:auto"><table style="border-collapse:collapse;margin:0 auto;color:${INK}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 }
 
+// 3.1 節5：超幾何。引いたら戻さないので確率が変わる。本文の 100個中10個が不良品・5個抽出
+function hypergeomSvg(): string {
+  const comb = (n: number, k: number) => { let v = 1; for (let i = 1; i <= k; i++) v = (v * (n - k + i)) / i; return v; };
+  const vals = Array.from({ length: 6 }, (_, k) => (comb(10, k) * comb(90, 5 - k)) / comb(100, 5));
+  const x0 = 30;
+  const bw = 44;
+  const mx = x0 + 0.5 * bw + bw / 2; // 平均 0.5 は 0 と 1 の中間
+  const box = (x: number, head: string, frac: string, color: string) =>
+    `<rect x="${x}" y="24" width="116" height="42" fill="${color}" fill-opacity="0.12" stroke="${color}" /><text x="${x + 58}" y="41" text-anchor="middle" font-size="12" fill="#615d59">${head}</text><text x="${x + 58}" y="59" text-anchor="middle" font-size="12.5" font-weight="700" fill="${INK}">${frac}</text>`;
+  return `<svg viewBox="0 0 330 268" role="img" aria-label="100個中10個が不良品の箱から戻さずに5個引く。1個目が不良品の確率は10/100、引いたのが不良品なら次は9/99。不良品の個数は0個が0.58、1個が0.34、2個が0.07、3個が0.006で、平均は0.5個" class="g2-fig-svg">
+    <text x="30" y="15" font-size="12" font-weight="700" fill="${INK}">戻さないので、次の確率が変わる</text>
+    ${box(30, '1個目が不良品', '10 / 100', TEAL)}
+    <path d="M154 45 h24 m-7 -5 l7 5 l-7 5" fill="none" stroke="${GRAY}" stroke-width="1.5" />
+    ${box(186, '不良を引いた次は', '9 / 99', ORANGE)}
+    <text x="30" y="96" font-size="12" font-weight="700" fill="${INK}">5個中の不良品の数 k（100個中10個）</text>
+    ${pmfBars({ x0, base: 208, hmax: 82, bw, vmax: 0.6, vals, xl: (i) => String(i), color: () => TEAL, label: (i) => ['0.58', '0.34', '0.07', '0.006', '', ''][i] })}
+    <path d="M${mx} 228 l-7 12 h14 z" fill="${ORANGE}" />
+    <text x="${mx + 12}" y="240" font-size="12" font-weight="700" fill="${ORANGE}">平均 5×10/100 ＝ 0.5個</text>
+    <text x="30" y="262" font-size="12" fill="#615d59">4個・5個はほぼ 0</text>
+  </svg>`;
+}
+
+// 3.1 節6：負の二項。本文の「6の目が3回出るまで」。幾何分布3回分をつないだもの
+function negbinSvg(): string {
+  const r = 3;
+  const p = 1 / 6;
+  const comb = (n: number, k: number) => { let v = 1; for (let i = 1; i <= k; i++) v = (v * (n - k + i)) / i; return v; };
+  const ks = Array.from({ length: 48 }, (_, i) => i + r); // 3〜50回
+  const vals = ks.map((k) => comb(k - 1, r - 1) * p ** r * (1 - p) ** (k - r));
+  const X = (k: number) => 24 + (k - 0.5) * 5.8;
+  const base = 224;
+  const bars = ks
+    .map((k, i) => {
+      const h = (vals[i] / 0.05) * 90;
+      return `<rect x="${(X(k) - 2.2).toFixed(1)}" y="${(base - h).toFixed(1)}" width="4.4" height="${h.toFixed(1)}" fill="${TEAL}" fill-opacity="0.75" />`;
+    })
+    .join('');
+  const ticks = [3, 10, 20, 30, 40, 50]
+    .map((k) => `<text x="${X(k).toFixed(1)}" y="${base + 15}" text-anchor="middle" font-size="12" fill="#615d59">${k}</text>`)
+    .join('');
+  const seg = (i: number) => {
+    const x = 24 + i * 96;
+    return `<rect x="${x}" y="24" width="94" height="30" fill="${TEAL}" fill-opacity="${0.12 + i * 0.08}" stroke="${TEAL}" /><text x="${x + 47}" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">平均6回</text>`;
+  };
+  return `<svg viewBox="0 0 330 262" role="img" aria-label="6の目が3回出るまでの投げる回数。1回出るまで平均6回を3回分つないで平均18回。分布は3回から始まり、12から13回あたりが最も高く、右へ長く裾を引く" class="g2-fig-svg">
+    <text x="24" y="15" font-size="12" font-weight="700" fill="${INK}">「6の目が出るまで」を3回つなぐ</text>
+    ${seg(0)}${seg(1)}${seg(2)}
+    <path d="M24 60 v6 h286 v-6" fill="none" stroke="${GRAY}" />
+    <text x="167" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="${ORANGE}">平均の合計 3 ÷ (1/6) ＝ 18回</text>
+    <text x="24" y="106" font-size="12" font-weight="700" fill="${INK}">3回目が出るまでに投げる回数の分布</text>
+    ${bars}
+    <line x1="24" y1="${base}" x2="316" y2="${base}" stroke="${GRAY}" stroke-width="1.5" />
+    <line x1="${X(18).toFixed(1)}" y1="132" x2="${X(18).toFixed(1)}" y2="${base}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="4 3" />
+    <text x="${(X(18) + 6).toFixed(1)}" y="132" font-size="12" font-weight="700" fill="${ORANGE}">平均 18回</text>
+    ${ticks}
+    <text x="316" y="256" text-anchor="end" font-size="12" fill="#615d59">投げた回数 k</text>
+  </svg>`;
+}
+
+// 3.1 節2：なぜ並びの数を掛けるのか。n=3, p=0.3 の8通りを成功回数ごとに積む
+function binomPathsSvg(): string {
+  const cols = [['×××'], ['○××', '×○×', '××○'], ['○○×', '○×○', '×○○'], ['○○○']];
+  const one = ['0.343', '0.147', '0.063', '0.027'];
+  const total = ['0.343', '0.441', '0.189', '0.027'];
+  const body = cols
+    .map((list, k) => {
+      const cx = 50 + k * 77;
+      const color = k === 1 ? ORANGE : TEAL;
+      const cells = list
+        .map((t, i) => `<rect x="${cx - 32}" y="${118 - i * 28}" width="64" height="25" fill="${color}" fill-opacity="0.14" stroke="${color}" /><text x="${cx}" y="${135 - i * 28}" text-anchor="middle" font-size="14" fill="${INK}">${t}</text>`)
+        .join('');
+      return `${cells}<text x="${cx}" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">成功${k}回</text><text x="${cx}" y="182" text-anchor="middle" font-size="12" fill="#615d59">${one[k]}×${list.length}</text><text x="${cx}" y="202" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">＝${total[k]}</text>`;
+    })
+    .join('');
+  return `<svg viewBox="0 0 330 212" role="img" aria-label="成功確率0.3で3回試す8通り。成功0回は1通りで0.343、1回は3通りで0.147かける3で0.441、2回は3通りで0.189、3回は1通りで0.027" class="g2-fig-svg">
+    <text x="18" y="16" font-size="12" font-weight="700" fill="${INK}">○成功 0.3　×失敗 0.7　を3回</text>
+    <text x="18" y="36" font-size="12" fill="#615d59">同じ回数になる並びを縦に積む</text>
+    ${body}
+  </svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
   'f-die-pmf': fig(diePmfSvg(), '確率質量関数は「各値に積んだ確率の棒」です。期待値は、その棒を重りと見たときに釣り合う点です。'),
   'f-poisson': fig(poissonSvg(), '平均2件/時間の電話。0件から4件で確率の大半を占め、3件は約0.18です。右へ長く裾を引きます。'),
   'f-geometric': fig(geometricSvg(), '外れが続いても、次に当たるまでの回数の分布は最初と同じ形です。「そろそろ当たる」は起きません。'),
+  'f-binom-paths': fig(binomPathsSvg(), '1通りの確率は並びの順によらず同じです（成功1回なら 0.3×0.7×0.7＝0.147）。それが何通りあるかが C(n,k) で、掛けると「成功 k 回」の確率になります。'),
+  'f-hypergeom': fig(hypergeomSvg(), '100個のうち10個が不良品。引いた品を戻さないので、1個引くたびに残りの割合が変わります。復元して引く二項分布 B(5, 0.1) なら、毎回 10/100 のままです。'),
+  'f-negbin': fig(negbinSvg(), '6の目が3回出るまでの回数は、「次の6が出るまで」の幾何分布を3回つないだものです。山は12〜13回ですが、右へ長い裾があるので平均は18回になります。'),
   'f-factory-tree': fig(factoryTreeSvg(), '原因（工場）ごとに枝分かれさせ、各枝の確率を掛けます。不良に届く枝を足したものが全確率の公式の答えです。'),
   'f-factory-posterior': fig(factoryPosteriorSvg(), '不良品だけを集めて内訳を見直すのがベイズの定理です。工場Bの生産割合は40%でも、不良品に限ると62.5%になります。'),
   'f-dice-events': fig(diceEventsSvg(), 'サイコロ1つの例。2の目は A にも B にも入るので、足すと二重に数えます。足し算から重なり1つ分を引くのが加法定理、どちらにも入らない目が余事象です。'),
