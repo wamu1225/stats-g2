@@ -503,18 +503,19 @@ function App() {
               );
             }
             if (part === '[[timeseries]]') {
-              const N = 24, x0 = 30, y0 = 16, plotW = 288, plotH = 116;
+              const N = 48, x0 = 30, y0 = 16, plotW = 288, plotH = 116;
               let seed = 7;
               const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
               const raw: number[] = [];
-              for (let t = 0; t < N; t++) raw.push(1 + 0.05 * t + 0.6 * Math.sin((2 * Math.PI * t) / 12) + (rnd() - 0.5) * 0.7);
-              const half = 2;
-              const ma = raw.map((_, t) => { let s = 0, c = 0; for (let j = -half; j <= half; j++) { if (t + j >= 0 && t + j < N) { s += raw[t + j]; c++; } } return s / c; });
-              const all = raw.concat(ma), mn = Math.min(...all), mx = Math.max(...all);
+              for (let t = 0; t < N; t++) raw.push(1 + 0.04 * t + 0.6 * Math.sin((2 * Math.PI * t) / 12) + (rnd() - 0.5) * 0.7);
+              // 項数12の中心化移動平均（両端の項は半分の重み）。前後6点がそろう t だけ計算する。
+              const ma: { t: number; v: number }[] = [];
+              for (let t = 6; t < N - 6; t++) { let s = (raw[t - 6] + raw[t + 6]) / 2; for (let j = -5; j <= 5; j++) s += raw[t + j]; ma.push({ t, v: s / 12 }); }
+              const all = raw.concat(ma.map(p => p.v)), mn = Math.min(...all), mx = Math.max(...all);
               const sx = (t: number) => x0 + (t / (N - 1)) * plotW;
               const sy = (v: number) => y0 + plotH - ((v - mn) / (mx - mn)) * plotH;
               const rawPoly = raw.map((v, t) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-              const maPoly = ma.map((v, t) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+              const maPoly = ma.map(({ t, v }) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
               return (
                 <figure key={key} className="g2-figure">
                   <svg viewBox="0 0 328 182" role="img" aria-label="時系列：ぎざぎざの生データと、なめらかな移動平均のトレンド線" className="g2-fig-svg">
@@ -528,7 +529,7 @@ function App() {
                     <text x={x0 + 172} y={y0 + plotH + 19} fontSize={9.5} fill="#0b5a54">移動平均＝トレンド</text>
                   </svg>
                   <figcaption className="g2-fig-cap">
-                    生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。各点を「前後数点の平均」に置きかえる移動平均（ティール）を取ると、ノイズが打ち消し合ってなめらかになり、右肩上がりのトレンドがはっきり見える。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。
+                    生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。周期12の季節の波をもつ月次データの作り物の例です。項数12の中心化移動平均（ティール）を取ると、季節の波とノイズがならされて、右肩上がりのトレンドが見えます。両端の6点ずつは前後のデータがそろわないので、線がありません。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。
                   </figcaption>
                 </figure>
               );

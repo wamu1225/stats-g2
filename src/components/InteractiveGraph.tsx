@@ -37,7 +37,8 @@ const typeToTitle: Record<string, string> = {
 export const InteractiveGraph: React.FC<Props> = ({ type }) => {
   const title = typeToTitle[type] || '統計シミュレーター';
   const [n, setN] = useState(5);
-  const [df, setDf] = useState(5);
+  const [df, setDf] = useState(type === 'f' ? 9 : 5);
+  const [df1, setDf1] = useState(2);
   const [degree, setDegree] = useState(1);
   const [corr, setCorr] = useState(0.9);
   const [alpha, setAlpha] = useState(0.05);
@@ -81,11 +82,11 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       }
     } else if (type === 'chi2') {
       for (let x = 0; x <= 20; x += 0.2) {
-        data.push({ x: x.toFixed(1), y: chi2PDF(x, df) });
+        data.push({ x: parseFloat(x.toFixed(1)), y: chi2PDF(x, df) });
       }
     } else if (type === 'f') {
       for (let x = 0; x <= 5; x += 0.1) {
-        data.push({ x: x.toFixed(1), y: fPDF(x, 5, df) });
+        data.push({ x: parseFloat(x.toFixed(1)), y: fPDF(x, df1, df) });
       }
     } else if (type === 'update') {
       // Simple Bayesian Update Visualization
@@ -150,7 +151,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       return { dots, line, r2, rSample };
     }
     return data;
-  }, [type, n, df, degree, corr, tCrit]);
+  }, [type, n, df, df1, degree, corr, tCrit]);
 
   const renderChart = () => {
     if (type === 'overfit') {
@@ -288,6 +289,8 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           {type === 't' ? (
             <XAxis dataKey="x" type="number" domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]} tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
+          ) : type === 'chi2' || type === 'f' ? (
+            <XAxis dataKey="x" type="number" domain={type === 'chi2' ? [0, 20] : [0, 5]} ticks={type === 'chi2' ? [0, 5, 10, 15, 20] : [0, 1, 2, 3, 4, 5]} tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
           ) : (
             <XAxis dataKey="x" hide />
           )}
@@ -336,9 +339,15 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
             <input type="range" min="1" max="50" step="1" value={n} onChange={e => setN(parseInt(e.target.value))} />
           </div>
         )}
+        {type === 'f' && (
+          <div className="slider-container">
+            <div className="slider-label"><span>分子の自由度</span> <span>{df1}</span></div>
+            <input type="range" min="1" max="10" step="1" value={df1} aria-label="分子の自由度" onChange={e => setDf1(parseInt(e.target.value))} />
+          </div>
+        )}
         {(type === 't' || type === 'chi2' || type === 'f') && (
           <div className="slider-container">
-            <div className="slider-label"><span>自由度 (df)</span> <span>{df}</span></div>
+            <div className="slider-label"><span>{type === 'f' ? '分母の自由度' : '自由度 (df)'}</span> <span>{df}</span></div>
             <input type="range" min="1" max="50" step="1" value={df} onChange={e => setDf(parseInt(e.target.value))} />
           </div>
         )}

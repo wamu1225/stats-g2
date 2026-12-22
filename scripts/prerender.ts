@@ -224,17 +224,18 @@ function samplingSvg(): string {
   return `<svg viewBox="0 0 328 138" role="img" aria-label="標本抽出法：単純無作為・層化・クラスターの違い" class="g2-fig-svg">${out}<text x="164" y="132" text-anchor="middle" font-size="9" fill="#615d59">濃い点＝標本に選ばれた個体</text></svg>`;
 }
 function timeseriesSvgG2(): string {
-  const N = 24, x0 = 30, y0 = 16, plotW = 288, plotH = 116;
+  const N = 48, x0 = 30, y0 = 16, plotW = 288, plotH = 116;
   const rnd = mulberryRnd(7);
   const raw: number[] = [];
-  for (let t = 0; t < N; t++) raw.push(1 + 0.05 * t + 0.6 * Math.sin((2 * Math.PI * t) / 12) + (rnd() - 0.5) * 0.7);
-  const half = 2;
-  const ma = raw.map((_, t) => { let s = 0, c = 0; for (let j = -half; j <= half; j++) { if (t + j >= 0 && t + j < N) { s += raw[t + j]; c++; } } return s / c; });
-  const all = raw.concat(ma), mn = Math.min(...all), mx = Math.max(...all);
+  for (let t = 0; t < N; t++) raw.push(1 + 0.04 * t + 0.6 * Math.sin((2 * Math.PI * t) / 12) + (rnd() - 0.5) * 0.7);
+  // 項数12の中心化移動平均（両端の項は半分の重み）。前後6点がそろう t だけ計算する。
+  const ma: { t: number; v: number }[] = [];
+  for (let t = 6; t < N - 6; t++) { let s = (raw[t - 6] + raw[t + 6]) / 2; for (let j = -5; j <= 5; j++) s += raw[t + j]; ma.push({ t, v: s / 12 }); }
+  const all = raw.concat(ma.map(p => p.v)), mn = Math.min(...all), mx = Math.max(...all);
   const sx = (t: number) => x0 + (t / (N - 1)) * plotW;
   const sy = (v: number) => y0 + plotH - ((v - mn) / (mx - mn)) * plotH;
   const rawPoly = raw.map((v, t) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-  const maPoly = ma.map((v, t) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+  const maPoly = ma.map(({ t, v }) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
   const dots = raw.map((v, t) => `<circle cx="${sx(t)}" cy="${sy(v)}" r="1.7" fill="#8a857e" />`).join('');
   return `<svg viewBox="0 0 328 182" role="img" aria-label="時系列：ぎざぎざの生データと、なめらかな移動平均のトレンド線" class="g2-fig-svg">
     <line x1="${x0}" y1="${y0 + plotH}" x2="${x0 + plotW}" y2="${y0 + plotH}" stroke="#c9c3ba" stroke-width="1" />
@@ -295,7 +296,7 @@ const FIGURES: Record<string, string> = {
   'vartransform': `<figure class="g2-figure">${vartransformSvg()}<figcaption class="g2-fig-cap">定数を足す（＋b）と分布は<strong>位置だけ</strong>動き、散らばり＝分散は変わらない（全員同じだけずらしても相対的な広がりは同じ）。一方 a 倍すると幅が a 倍に広がり、面積は一定なので低く平たくなる。散らばりは a 倍でも、<strong>分散は a² 倍</strong>（例：2倍で4倍）。だから V[aX+b] ＝ a²V[X]。</figcaption></figure>`,
   'twosample': `<figure class="g2-figure">${twosampleSvg()}<figcaption class="g2-fig-cap">2群のデータは分布が重なっているため、平均の差 x̄_B − x̄_A が見かけ上あっても「たまたま」かもしれない。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ_A ≠ μ_B）を判断する。重なりが大きく差が小さいほど、有意と言いにくくなる。</figcaption></figure>`,
   'sampling': `<figure class="g2-figure">${samplingSvg()}<figcaption class="g2-fig-cap"><strong>単純無作為抽出</strong>は母集団全体から等確率でばらばらに選ぶ。<strong>層化抽出</strong>は母集団を似た者どうしの層（例：年代）に分け、各層から選ぶことで偏りを抑える。<strong>クラスター抽出</strong>は母集団を集団（例：学校・地区）に分け、選ばれた集団を丸ごと調べる（コストは低いが精度は下がりやすい）。</figcaption></figure>`,
-  'timeseries': `<figure class="g2-figure">${timeseriesSvgG2()}<figcaption class="g2-fig-cap">生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。各点を「前後数点の平均」に置きかえる移動平均（ティール）を取ると、ノイズが打ち消し合ってなめらかになり、右肩上がりのトレンドがはっきり見える。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。</figcaption></figure>`,
+  'timeseries': `<figure class="g2-figure">${timeseriesSvgG2()}<figcaption class="g2-fig-cap">生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。周期12の季節の波をもつ月次データの作り物の例です。項数12の中心化移動平均（ティール）を取ると、季節の波とノイズがならされて、右肩上がりのトレンドが見えます。両端の6点ずつは前後のデータがそろわないので、線がありません。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。</figcaption></figure>`,
   'venn': `<figure class="g2-figure"><svg viewBox="0 0 320 172" role="img" aria-label="加法定理のベン図：A∪B は A と B を足して重なり A∩B を引く" class="g2-fig-svg">
     <circle cx="124" cy="84" r="62" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="1.8" /><circle cx="196" cy="84" r="62" fill="#dd5b2a" fill-opacity="0.14" stroke="#dd5b2a" stroke-width="1.8" />
     <text x="86" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#0b5a54">A</text><text x="234" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#b8461c">B</text>

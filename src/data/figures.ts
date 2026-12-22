@@ -201,7 +201,7 @@ function cvBandSvg(): string {
     <line x1="${X(1)}" y1="${y - 4}" x2="${X(1)}" y2="${y + 32}" stroke="${INK}" stroke-width="2" />
     <text x="${X(1 - cv)}" y="${y + 45}" text-anchor="middle" font-size="11" fill="#615d59">${lo}</text>
     <text x="${X(1 + cv)}" y="${y + 45}" text-anchor="middle" font-size="11" fill="#615d59">${hi}</text>
-    <text x="${X(1)}" y="${y + 62}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}">帯の幅は平均の ±${(cv * 100).toFixed(cv === 0.2 ? 0 : 1)}%</text>`;
+    <text x="${X(1)}" y="${y + 62}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}">帯の範囲は平均の ±${(cv * 100).toFixed(cv === 0.2 ? 0 : 1)}%</text>`;
   };
   return `<svg viewBox="0 0 330 222" role="img" aria-label="平均を1にそろえると、体重のばらつきは平均の±13.3%、小遣いは±20%。小遣いの方が相対的にばらついている" class="g2-fig-svg">
     ${row(30, '成人の体重（平均60kg・SD8kg）', 8 / 60, '52kg', '68kg', TEAL)}
@@ -545,7 +545,7 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-dice-events': fig(diceEventsSvg(), 'サイコロ1つの例。2の目は A にも B にも入るので、足すと二重に数えます。足し算から重なり1つ分を引くのが加法定理、どちらにも入らない目が余事象です。'),
   'f-cards-condition': fig(cardsConditionSvg(), '条件付き確率は「起きた後の世界」を新しい全体にして数え直したものです。当たり（スペード）も全体も1枚ずつ減るので、確率は 13/52 から 12/51 に変わります。'),
   'f-zscore': fig(zscoreLaneSvg(), '数学80点（平均60・SD10）と英語75点（平均70・SD5）。素点の目盛りは別々でも、z得点の物差しに載せると並べて比べられます。数学は平均から2SD上（z=2）、英語は1SD上（z=1）です。'),
-  'f-cv-band': fig(cvBandSvg(), '平均を1にそろえると、帯の幅がそのまま変動係数です。単位（kgと円）が違っても、帯の広い小遣いの方が相対的にばらついています。'),
+  'f-cv-band': fig(cvBandSvg(), '平均を1にそろえると、黒線（平均）から帯の端までの長さ（帯の幅の半分）が変動係数です。単位（kgと円）が違っても、帯の広い小遣いの方が相対的にばらついています。'),
   'f-index-base': fig(indexBaseSvg(), '棒の高さは同じ。基準にした年を100として読み替えるので、基準を変えると同じデータでも指数が変わります。'),
   'f-center-lines': fig(centerLinesSvg(), '年収（万円）10人の例。最頻値は300、中央値は425、平均は605。2000万円の1人が平均だけを右へ大きく引き上げます。'),
   'f-variance-squares': fig(varianceSquaresSvg(), '点数 3・5・7・9・11 の5人。各人の偏差を一辺とする正方形の面積を足し、n−1 で割ったものが不偏分散です。'),
