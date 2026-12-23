@@ -548,13 +548,13 @@ function standardizeSvg(): string {
   const b1 = 100;
   const b2 = 236;
   const links = [-2, -1, 0, 1, 2]
-    .map((z) => `<line x1="${X(z)}" y1="${b1 + 22}" x2="${X(z)}" y2="${b2 - 66}" stroke="${GRAY}" stroke-dasharray="3 3" />`)
+    .map((z) => `<line x1="${X(z)}" y1="${b1 + 49}" x2="${X(z)}" y2="${b2 - 66}" stroke="${GRAY}" stroke-dasharray="3 3" />`)
     .join('');
   return `<svg viewBox="0 0 300 318" role="img" aria-label="身長N(170,6の2乗)の軸と標準正規分布のzの軸。158、164、170、176、182cmはzの−2、−1、0、1、2に対応します。182cm以上の面積はz≥2の面積と同じで約0.023" class="g2-fig-svg">
     <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">身長（cm）N(170, 6²)</text>
     ${panel(b1, ['158', '164', '170', '176', '182'])}${links}
-    <text x="292" y="140" text-anchor="end" font-size="12" font-weight="700" fill="${ORANGE}">(182−170)÷6＝2</text>
-    <text x="6" y="160" font-size="12.5" font-weight="700" fill="${INK}">z ＝ (x−170)÷6　N(0, 1)</text>
+    <text x="6" y="142" font-size="12.5" font-weight="700" fill="${INK}">z ＝ (x−170)÷6　N(0, 1)</text>
+    <text x="292" y="142" text-anchor="end" font-size="12" font-weight="700" fill="${ORANGE}">182cm → z＝2</text>
     ${panel(b2, ['−2', '−1', '0', '1', '2'])}
     <text x="6" y="282" font-size="12" fill="${INK}">表の値（左側）P(Z≤2) ＝ 0.977</text>
     <text x="6" y="304" font-size="12" font-weight="700" fill="${ORANGE}">182cm以上 ＝ 1 − 0.977 ＝ 0.023</text>
