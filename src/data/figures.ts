@@ -516,7 +516,7 @@ function pdfAreaSvg(): string {
     const area = w
       ? `<path d="M${X(170)} ${base} L${band.join(' L')} L${X(170 + w).toFixed(1)} ${base} Z" fill="${ORANGE}" fill-opacity="0.75" />`
       : `<line x1="${X(170)}" y1="${base}" x2="${X(170)}" y2="${Y(170)}" stroke="${ORANGE}" stroke-width="1.5" stroke-dasharray="3 2" />`;
-    return `${area}<path d="M${curve.join(' L')}" fill="none" stroke="${TEAL}" stroke-width="2" /><line x1="16" y1="${base}" x2="171" y2="${base}" stroke="${GRAY}" />
+    return `${area}<path d="M${curve.join(' L')}" fill="none" stroke="${TEAL}" stroke-width="2" /><line x1="16" y1="${base}" x2="171" y2="${base}" stroke="${GRAY}" /><text x="${X(170)}" y="${base + 14}" text-anchor="middle" font-size="12" fill="#615d59">170</text>
     <text x="180" y="${y + 26}" font-size="12" fill="${INK}">${title}</text>
     <text x="180" y="${y + 48}" font-size="14" font-weight="700" fill="${ORANGE}">${prob}</text>`;
   };
@@ -527,6 +527,37 @@ function pdfAreaSvg(): string {
     ${panel(2, 1, '170〜171cm', '約 0.066')}
     ${panel(3, 0, '170cm ちょうど', '0（幅がない）')}
     <text x="6" y="362" font-size="12" fill="#615d59">幅が狭いと、面積 ≈ 高さ0.066 × 幅</text>
+  </svg>`;
+}
+
+// 3.2 節2：身長の軸と z の軸を縦にそろえる。182cm以上と z≥2 は同じ面積
+function standardizeSvg(): string {
+  const X = (z: number) => 150 + z * 40;
+  const curve = (from: number, base: number) => {
+    const pts: string[] = [];
+    for (let z = from; z <= 3.4 + 1e-9; z += 0.1) pts.push(`${X(z).toFixed(1)} ${(base - Math.exp(-(z * z) / 2) * 62).toFixed(1)}`);
+    return pts.join(' L');
+  };
+  const panel = (base: number, labels: string[]) =>
+    `<path d="M${X(2)} ${base} L${curve(2, base)} L${X(3.4)} ${base} Z" fill="${ORANGE}" fill-opacity="0.75" />
+    <path d="M${curve(-3.4, base)}" fill="none" stroke="${TEAL}" stroke-width="2.2" />
+    <line x1="10" y1="${base}" x2="290" y2="${base}" stroke="${GRAY}" stroke-width="1.2" />` +
+    [-2, -1, 0, 1, 2]
+      .map((z, i) => `<line x1="${X(z)}" y1="${base}" x2="${X(z)}" y2="${base + 4}" stroke="${GRAY}" /><text x="${X(z)}" y="${base + 17}" text-anchor="middle" font-size="12" fill="#615d59">${labels[i]}</text>`)
+      .join('');
+  const b1 = 100;
+  const b2 = 236;
+  const links = [-2, -1, 0, 1, 2]
+    .map((z) => `<line x1="${X(z)}" y1="${b1 + 22}" x2="${X(z)}" y2="${b2 - 66}" stroke="${GRAY}" stroke-dasharray="3 3" />`)
+    .join('');
+  return `<svg viewBox="0 0 300 318" role="img" aria-label="身長N(170,6の2乗)の軸と標準正規分布のzの軸。158、164、170、176、182cmはzの−2、−1、0、1、2に対応する。182cm以上の面積はz≥2の面積と同じで約0.023" class="g2-fig-svg">
+    <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">身長（cm）N(170, 6²)</text>
+    ${panel(b1, ['158', '164', '170', '176', '182'])}${links}
+    <text x="292" y="140" text-anchor="end" font-size="12" font-weight="700" fill="${ORANGE}">(182−170)÷6＝2</text>
+    <text x="6" y="160" font-size="12.5" font-weight="700" fill="${INK}">z ＝ (x−170)÷6　N(0, 1)</text>
+    ${panel(b2, ['−2', '−1', '0', '1', '2'])}
+    <text x="6" y="282" font-size="12" fill="${INK}">表の値（左側）P(Z≤2) ＝ 0.977</text>
+    <text x="6" y="304" font-size="12" font-weight="700" fill="${ORANGE}">182cm以上 ＝ 1 − 0.977 ＝ 0.023</text>
   </svg>`;
 }
 
@@ -572,17 +603,19 @@ function memorylessSvg(): string {
     <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">最初の時点（λ＝1/2）</text>
     ${area(2, 0, b1, TEAL, 0.22)}${area(3, 0, b1, ORANGE, 0.6)}
     <path d="M${curve(0, 8, 0, b1)}" fill="none" stroke="${TEAL}" stroke-width="2.2" />
-    <text x="118" y="62" font-size="12" font-weight="700" fill="${TEAL}">2分以上：0.368</text>
+    <line x1="${X(1)}" y1="36" x2="${X(1)}" y2="${b1}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="${X(1) + 5}" y="42" font-size="12" font-weight="700" fill="${INK}">1分以上：0.607</text>
+    <text x="118" y="64" font-size="12" font-weight="700" fill="${TEAL}">2分以上：0.368</text>
     <text x="134" y="84" font-size="12" font-weight="700" fill="${ORANGE}">うち3分以上：0.223</text>
     ${axis(b1)}
     <text x="6" y="196" font-size="12.5" font-weight="700" fill="${INK}">2分待った後：残りを全体（1）にする</text>
     ${area(3, 2, b2, ORANGE, 0.6)}
     <path d="M${curve(2, 8, 2, b2)}" fill="none" stroke="${TEAL}" stroke-width="2.2" />
     <text x="170" y="232" font-size="12" font-weight="700" fill="${ORANGE}">あと1分以上</text>
-    <text x="170" y="250" font-size="12" font-weight="700" fill="${ORANGE}">0.223÷0.368＝0.607</text>
+    <text x="170" y="250" font-size="12" font-weight="700" fill="${ORANGE}">0.223÷0.368≈0.61</text>
     <text x="170" y="270" font-size="12" fill="${INK}">曲線は上と同じ形</text>
     ${axis(b2)}
-    <text x="6" y="364" font-size="12" fill="#615d59">最初に「1分以上」待つ確率も 0.607</text>
+    <text x="6" y="364" font-size="12" fill="#615d59">上の「1分以上：0.607」と同じになる</text>
   </svg>`;
 }
 
@@ -724,6 +757,7 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-scale-ladder': fig(scaleLadderSvg(), '帯の1区画が1つの計算です。下の水準でできることは、上の水準でもすべてできます。「180cmは90cmの2倍」と言えるのは、比まで計算できる比例尺度だけです。'),
   'f-normal-shape': fig(normalShapeSvg(), '上は身長の例。170±6cm（±1σ）に約68%、±2σに約95%、±3σに約99.7%が入ります。下は、平均μを動かすと山が横へ、標準偏差σを大きくすると山が低く広がることを示します。'),
   'f-pdf-area': fig(pdfAreaSvg(), '身長 N(170, 6²) の例。区間の幅を狭めるほど面積は小さくなり、幅が0の「ちょうど170cm」は面積も0です。曲線の高さは確率ではなく、幅を掛けて面積にすると確率になります。'),
+  'f-standardize': fig(standardizeSvg(), '身長の目盛りを z に読み替えても、山の形と塗った面積は変わりません。だから、平均や標準偏差が違う正規分布も、標準正規分布の表1枚で読めます。'),
   'f-uniform': fig(uniformSvg(), '高さがどこも同じなので、確率は区間の幅だけで決まります。幅10で全体の面積を1にするため、高さは 1/10 です。'),
   'f-memoryless': fig(memorylessSvg(), '下の曲線は、上の2分より先の部分を面積1になるように引き伸ばしたもので、最初の曲線と同じ形です。だから、待った時間は残りの待ち時間に影響しません。'),
   'f-ci-width': fig(ciWidthSvg(), '標本平均は同じ50でも、標本の大きさ n が25、100、400と4倍ずつ増えると、信頼区間の幅は7.84、3.92、1.96と半分ずつになります（母標準偏差10・母分散既知の場合）。'),
