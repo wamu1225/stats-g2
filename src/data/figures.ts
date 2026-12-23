@@ -501,6 +501,91 @@ function normalShapeSvg(): string {
   </svg>`;
 }
 
+// 3.2 節1：身長 N(170, 6²) で区間の幅を 6→3→1→0cm と狭めると、面積（確率）が 0 に近づく
+function pdfAreaSvg(): string {
+  const pdf = (h: number) => Math.exp(-((h - 170) ** 2) / 72) / (6 * Math.sqrt(2 * Math.PI));
+  const panel = (i: number, w: number, title: string, prob: string) => {
+    const y = 34 + i * 80;
+    const base = y + 58;
+    const X = (h: number) => 16 + (h - 152) * 4.3;
+    const Y = (h: number) => base - pdf(h) * 800;
+    const curve: string[] = [];
+    for (let h = 152; h <= 188 + 1e-9; h += 0.5) curve.push(`${X(h).toFixed(1)} ${Y(h).toFixed(1)}`);
+    const band: string[] = [];
+    for (let h = 170; h <= 170 + w + 1e-9; h += 0.5) band.push(`${X(h).toFixed(1)} ${Y(h).toFixed(1)}`);
+    const area = w
+      ? `<path d="M${X(170)} ${base} L${band.join(' L')} L${X(170 + w).toFixed(1)} ${base} Z" fill="${ORANGE}" fill-opacity="0.75" />`
+      : `<line x1="${X(170)}" y1="${base}" x2="${X(170)}" y2="${Y(170)}" stroke="${ORANGE}" stroke-width="1.5" stroke-dasharray="3 2" />`;
+    return `${area}<path d="M${curve.join(' L')}" fill="none" stroke="${TEAL}" stroke-width="2" /><line x1="16" y1="${base}" x2="171" y2="${base}" stroke="${GRAY}" />
+    <text x="180" y="${y + 26}" font-size="12" fill="${INK}">${title}</text>
+    <text x="180" y="${y + 48}" font-size="14" font-weight="700" fill="${ORANGE}">${prob}</text>`;
+  };
+  return `<svg viewBox="0 0 300 368" role="img" aria-label="身長の確率密度の曲線で、170cmから176cmの面積は0.341、173cmまでは0.191、171cmまでは0.066、170cmちょうどは幅がないので面積0" class="g2-fig-svg">
+    <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">身長の例：塗った面積が確率</text>
+    ${panel(0, 6, '170〜176cm', '約 0.341')}
+    ${panel(1, 3, '170〜173cm', '約 0.191')}
+    ${panel(2, 1, '170〜171cm', '約 0.066')}
+    ${panel(3, 0, '170cm ちょうど', '0（幅がない）')}
+    <text x="6" y="362" font-size="12" fill="#615d59">幅が狭いと、面積 ≈ 高さ0.066 × 幅</text>
+  </svg>`;
+}
+
+// 3.2 節3：U(0, 10)。高さは 1/10、2〜5 の面積は 0.3、釣り合う点は 5
+function uniformSvg(): string {
+  const X = (v: number) => 34 + v * 25;
+  const base = 130;
+  const top = 58;
+  const ticks = [0, 2, 5, 10]
+    .map((v) => `<line x1="${X(v)}" y1="${base}" x2="${X(v)}" y2="${base + 4}" stroke="${GRAY}" /><text x="${X(v)}" y="${base + 18}" text-anchor="middle" font-size="12" fill="#615d59">${v}</text>`)
+    .join('');
+  return `<svg viewBox="0 0 300 208" role="img" aria-label="0から10の一様分布。高さ0.1の長方形で、全体の面積は10×0.1＝1。2から5の面積は3×0.1＝0.3。釣り合う点は中央の5" class="g2-fig-svg">
+    <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">U(0, 10)：全体の面積 10 × 0.1 ＝ 1</text>
+    <rect x="${X(0)}" y="${top}" width="250" height="${base - top}" fill="${TEAL}" fill-opacity="0.15" stroke="${TEAL}" stroke-width="2" />
+    <rect x="${X(2)}" y="${top}" width="75" height="${base - top}" fill="${ORANGE}" fill-opacity="0.6" />
+    <text x="${X(3.5)}" y="${top - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="${ORANGE}">3 × 0.1 ＝ 0.3</text>
+    <text x="${X(0) - 4}" y="${top + 5}" text-anchor="end" font-size="12" fill="#615d59">0.1</text>
+    <line x1="14" y1="${base}" x2="294" y2="${base}" stroke="${GRAY}" stroke-width="1.2" />${ticks}
+    <path d="M${X(5)} ${base + 24} l-7 12 h14 z" fill="${INK}" />
+    <text x="${X(5)}" y="${base + 54}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">平均 (0＋10)÷2 ＝ 5</text>
+  </svg>`;
+}
+
+// 3.2 節4：λ＝1/2。2分より先の部分を 0.368 で割り直すと、最初の曲線と同じ形になる
+function memorylessSvg(): string {
+  const X = (v: number) => 30 + v * 32;
+  const curve = (from: number, to: number, shift: number, base: number) => {
+    const pts: string[] = [];
+    for (let v = from; v <= to + 1e-9; v += 0.1) pts.push(`${X(v).toFixed(1)} ${(base - 0.5 * Math.exp(-(v - shift) / 2) * 170).toFixed(1)}`);
+    return pts.join(' L');
+  };
+  const area = (from: number, shift: number, base: number, color: string, op: number) =>
+    `<path d="M${X(from)} ${base} L${curve(from, 8, shift, base)} L${X(8)} ${base} Z" fill="${color}" fill-opacity="${op}" />`;
+  const axis = (base: number) =>
+    `<line x1="24" y1="${base}" x2="290" y2="${base}" stroke="${GRAY}" stroke-width="1.2" />` +
+    [0, 1, 2, 3, 4, 6, 8]
+      .map((v) => `<line x1="${X(v)}" y1="${base}" x2="${X(v)}" y2="${base + 4}" stroke="${GRAY}" /><text x="${X(v)}" y="${base + 17}" text-anchor="middle" font-size="12" fill="#615d59">${v}</text>`)
+      .join('') +
+    `<text x="290" y="${base + 32}" text-anchor="end" font-size="12" fill="#615d59">待ち時間（分）</text>`;
+  const b1 = 134;
+  const b2 = 312;
+  return `<svg viewBox="0 0 300 372" role="img" aria-label="平均2分の指数分布。2分以上待つ確率は0.368、3分以上は0.223。2分待った後に残りの面積を全体とみなすと、さらに1分以上待つ確率は0.223÷0.368＝0.607で、最初から1分以上待つ確率と同じ" class="g2-fig-svg">
+    <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">最初の時点（λ＝1/2）</text>
+    ${area(2, 0, b1, TEAL, 0.22)}${area(3, 0, b1, ORANGE, 0.6)}
+    <path d="M${curve(0, 8, 0, b1)}" fill="none" stroke="${TEAL}" stroke-width="2.2" />
+    <text x="118" y="62" font-size="12" font-weight="700" fill="${TEAL}">2分以上：0.368</text>
+    <text x="134" y="84" font-size="12" font-weight="700" fill="${ORANGE}">うち3分以上：0.223</text>
+    ${axis(b1)}
+    <text x="6" y="196" font-size="12.5" font-weight="700" fill="${INK}">2分待った後：残りを全体（1）にする</text>
+    ${area(3, 2, b2, ORANGE, 0.6)}
+    <path d="M${curve(2, 8, 2, b2)}" fill="none" stroke="${TEAL}" stroke-width="2.2" />
+    <text x="134" y="232" font-size="12" font-weight="700" fill="${ORANGE}">あと1分以上</text>
+    <text x="134" y="250" font-size="12" font-weight="700" fill="${ORANGE}">0.223÷0.368＝0.607</text>
+    <text x="134" y="270" font-size="12" fill="${INK}">曲線は上と同じ形</text>
+    ${axis(b2)}
+    <text x="6" y="364" font-size="12" fill="#615d59">最初に「1分以上」待つ確率も 0.607</text>
+  </svg>`;
+}
+
 // 4.1 節3：σ＝10 の母集団で、n を4倍ごとにすると95%信頼区間の幅が半分になる
 function ciWidthSvg(): string {
   const sd = 10;
@@ -638,6 +723,9 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-ppv-count': fig(ppvCountSvg(), '確率でなく人数で数えます。病気の10人の9割が陽性で9人、健康な990人の5%が陽性で約50人。陽性59人のうち本当に病気なのは9人だけなので、陽性適中率は約15%です。'),
   'f-scale-ladder': fig(scaleLadderSvg(), '帯の1区画が1つの計算です。下の水準でできることは、上の水準でもすべてできます。「180cmは90cmの2倍」と言えるのは、比まで計算できる比例尺度だけです。'),
   'f-normal-shape': fig(normalShapeSvg(), '上は身長の例。170±6cm（±1σ）に約68%、±2σに約95%、±3σに約99.7%が入ります。下は、平均μを動かすと山が横へ、標準偏差σを大きくすると山が低く広がることを示します。'),
+  'f-pdf-area': fig(pdfAreaSvg(), '身長 N(170, 6²) の例。区間の幅を狭めるほど面積は小さくなり、幅が0の「ちょうど170cm」は面積も0です。曲線の高さは確率ではなく、幅を掛けて面積にすると確率になります。'),
+  'f-uniform': fig(uniformSvg(), '高さがどこも同じなので、確率は区間の幅だけで決まります。幅10で全体の面積を1にするため、高さは 1/10 です。'),
+  'f-memoryless': fig(memorylessSvg(), '下の曲線は、上の2分より先の部分を面積1になるように引き伸ばしたもので、最初の曲線と同じ形です。だから、待った時間は残りの待ち時間に影響しません。'),
   'f-ci-width': fig(ciWidthSvg(), '標本平均は同じ50でも、標本の大きさ n が25、100、400と4倍ずつ増えると、信頼区間の幅は7.84、3.92、1.96と半分ずつになります（母標準偏差10・母分散既知の場合）。'),
   'f-spurious': fig(spuriousSvg(), '気温が両方を押し上げるので、アイスと水難事故は一緒に増えて見えます。気温をそろえると、この相関は消えます。'),
   'f-anova-table': fig(anovaTable([['群間', '32', '2', '16', '12.0'], ['群内', '12', '9', '1.33', '―'], ['全体', '44', '11', '―', '―']], '要因'), '3種類の肥料の収穫量（各4区画）の分散分析表。平方和と自由度は群間と群内を足すと全体に一致します。'),
