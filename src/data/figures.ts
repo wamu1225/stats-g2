@@ -578,9 +578,9 @@ function memorylessSvg(): string {
     <text x="6" y="196" font-size="12.5" font-weight="700" fill="${INK}">2分待った後：残りを全体（1）にする</text>
     ${area(3, 2, b2, ORANGE, 0.6)}
     <path d="M${curve(2, 8, 2, b2)}" fill="none" stroke="${TEAL}" stroke-width="2.2" />
-    <text x="134" y="232" font-size="12" font-weight="700" fill="${ORANGE}">あと1分以上</text>
-    <text x="134" y="250" font-size="12" font-weight="700" fill="${ORANGE}">0.223÷0.368＝0.607</text>
-    <text x="134" y="270" font-size="12" fill="${INK}">曲線は上と同じ形</text>
+    <text x="170" y="232" font-size="12" font-weight="700" fill="${ORANGE}">あと1分以上</text>
+    <text x="170" y="250" font-size="12" font-weight="700" fill="${ORANGE}">0.223÷0.368＝0.607</text>
+    <text x="170" y="270" font-size="12" fill="${INK}">曲線は上と同じ形</text>
     ${axis(b2)}
     <text x="6" y="364" font-size="12" fill="#615d59">最初に「1分以上」待つ確率も 0.607</text>
   </svg>`;
