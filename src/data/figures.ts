@@ -615,7 +615,7 @@ function memorylessSvg(): string {
     <text x="170" y="250" font-size="12" font-weight="700" fill="${ORANGE}">0.223÷0.368≈0.61</text>
     <text x="170" y="270" font-size="12" fill="${INK}">曲線は上と同じ形</text>
     ${axis(b2)}
-    <text x="6" y="364" font-size="12" fill="#615d59">上の「1分以上：0.607」と同じになる</text>
+    <text x="6" y="364" font-size="12" fill="#615d59">上の「1分以上：0.607」と同じ値です</text>
   </svg>`;
 }
 
