@@ -17,7 +17,7 @@ const GRAY = '#8a857e';
 // 1.1 節1：右に裾の長い年収10人の点と、最頻値・中央値・平均の3本の縦線
 function centerLinesSvg(): string {
   const incomes = [250, 300, 300, 350, 400, 450, 500, 600, 900, 2000];
-  const x = (v: number) => 20 + v * 0.152;
+  const x = (v: number) => 28 + v * 0.148;
   const axisY = 128;
   const seen = new Map<number, number>();
   const dots = incomes
