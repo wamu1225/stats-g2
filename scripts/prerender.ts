@@ -43,121 +43,6 @@ function mulberryRnd(seed: number) {
   let s = seed;
   return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
 }
-function boxplotSvg(): string {
-  return `<svg viewBox="0 0 360 112" role="img" aria-label="箱ひげ図：最小値・Q1・中央値・Q3・最大値と外れ値。箱の長さがIQR" class="g2-fig-svg">
-    <line x1="60" y1="60" x2="110" y2="60" stroke="#475569" stroke-width="1.5" /><line x1="200" y1="60" x2="250" y2="60" stroke="#475569" stroke-width="1.5" />
-    <line x1="60" y1="47" x2="60" y2="73" stroke="#475569" stroke-width="1.5" /><line x1="250" y1="47" x2="250" y2="73" stroke="#475569" stroke-width="1.5" />
-    <rect x="110" y="40" width="90" height="40" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="1.6" />
-    <line x1="150" y1="40" x2="150" y2="80" stroke="#0b5a54" stroke-width="2.6" />
-    <circle cx="300" cy="60" r="4" fill="none" stroke="#dc2626" stroke-width="1.6" />
-    <line x1="110" y1="30" x2="200" y2="30" stroke="#94a3b8" stroke-width="1" /><line x1="110" y1="30" x2="110" y2="36" stroke="#94a3b8" stroke-width="1" /><line x1="200" y1="30" x2="200" y2="36" stroke="#94a3b8" stroke-width="1" />
-    <text x="155" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">IQR = Q₃ − Q₁</text>
-    <line x1="60" y1="75" x2="60" y2="90" stroke="#cbd5e1" stroke-width="1" /><line x1="110" y1="82" x2="110" y2="90" stroke="#cbd5e1" stroke-width="1" /><line x1="150" y1="82" x2="150" y2="90" stroke="#cbd5e1" stroke-width="1" /><line x1="200" y1="82" x2="200" y2="90" stroke="#cbd5e1" stroke-width="1" /><line x1="250" y1="75" x2="250" y2="90" stroke="#cbd5e1" stroke-width="1" /><line x1="300" y1="66" x2="300" y2="90" stroke="#cbd5e1" stroke-width="1" />
-    <text x="60" y="101" text-anchor="middle" font-size="10" fill="#64748b">最小値</text><text x="110" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">Q₁</text><text x="150" y="101" text-anchor="middle" font-size="10" font-weight="700" fill="#0b5a54">中央値</text><text x="200" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">Q₃</text><text x="250" y="101" text-anchor="middle" font-size="10" fill="#64748b">最大値</text><text x="300" y="101" text-anchor="middle" font-size="10" fill="#b91c1c">外れ値</text>
-  </svg>`;
-}
-// App.tsxの[[skewshape]]と同一の計算（2026-08-04・実欠落を読み取り調査で発見し新設）。
-// 正/負の歪度で最頻値・中央値・平均の並び順が逆転することを2パネルで見せる。
-function skewshapeSvg(): string {
-  const tmax = 7, LAMBDA = 1.3;
-  const shape = (t: number) => (t <= 0 ? 0 : t * t * Math.exp(-LAMBDA * t));
-  const tMode = 2 / LAMBDA; // t^2 e^{-λt} の極大点は解析的に 2/λ
-  // 積分は精度優先で細かく（NINT）、描画点は軽量優先で粗く（NDRAW）と分離。
-  const NINT = 200, dtInt = tmax / NINT;
-  let area = 0, weighted = 0;
-  const cumAt: number[] = [];
-  let cum = 0;
-  for (let i = 0; i <= NINT; i++) {
-    const t = i * dtInt;
-    const f = shape(t);
-    area += f * dtInt;
-    weighted += t * f * dtInt;
-    cum += f * dtInt;
-    cumAt.push(cum);
-  }
-  const tMean = weighted / area;
-  let tMedian = tmax;
-  for (let i = 0; i <= NINT; i++) {
-    if (cumAt[i] >= area / 2) { tMedian = i * dtInt; break; }
-  }
-  const fmax = shape(tMode);
-  const NDRAW = 28, dt = tmax / NDRAW;
-  const pw = 148, ph = 78, baseY = 118, topPad = 14;
-  const panel = (mirror: boolean, originX: number) => {
-    const px = (t: number) => originX + (mirror ? (tmax - t) / tmax : t / tmax) * pw;
-    const py = (f: number) => baseY - (f / fmax) * ph;
-    let curve = '';
-    for (let i = 0; i <= NDRAW; i++) { const t = i * dt; curve += `${px(t).toFixed(1)},${py(shape(t)).toFixed(1)} `; }
-    const area2 = `${px(0).toFixed(1)},${baseY} ` + curve + `${px(tmax).toFixed(1)},${baseY}`;
-    const marks = [
-      { t: tMode, label: '最頻値', color: '#0f766e', dy: 0 },
-      { t: tMedian, label: '中央値', color: '#334155', dy: 12 },
-      { t: tMean, label: '平均', color: '#b91c1c', dy: 24 },
-    ];
-    let out = `<polygon points="${area2}" fill="#0f766e" fill-opacity="0.12" /><polyline points="${curve.trim()}" fill="none" stroke="#0f766e" stroke-width="2.2" /><line x1="${originX}" y1="${baseY}" x2="${originX + pw}" y2="${baseY}" stroke="#94a3b8" stroke-width="1" />`;
-    marks.forEach((m) => {
-      const topY = py(shape(m.t)) < baseY - 4 ? py(shape(m.t)) : baseY - 4;
-      out += `<line x1="${px(m.t).toFixed(1)}" y1="${topY.toFixed(1)}" x2="${px(m.t).toFixed(1)}" y2="${baseY}" stroke="${m.color}" stroke-width="1.4" stroke-dasharray="3 2" /><text x="${px(m.t).toFixed(1)}" y="${baseY + 14 + m.dy}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${m.color}">${m.label}</text>`;
-    });
-    return out;
-  };
-  return `<svg viewBox="0 0 360 168" role="img" aria-label="正の歪度と負の歪度：最頻値・中央値・平均の並び順が逆転する" class="g2-fig-svg">
-    ${panel(false, 8)}
-    <text x="82" y="${topPad}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">正の歪度（右に裾）</text>
-    ${panel(true, 204)}
-    <text x="278" y="${topPad}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">負の歪度（左に裾）</text>
-  </svg>`;
-}
-function lorenzSvg(): string {
-  const x0 = 44, x1 = 272, yBot = 228, yTop = 22;
-  const px = (p: number) => x0 + p * (x1 - x0);
-  const py = (v: number) => yBot - v * (yBot - yTop);
-  const L = (p: number) => Math.pow(p, 2.2);
-  let area = `${px(0)},${py(0)} ${px(1)},${py(1)}`;
-  for (let p = 1; p >= -0.0001; p -= 0.0625) { const q = Math.max(0, p); area += ` ${px(q).toFixed(1)},${py(L(q)).toFixed(1)}`; }
-  let curve = '';
-  for (let p = 0; p <= 1.0001; p += 0.0625) { const q = Math.min(1, p); curve += `${px(q).toFixed(1)},${py(L(q)).toFixed(1)} `; }
-  return `<svg viewBox="0 0 300 262" role="img" aria-label="ローレンツ曲線とジニ係数：完全平等線と曲線の間の面積が格差" class="g2-fig-svg">
-    <text x="44" y="14" text-anchor="start" font-size="10" fill="#615d59">所得（累積 %）</text>
-    <line x1="44" y1="22" x2="44" y2="228" stroke="#9ca3af" stroke-width="1" /><line x1="44" y1="228" x2="272" y2="228" stroke="#9ca3af" stroke-width="1" />
-    <polygon points="${area}" fill="#0f766e" fill-opacity="0.14" />
-    <line x1="44" y1="228" x2="272" y2="22" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="4 3" />
-    <polyline points="${curve.trim()}" fill="none" stroke="#0f766e" stroke-width="2.4" />
-    <text x="198" y="44" text-anchor="middle" font-size="10" fill="#615d59">完全平等線</text><text x="152" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">S</text><text x="210" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">ローレンツ曲線</text><text x="158" y="252" text-anchor="middle" font-size="10" fill="#615d59">人口（累積 %）</text>
-  </svg>`;
-}
-function correlationSvg(): string {
-  const panels = [
-    { cx: 30, cy: 30, label: '強い正の相関', r: 'r ≈ +0.9', kind: 'pos' as const },
-    { cx: 198, cy: 30, label: '相関なし', r: 'r ≈ 0', kind: 'zero' as const },
-    { cx: 30, cy: 132, label: '強い負の相関', r: 'r ≈ −0.9', kind: 'neg' as const },
-    { cx: 198, cy: 132, label: '非線形（U字）', r: 'r ≈ 0', kind: 'nonlin' as const },
-  ];
-  const W = 116, H = 58;
-  const rnd = mulberryRnd(7);
-  let out = '';
-  panels.forEach((p) => {
-    out += `<text x="${p.cx + W / 2}" y="${p.cy - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">${p.label}</text>`;
-    out += `<text x="${p.cx + W - 2}" y="${p.cy + 12}" text-anchor="end" font-size="10" font-weight="700" fill="#0f766e">${p.r}</text>`;
-    out += `<line x1="${p.cx}" y1="${p.cy}" x2="${p.cx}" y2="${p.cy + H}" stroke="#c9c3ba" stroke-width="1" />`;
-    out += `<line x1="${p.cx}" y1="${p.cy + H}" x2="${p.cx + W}" y2="${p.cy + H}" stroke="#c9c3ba" stroke-width="1" />`;
-    const n = 15;
-    for (let i = 0; i < n; i++) {
-      const t = i / (n - 1);
-      let x = t, y = 0;
-      if (p.kind === 'pos') { y = t + (rnd() - 0.5) * 0.3; }
-      else if (p.kind === 'neg') { y = 1 - t + (rnd() - 0.5) * 0.3; }
-      else if (p.kind === 'zero') { x = rnd(); y = rnd(); }
-      else { y = 4 * (t - 0.5) * (t - 0.5) + (rnd() - 0.5) * 0.14; }
-      x = Math.max(0.02, Math.min(0.98, x));
-      y = Math.max(0.03, Math.min(0.97, y));
-      const px = p.cx + 8 + x * (W - 14);
-      const py = p.cy + 5 + (1 - y) * (H - 8);
-      out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.4" fill="#0f766e" fill-opacity="0.65" />`;
-    }
-  });
-  return `<svg viewBox="0 0 328 202" role="img" aria-label="相関係数の4パターン：強い正・相関なし・強い負・非線形（U字でr≈0）" class="g2-fig-svg">${out}</svg>`;
-}
 function twosampleSvg(): string {
   const yb = 118, ph = 74, hw = 66, aCx = 108, bCx = 208;
   const gauss = (cx: number) => { let p = ''; for (let t = -3; t <= 3.001; t += 0.25) { const x = cx + t * (hw / 3); const y = yb - ph * Math.exp(-(t * t) / 2); p += `${x.toFixed(1)},${y.toFixed(1)} `; } return p.trim(); };
@@ -225,23 +110,6 @@ function timeseriesSvgG2(): string {
     <text x="${x0 + 172}" y="${y0 + plotH + 19}" font-size="12" fill="#0b5a54">移動平均＝トレンド</text>
   </svg>`;
 }
-function binomialSvg(): string {
-  const nB = 10, pB = 0.3;
-  const logFact = (m: number) => { let v = 0; for (let i = 2; i <= m; i++) v += Math.log(i); return v; };
-  const pmf = (k: number) => Math.exp(logFact(nB) - logFact(k) - logFact(nB - k) + k * Math.log(pB) + (nB - k) * Math.log(1 - pB));
-  const bars = Array.from({ length: nB + 1 }, (_, k) => ({ k, p: pmf(k) }));
-  const maxP = Math.max(...bars.map(b => b.p));
-  const x0 = 34, y0 = 12, plotW = 276, plotH = 118, bw = plotW / (nB + 1), mean = nB * pB;
-  const rects = bars.map(b => {
-    const h = (b.p / maxP) * plotH, bx = x0 + b.k * bw + bw * 0.16, near = Math.abs(b.k - mean) <= 0.5;
-    return `<g><rect x="${bx}" y="${y0 + 8 + (plotH - h)}" width="${bw * 0.68}" height="${h}" rx="2" fill="#0f766e" fill-opacity="${near ? 0.95 : 0.4}" /><text x="${bx + bw * 0.34}" y="${y0 + 8 + plotH + 12}" text-anchor="middle" font-size="11.5" fill="#615d59">${b.k}</text></g>`;
-  }).join('');
-  return `<svg viewBox="0 0 324 176" role="img" aria-label="二項分布 B(10,0.3) の確率分布：k=3付近が最も高い棒グラフ" class="g2-fig-svg">
-    <text x="162" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">二項分布 B(n=10, p=0.3)：成功回数 k の確率</text>${rects}
-    <line x1="${x0}" y1="${y0 + 8 + plotH}" x2="${x0 + plotW}" y2="${y0 + 8 + plotH}" stroke="#c9c3ba" stroke-width="1" />
-    <text x="162" y="168" text-anchor="middle" font-size="11.5" fill="#615d59">成功回数 k（この例では 3 が最も出やすい）</text>
-  </svg>`;
-}
 function zscoreSvg(): string {
   const gauss = (cx: number, hw: number, yb: number, ph: number) => { let pts = ''; for (let t = -3; t <= 3.0001; t += 0.25) { const x = cx + t * (hw / 3); const y = yb - ph * Math.exp(-(t * t) / 2); pts += `${x.toFixed(1)},${y.toFixed(1)} `; } return pts.trim(); };
   const yb = 96, ph = 60, hw = 66, mathCx = 96, engCx = 264;
@@ -267,20 +135,9 @@ function zscoreSvg(): string {
   </svg>`;
 }
 const FIGURES: Record<string, string> = {
-  'boxplot': `<figure class="g2-figure">${boxplotSvg()}<figcaption class="g2-fig-cap">箱ひげ図の読み方。箱の左端が Q₁、右端が Q₃ で、箱の長さが四分位範囲 IQR ＝ Q₃−Q₁（中央50%の散らばり）。箱の中の線が中央値。ひげは Q₁−1.5×IQR ／ Q₃+1.5×IQR のフェンス内にある最小値・最大値まで伸び、その外側の点（赤）が外れ値候補として識別される。</figcaption></figure>`,
-  'skewshape': `<figure class="g2-figure">${skewshapeSvg()}<figcaption class="g2-fig-cap">正の歪度（右に長い裾）では、裾に引っ張られる平均が最も右へ動き、最頻値＜中央値＜平均の順に並ぶ。負の歪度ではこの並びが左右反転し、平均＜中央値＜最頻値になる。「歪度の符号＝平均が引っ張られる方向」と覚えると迷わない。</figcaption></figure>`,
-  'lorenz': `<figure class="g2-figure">${lorenzSvg()}<figcaption class="g2-fig-cap">ローレンツ曲線は「累積人口比率（横）」に対する「累積所得比率（縦）」を描く。全員が同じ所得なら対角線（完全平等線）と一致し、格差があるほど曲線は下へ垂れ下がる。ジニ係数はこのすき間の面積 S の2倍（G ＝ 2S）で、0 に近いほど平等・1 に近いほど不平等を表す。</figcaption></figure>`,
-  'correlation': `<figure class="g2-figure">${correlationSvg()}<figcaption class="g2-fig-cap">散布図と相関係数 r の対応。点が右上がりに揃うほど r は +1 に、右下がりに揃うほど −1 に近づく。散らばって傾向がなければ r ≈ 0。ただし右下の U 字のように、はっきりした関係があっても r が測るのは<strong>線形</strong>の傾きだけなので r ≈ 0 になる。r=0 は「線形関係がない」であって「無関係」ではない。</figcaption></figure>`,
   'twosample': `<figure class="g2-figure">${twosampleSvg()}<figcaption class="g2-fig-cap">2群のデータは分布が重なっているため、平均の差 x̄_B − x̄_A が見かけ上あっても「たまたま」かもしれない。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ_A ≠ μ_B）を判断する。重なりが大きく差が小さいほど、有意と言いにくくなる。</figcaption></figure>`,
   'sampling': `<figure class="g2-figure">${samplingSvg()}<figcaption class="g2-fig-cap"><strong>単純無作為抽出</strong>は母集団全体から等確率でばらばらに選ぶ。<strong>層化抽出</strong>は母集団を似た者どうしの層（例：年代）に分け、各層から選ぶことで偏りを抑える。<strong>クラスター抽出</strong>は母集団を集団（例：学校・地区）に分け、選ばれた集団を丸ごと調べる（コストは低いが精度は下がりやすい）。</figcaption></figure>`,
   'timeseries': `<figure class="g2-figure">${timeseriesSvgG2()}<figcaption class="g2-fig-cap">生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。周期12の季節の波をもつ月次データの作り物の例です。項数12の中心化移動平均（ティール）を取ると、季節の波とノイズがならされて、右肩上がりのトレンドが見えます。両端の6点ずつは前後のデータがそろわないので、線がありません。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。</figcaption></figure>`,
-  'venn': `<figure class="g2-figure"><svg viewBox="0 0 320 172" role="img" aria-label="加法定理のベン図：A∪B は A と B を足して重なり A∩B を引く" class="g2-fig-svg">
-    <circle cx="124" cy="84" r="62" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="1.8" /><circle cx="196" cy="84" r="62" fill="#dd5b2a" fill-opacity="0.14" stroke="#dd5b2a" stroke-width="1.8" />
-    <text x="86" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#0b5a54">A</text><text x="234" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#b8461c">B</text>
-    <text x="160" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">A∩B</text><text x="160" y="94" text-anchor="middle" font-size="8.5" fill="#615d59">（重なり）</text>
-    <text x="160" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">P(A∪B) ＝ P(A) ＋ P(B) − P(A∩B)</text>
-  </svg><figcaption class="g2-fig-cap">「A または B」（A∪B）の確率は、A と B をそのまま足すと重なり A∩B を<strong>二重に数えて</strong>しまう。だから重なりの分 P(A∩B) を1回引く——これが加法定理。A と B が排反（重なりなし＝A∩B が空）なら引く分がゼロなので、単純な足し算になる。</figcaption></figure>`,
-  'binomial': `<figure class="g2-figure">${binomialSvg()}<figcaption class="g2-fig-cap">n＝10 回試して成功確率 p＝0.3 のときの「成功回数 k」の分布。棒の高さが各 k の起こりやすさ P(X＝k)。平均 np＝3 のあたりが最も高く、そこから離れるほど低くなる。p＝0.3 は 0.5 より小さいので左右対称にならず、右にやや裾を引く（p＝0.5 なら左右対称）。</figcaption></figure>`,
   'zscore': `<figure class="g2-figure">${zscoreSvg()}<figcaption class="g2-fig-cap">平均も散らばりも違う数学（平均60・SD10）と英語（平均70・SD5）は、素点のままでは比べられない。各得点を z ＝ (得点 − 平均) ÷ SD に変換すると、どちらも「平均0・SD1」の共通の物差しに載る。数学80点は平均から2SD上（z=2）、英語75点は1SD上（z=1）なので、相対的には数学の方が上だとわかる。</figcaption></figure>`,
 };
 

@@ -6,6 +6,7 @@
 // 見た目は既存の図（箱ひげ図など）の色と文字の大きさに合わせます（文字は11px以上）。
 
 
+import { BASIC_FIGURES } from './figuresBasic';
 import { EXAM_FIGURES } from './figuresExam';
 
 const TEAL = '#0f766e';
@@ -32,18 +33,18 @@ function centerLinesSvg(): string {
   const ticks = [0, 500, 1000, 1500, 2000]
     .map(
       (v) =>
-        `<line x1="${x(v)}" y1="${axisY}" x2="${x(v)}" y2="${axisY + 4}" stroke="${GRAY}" /><text x="${x(v)}" y="${axisY + 17}" text-anchor="middle" font-size="11" fill="#615d59">${v}</text>`,
+        `<line x1="${x(v)}" y1="${axisY}" x2="${x(v)}" y2="${axisY + 4}" stroke="${GRAY}" /><text x="${x(v)}" y="${axisY + 17}" text-anchor="middle" font-size="12.6" fill="#615d59">${v}</text>`,
     )
     .join('');
   return `<svg viewBox="0 0 360 168" role="img" aria-label="年収10人の点と3本の線：最頻値300万円、中央値425万円、平均605万円。2000万円の1人が平均だけを右へ引っ張る" class="g2-fig-svg">
     ${line(605, 22, TEAL)}${line(425, 40, INK)}${line(300, 58, ORANGE)}
     <line x1="14" y1="${axisY}" x2="346" y2="${axisY}" stroke="${GRAY}" stroke-width="1.5" />
     ${ticks}${dots}
-    <text x="${x(605) + 5}" y="30" font-size="11.5" font-weight="700" fill="${TEAL}">平均 605</text>
-    <text x="${x(425) - 5}" y="48" text-anchor="end" font-size="11.5" font-weight="700" fill="${INK}">中央値 425</text>
-    <text x="${x(300) - 5}" y="66" text-anchor="end" font-size="11.5" font-weight="700" fill="${ORANGE}">最頻値 300</text>
-    <text x="${x(2000) - 4}" y="${axisY - 24}" text-anchor="end" font-size="11" fill="#615d59">2000万円の1人</text>
-    <text x="346" y="162" text-anchor="end" font-size="11" fill="#615d59">年収（万円）</text>
+    <text x="${x(605) + 5}" y="30" font-size="12.8" font-weight="700" fill="${TEAL}">平均 605</text>
+    <text x="${x(425) - 5}" y="48" text-anchor="end" font-size="12.8" font-weight="700" fill="${INK}">中央値 425</text>
+    <text x="${x(300) - 5}" y="66" text-anchor="end" font-size="12.8" font-weight="700" fill="${ORANGE}">最頻値 300</text>
+    <text x="${x(2000) - 4}" y="${axisY - 24}" text-anchor="end" font-size="12.6" fill="#615d59">2000万円の1人</text>
+    <text x="346" y="162" text-anchor="end" font-size="12.6" fill="#615d59">年収（万円）</text>
   </svg>`;
 }
 
@@ -59,33 +60,33 @@ function varianceSquaresSvg(): string {
     .map((v) => {
       const mid = (px(v) + px(mean)) / 2;
       const d = v - mean;
-      return `<line x1="${px(v)}" y1="${axisY}" x2="${px(mean)}" y2="${axisY}" stroke="${TEAL}" stroke-width="3" /><text x="${mid}" y="${axisY - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="${TEAL}">${d > 0 ? '+' : '−'}${Math.abs(d)}</text>`;
+      return `<line x1="${px(v)}" y1="${axisY}" x2="${px(mean)}" y2="${axisY}" stroke="${TEAL}" stroke-width="3" /><text x="${mid}" y="${axisY - 8}" text-anchor="middle" font-size="12.6" font-weight="700" fill="${TEAL}">${d > 0 ? '+' : '−'}${Math.abs(d)}</text>`;
     })
     .join('');
-  const dots = vals.map((v) => `<circle cx="${px(v)}" cy="${axisY}" r="5" fill="${INK}" /><text x="${px(v)}" y="${axisY + 20}" text-anchor="middle" font-size="11" fill="#615d59">${v}</text>`).join('');
+  const dots = vals.map((v) => `<circle cx="${px(v)}" cy="${axisY}" r="5" fill="${INK}" /><text x="${px(v)}" y="${axisY + 20}" text-anchor="middle" font-size="12.6" fill="#615d59">${v}</text>`).join('');
   const squares = vals
     .map((v) => {
       const d = Math.abs(v - mean);
       const side = d * k;
-      if (d === 0) return `<text x="${px(v)}" y="122" text-anchor="middle" font-size="11" fill="#615d59">0</text>`;
-      return `<rect x="${px(v) - side / 2}" y="102" width="${side}" height="${side}" fill="${ORANGE}" fill-opacity="0.22" stroke="${ORANGE}" stroke-width="1.5" /><text x="${px(v)}" y="${102 + side / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#8a3412">${d * d}</text>`;
+      if (d === 0) return `<text x="${px(v)}" y="122" text-anchor="middle" font-size="12.6" fill="#615d59">0</text>`;
+      return `<rect x="${px(v) - side / 2}" y="102" width="${side}" height="${side}" fill="${ORANGE}" fill-opacity="0.22" stroke="${ORANGE}" stroke-width="1.5" /><text x="${px(v)}" y="${102 + side / 2 + 4}" text-anchor="middle" font-size="12.6" font-weight="700" fill="#8a3412">${d * d}</text>`;
     })
     .join('');
   return `<svg viewBox="0 0 360 202" role="img" aria-label="5人の点数3・5・7・9・11の偏差を一辺とする正方形：面積は16・4・0・4・16で合計40。n−1の4で割ると分散10" class="g2-fig-svg">
     <line x1="${px(mean)}" y1="26" x2="${px(mean)}" y2="${axisY + 8}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3" />
-    <text x="${px(mean)}" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">平均 7</text>
+    <text x="${px(mean)}" y="20" text-anchor="middle" font-size="12.8" font-weight="700" fill="${INK}">平均 7</text>
     ${segs}${dots}
-    <text x="14" y="92" font-size="11" fill="#615d59">偏差を一辺にした正方形（数字は面積）</text>
+    <text x="14" y="92" font-size="12.6" fill="#615d59">偏差を一辺にした正方形（数字は面積）</text>
     ${squares}
-    <text x="180" y="174" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">面積の合計 16＋4＋0＋4＋16 ＝ 40</text>
-    <text x="180" y="194" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ORANGE}">分散 ＝ 40 ÷ (5−1) ＝ 10　標準偏差 ≈ 3.2</text>
+    <text x="180" y="174" text-anchor="middle" font-size="12.8" font-weight="700" fill="${INK}">面積の合計 16＋4＋0＋4＋16 ＝ 40</text>
+    <text x="180" y="194" text-anchor="middle" font-size="12.8" font-weight="700" fill="${ORANGE}">分散 ＝ 40 ÷ (5−1) ＝ 10　標準偏差 ≈ 3.2</text>
   </svg>`;
 }
 
 // 1.2 節1：変数の種類から、使うグラフへの分かれ道（記号は各グラフの形の見本）
 function chartChoiceSvg(): string {
   const box = (x: number, y: number, w: number, h: number, label: string, color: string) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${color}" fill-opacity="0.12" stroke="${color}" stroke-width="1.5" /><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${color}">${label}</text>`;
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${color}" fill-opacity="0.12" stroke="${color}" stroke-width="1.5" /><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="12.8" font-weight="700" fill="${color}">${label}</text>`;
   const icon = (kind: string, x: number, y: number, c: string) => {
     if (kind === 'bar') return [0, 1, 2].map((i) => `<rect x="${x + i * 8}" y="${y + 12 - [8, 12, 5][i]}" width="6" height="${[8, 12, 5][i]}" fill="${c}" />`).join('');
     if (kind === 'pie') return `<circle cx="${x + 11}" cy="${y + 7}" r="7" fill="none" stroke="${c}" stroke-width="1.5" /><path d="M${x + 11} ${y + 7} L${x + 11} ${y} A7 7 0 0 1 ${x + 18} ${y + 7} Z" fill="${c}" />`;
@@ -94,7 +95,7 @@ function chartChoiceSvg(): string {
     return [[0, 10], [6, 7], [11, 8], [16, 3], [22, 1]].map(([dx, dy]) => `<circle cx="${x + dx + 1}" cy="${y + dy}" r="2" fill="${c}" />`).join('');
   };
   const row = (x: number, y: number, kind: string, ask: string, name: string, c: string) =>
-    `${icon(kind, x, y - 8, c)}<text x="${x + 32}" y="${y + 2}" font-size="11" fill="#615d59">${ask}</text><text x="${x + 32}" y="${y + 17}" font-size="11.5" font-weight="700" fill="${c}">→ ${name}</text>`;
+    `${icon(kind, x, y - 8, c)}<text x="${x + 32}" y="${y + 2}" font-size="12.6" fill="#615d59">${ask}</text><text x="${x + 32}" y="${y + 17}" font-size="12.8" font-weight="700" fill="${c}">→ ${name}</text>`;
   return `<svg viewBox="0 0 360 252" role="img" aria-label="グラフ選びの分かれ道：質的変数なら件数の比較は棒グラフ、割合は円グラフ。量的変数なら分布の形はヒストグラム、時間の流れは折れ線、2変数の関係は散布図" class="g2-fig-svg">
     ${box(110, 6, 140, 28, 'データは何の種類？', INK)}
     <line x1="180" y1="34" x2="180" y2="44" stroke="${GRAY}" stroke-width="1.5" /><line x1="86" y1="44" x2="274" y2="44" stroke="${GRAY}" stroke-width="1.5" />
@@ -103,9 +104,9 @@ function chartChoiceSvg(): string {
     ${box(196, 54, 156, 40, '量的（点数・身長）', TEAL)}
     ${row(10, 124, 'bar', '件数を比べたい', '棒グラフ', ORANGE)}
     ${row(10, 170, 'pie', '割合を見たい', '円グラフ', ORANGE)}
-    ${row(198, 124, 'hist', '散らばりを見たい', 'ヒストグラム', TEAL)}
-    ${row(198, 170, 'line', '時間の流れを見たい', '折れ線', TEAL)}
-    ${row(198, 216, 'dots', '2つの量の関係を見たい', '散布図', TEAL)}
+    ${row(186, 124, 'hist', '散らばりを見たい', 'ヒストグラム', TEAL)}
+    ${row(186, 170, 'line', '時間の流れを見たい', '折れ線', TEAL)}
+    ${row(186, 216, 'dots', '2つの量の関係を見たい', '散布図', TEAL)}
   </svg>`;
 }
 
@@ -134,35 +135,35 @@ function histogramBinsSvg(): string {
     const bars = counts
       .map((c, i) => `<rect x="${(20 + i * bw).toFixed(1)}" y="${(base - (c / mx) * 52).toFixed(1)}" width="${bw.toFixed(1)}" height="${((c / mx) * 52).toFixed(1)}" fill="${color}" fill-opacity="0.7" stroke="#fff" stroke-width="${n > 20 ? 0.5 : 1}" />`)
       .join('');
-    return `<text x="14" y="${top + 8}" font-size="11.5" font-weight="700" fill="${INK}">${title}</text><text x="346" y="${top + 8}" text-anchor="end" font-size="11" fill="#615d59">${note}</text>${bars}<line x1="20" y1="${base}" x2="340" y2="${base}" stroke="${GRAY}" />`;
+    return `<text x="14" y="${top + 10}" font-size="12.8" font-weight="700" fill="${INK}">${title}</text><text x="346" y="${top + 10}" text-anchor="end" font-size="12.6" fill="#615d59">${note}</text>${bars}<line x1="20" y1="${base}" x2="340" y2="${base}" stroke="${GRAY}" />`;
   };
-  const ticks = [0, 50, 100].map((v) => `<text x="${20 + v * 3.2 - (v === 100 ? 6 : 0)}" y="251" text-anchor="middle" font-size="11" fill="#615d59">${v}</text>`).join('');
-  return `<svg viewBox="0 0 360 262" role="img" aria-label="同じ100人の試験点数を、階級幅2点・10点・50点で描いたヒストグラム。2点だとぎざぎざで形が分からず、10点だと山の形が見え、50点だと2本だけで形が消える" class="g2-fig-svg">
+  const ticks = [0, 50, 100].map((v) => `<text x="${20 + v * 3.2 - (v === 100 ? 6 : 0)}" y="260" text-anchor="middle" font-size="12.6" fill="#615d59">${v}</text>`).join('');
+  return `<svg viewBox="0 0 360 266" role="img" aria-label="同じ100人の試験点数を、階級幅2点・10点・50点で描いたヒストグラム。2点だとぎざぎざで形が分からず、10点だと山の形が見え、50点だと2本だけで形が消える" class="g2-fig-svg">
     ${panel(2, 4, '階級幅 2点', 'ぎざぎざで形が見えない', GRAY)}
     ${panel(10, 90, '階級幅 10点', '山の形が見える', TEAL)}
     ${panel(50, 176, '階級幅 50点', '2本だけで形が消える', ORANGE)}
-    ${ticks}<text x="352" y="251" text-anchor="end" font-size="11" fill="#615d59">点</text>
+    ${ticks}<text x="358" y="260" text-anchor="end" font-size="12.6" fill="#615d59">点</text>
   </svg>`;
 }
 
 // 1.2 節4：擬相関。気温が、アイス売上と水難事故の両方を押し上げている
 function spuriousSvg(): string {
   const node = (x: number, y: number, w: number, label: string, c: string) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="30" rx="6" fill="${c}" fill-opacity="0.13" stroke="${c}" stroke-width="1.5" /><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">${label}</text>`;
+    `<rect x="${x}" y="${y}" width="${w}" height="30" rx="6" fill="${c}" fill-opacity="0.13" stroke="${c}" stroke-width="1.5" /><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">${label}</text>`;
   return `<svg viewBox="0 0 360 214" role="img" aria-label="擬相関：気温が上がるとアイス売上も水難事故も増えるので、アイス売上と水難事故に相関が出る。気温の影響をそろえると相関は0に近づく" class="g2-fig-svg">
     <defs><marker id="g2sp-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${TEAL}" /></marker></defs>
     ${node(120, 8, 120, '気温（交絡変数）', TEAL)}
     <line x1="150" y1="40" x2="82" y2="96" stroke="${TEAL}" stroke-width="2" marker-end="url(#g2sp-a)" />
     <line x1="210" y1="40" x2="278" y2="96" stroke="${TEAL}" stroke-width="2" marker-end="url(#g2sp-a)" />
-    <text x="96" y="62" text-anchor="end" font-size="11" fill="#615d59">暑いと増える</text>
-    <text x="264" y="62" font-size="11" fill="#615d59">暑いと増える</text>
+    <text x="96" y="62" text-anchor="end" font-size="12.6" fill="#615d59">暑いと増える</text>
+    <text x="264" y="62" font-size="12.6" fill="#615d59">暑いと増える</text>
     ${node(14, 100, 136, 'アイス売上', ORANGE)}
     ${node(210, 100, 136, '水難事故', ORANGE)}
     <line x1="150" y1="115" x2="210" y2="115" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="4 4" />
-    <text x="180" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="${ORANGE}">見かけの相関 r &gt; 0</text>
-    <text x="180" y="167" text-anchor="middle" font-size="11" fill="#615d59">（直接の原因ではない）</text>
+    <text x="180" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="${ORANGE}">見かけの相関 r &gt; 0</text>
+    <text x="180" y="167" text-anchor="middle" font-size="12.6" fill="#615d59">（直接の原因ではない）</text>
     <line x1="30" y1="178" x2="330" y2="178" stroke="${GRAY}" stroke-dasharray="2 3" />
-    <text x="180" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">気温をそろえて見る（偏相関）と ≈ 0</text>
+    <text x="180" y="198" text-anchor="middle" font-size="12.8" font-weight="700" fill="${INK}">気温をそろえて見る（偏相関）と ≈ 0</text>
   </svg>`;
 }
 
@@ -171,7 +172,7 @@ function zscoreLaneSvg(): string {
   const X = (z: number) => 150 + z * 54;
   const lane = (y: number, title: string, mean: number, sd: number, value: number, color: string) => {
     const ticks = [-2, -1, 0, 1, 2]
-      .map((z) => `<line x1="${X(z)}" y1="${y}" x2="${X(z)}" y2="${y + 5}" stroke="${GRAY}" /><text x="${X(z)}" y="${y + 19}" text-anchor="middle" font-size="11" fill="#615d59">${mean + z * sd}</text>`)
+      .map((z) => `<line x1="${X(z)}" y1="${y}" x2="${X(z)}" y2="${y + 5}" stroke="${GRAY}" /><text x="${X(z)}" y="${y + 19}" text-anchor="middle" font-size="11.5" fill="#615d59">${mean + z * sd}</text>`)
       .join('');
     const z = (value - mean) / sd;
     return `<text x="8" y="${y - 30}" font-size="12" font-weight="700" fill="${color}">${title}</text>
@@ -179,7 +180,7 @@ function zscoreLaneSvg(): string {
     <circle cx="${X(z)}" cy="${y}" r="5.5" fill="${color}" /><text x="${X(z)}" y="${y - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}">${value}点</text>`;
   };
   const zt = [-2, -1, 0, 1, 2]
-    .map((z) => `<line x1="${X(z)}" y1="186" x2="${X(z)}" y2="191" stroke="${GRAY}" /><text x="${X(z)}" y="205" text-anchor="middle" font-size="11" fill="#615d59">${z > 0 ? '+' + z : z}</text>`)
+    .map((z) => `<line x1="${X(z)}" y1="186" x2="${X(z)}" y2="191" stroke="${GRAY}" /><text x="${X(z)}" y="205" text-anchor="middle" font-size="11.5" fill="#615d59">${z > 0 ? '+' + z : z}</text>`)
     .join('');
   return `<svg viewBox="0 0 330 240" role="img" aria-label="数学（平均60・SD10）の80点と英語（平均70・SD5）の75点を、同じz得点の物差しに載せる。数学はz=2、英語はz=1で、数学の方が相対的に上" class="g2-fig-svg">
     ${lane(52, '数学（平均60・SD10）', 60, 10, 80, TEAL)}
@@ -188,9 +189,9 @@ function zscoreLaneSvg(): string {
     <line x1="${X(1)}" y1="144" x2="${X(1)}" y2="180" stroke="${ORANGE}" stroke-dasharray="3 3" />
     <line x1="30" y1="${186}" x2="300" y2="186" stroke="${GRAY}" stroke-width="1.5" />${zt}
     <circle cx="${X(2)}" cy="186" r="5.5" fill="${TEAL}" /><circle cx="${X(1)}" cy="186" r="5.5" fill="${ORANGE}" />
-    <text x="${X(2) + 9}" y="190" font-size="12" font-weight="700" fill="${TEAL}">数学 z=2</text>
-    <text x="${X(1) - 9}" y="190" text-anchor="end" font-size="12" font-weight="700" fill="${ORANGE}">英語 z=1</text>
-    <text x="8" y="226" font-size="11" fill="#615d59">z得点（平均からSDいくつ分か）</text>
+    <text x="${X(2) + 9}" y="178" font-size="12" font-weight="700" fill="${TEAL}">数学 z=2</text>
+    <text x="${X(1) - 9}" y="178" text-anchor="end" font-size="12" font-weight="700" fill="${ORANGE}">英語 z=1</text>
+    <text x="8" y="226" font-size="11.5" fill="#615d59">z得点（平均からSDいくつ分か）</text>
   </svg>`;
 }
 
@@ -202,14 +203,14 @@ function cvBandSvg(): string {
     <line x1="${X(0.65)}" y1="${y + 14}" x2="${X(1.35)}" y2="${y + 14}" stroke="${GRAY}" />
     <rect x="${X(1 - cv)}" y="${y}" width="${X(1 + cv) - X(1 - cv)}" height="28" fill="${color}" fill-opacity="0.22" stroke="${color}" stroke-width="1.5" />
     <line x1="${X(1)}" y1="${y - 4}" x2="${X(1)}" y2="${y + 32}" stroke="${INK}" stroke-width="2" />
-    <text x="${X(1 - cv)}" y="${y + 45}" text-anchor="middle" font-size="11" fill="#615d59">${lo}</text>
-    <text x="${X(1 + cv)}" y="${y + 45}" text-anchor="middle" font-size="11" fill="#615d59">${hi}</text>
+    <text x="${X(1 - cv)}" y="${y + 45}" text-anchor="middle" font-size="11.5" fill="#615d59">${lo}</text>
+    <text x="${X(1 + cv)}" y="${y + 45}" text-anchor="middle" font-size="11.5" fill="#615d59">${hi}</text>
     <text x="${X(1)}" y="${y + 62}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}">帯の範囲は平均の ±${(cv * 100).toFixed(cv === 0.2 ? 0 : 1)}%</text>`;
   };
   return `<svg viewBox="0 0 330 222" role="img" aria-label="平均を1にそろえると、体重のばらつきは平均の±13.3%、小遣いは±20%。小遣いの方が相対的にばらついている" class="g2-fig-svg">
     ${row(30, '成人の体重（平均60kg・SD8kg）', 8 / 60, '52kg', '68kg', TEAL)}
     ${row(140, '大学生の小遣い（平均1.5万円・SD0.3万円）', 0.2, '1.2万', '1.8万', ORANGE)}
-    <text x="${X(1)}" y="217" text-anchor="middle" font-size="11" fill="#615d59">黒線＝平均（どちらも 1 にそろえた）</text>
+    <text x="${X(1)}" y="217" text-anchor="middle" font-size="11.5" fill="#615d59">黒線＝平均（どちらも 1 にそろえた）</text>
   </svg>`;
 }
 
@@ -221,7 +222,7 @@ function indexBaseSvg(): string {
     const bar = (x: number, v: number, lab: string, year: string, color: string) =>
       `<rect x="${x}" y="${base - h(v)}" width="50" height="${h(v)}" fill="${color}" fill-opacity="0.75" />
       <text x="${x + 25}" y="${base - h(v) - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${lab}</text>
-      <text x="${x + 25}" y="${base + 16}" text-anchor="middle" font-size="11" fill="#615d59">${year}</text>`;
+      <text x="${x + 25}" y="${base + 16}" text-anchor="middle" font-size="11.5" fill="#615d59">${year}</text>`;
     return `<text x="${x0}" y="22" font-size="12" font-weight="700" fill="${INK}">${title}</text>
     <line x1="${x0 - 4}" y1="${base}" x2="${x0 + 136}" y2="${base}" stroke="${GRAY}" />
     ${bar(x0 + 6, a, labA, '2020年', GRAY)}${bar(x0 + 76, b, labB, '2024年', TEAL)}`;
@@ -229,7 +230,7 @@ function indexBaseSvg(): string {
   return `<svg viewBox="0 0 330 200" role="img" aria-label="売上1,000万円（2020年）と1,300万円（2024年）。2020年を基準にすると指数は100と130、2024年を基準にすると約76.9と100。棒の形は同じで、指数の数字だけが変わる" class="g2-fig-svg">
     ${panel(14, '基準＝2020年', 100, 130, '100', '130')}
     ${panel(180, '基準＝2024年', 76.9, 100, '76.9', '100')}
-    <text x="165" y="190" text-anchor="middle" font-size="11" fill="#615d59">売上は同じ（1,000万円→1,300万円）。基準だけを替えた</text>
+    <text x="165" y="190" text-anchor="middle" font-size="11.5" fill="#615d59">売上は同じ（1,000万円→1,300万円）。基準だけを替えた</text>
   </svg>`;
 }
 
@@ -262,7 +263,7 @@ function diceEventsSvg(): string {
     <text x="${x0 + 270}" y="38" text-anchor="end" font-size="12" font-weight="700" fill="${ORANGE}">B＝偶数（2・4・6）</text>
     ${cells}
     <text x="${x0 + cw + 21}" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">2 は A にも B にも入る</text>
-    <text x="${x0 + 4 * cw + 21}" y="128" text-anchor="middle" font-size="11" fill="#615d59">どちらでもない＝A∪B の余事象</text>
+    <text x="${x0 + 4 * cw + 21}" y="128" text-anchor="middle" font-size="11.5" fill="#615d59">どちらでもない＝A∪B の余事象</text>
     <line x1="${x0 + 4 * cw + 21}" y1="92" x2="${x0 + 4 * cw + 21}" y2="118" stroke="${GRAY}" />
     <line x1="${x0 + cw + 21}" y1="92" x2="${x0 + cw + 21}" y2="100" stroke="${INK}" />
     <text x="${x0}" y="160" font-size="12" fill="${INK}">足すだけ：3/6 ＋ 3/6 ＝ 6/6　<tspan fill="${ORANGE}" font-weight="700">（2 を二重に数えた）</tspan></text>
@@ -282,7 +283,7 @@ function cardsConditionSvg(): string {
         const x = x0 + c * cw;
         const y = top + r * 18;
         if (r === 0 && c === 0 && removed) {
-          out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="none" stroke="${GRAY}" stroke-dasharray="2 2" /><text x="${x + 9}" y="${y + 12}" text-anchor="middle" font-size="11" fill="${GRAY}">×</text>`;
+          out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="none" stroke="${GRAY}" stroke-dasharray="2 2" /><text x="${x + 9}" y="${y + 12}" text-anchor="middle" font-size="11.5" fill="${GRAY}">×</text>`;
         } else if (r === 0) {
           out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="${TEAL}" fill-opacity="0.6" stroke="${TEAL}" />`;
         } else {
@@ -295,12 +296,12 @@ function cardsConditionSvg(): string {
   return `<svg viewBox="0 0 330 262" role="img" aria-label="トランプ52枚のうちスペードは13枚で13/52。スペードを1枚引いた後は残り51枚のうちスペードは12枚で12/51。条件が付くと分母が変わる" class="g2-fig-svg">
     <text x="8" y="16" font-size="12" font-weight="700" fill="${INK}">最初：52枚のうちスペードは13枚 → 13/52</text>
     ${grid(26, false)}
-    <text x="4" y="39" font-size="11" fill="${TEAL}">スペード</text>
-    <text x="4" y="75" font-size="11" fill="#615d59">ほか</text><text x="4" y="89" font-size="11" fill="#615d59">39枚</text>
+    <text x="4" y="39" font-size="11.5" fill="${TEAL}">スペード</text>
+    <text x="4" y="75" font-size="11.5" fill="#615d59">ほか</text><text x="4" y="89" font-size="11.5" fill="#615d59">39枚</text>
     <text x="8" y="132" font-size="12" font-weight="700" fill="${INK}">スペードを1枚引いた後：残り51枚 → 12/51</text>
     ${grid(142, true)}
-    <text x="4" y="155" font-size="11" fill="${TEAL}">スペード</text>
-    <text x="4" y="191" font-size="11" fill="#615d59">ほか</text><text x="4" y="205" font-size="11" fill="#615d59">39枚</text>
+    <text x="4" y="155" font-size="11.5" fill="${TEAL}">スペード</text>
+    <text x="4" y="191" font-size="11.5" fill="#615d59">ほか</text><text x="4" y="205" font-size="11.5" fill="#615d59">39枚</text>
     <text x="8" y="240" font-size="12" fill="${INK}">「引いた」という情報で、</text>
     <text x="8" y="256" font-size="12" font-weight="700" fill="${ORANGE}">全体（分母）が 52 → 51、当たりが 13 → 12</text>
   </svg>`;
@@ -441,7 +442,7 @@ function poissonSvg(): string {
   return `<svg viewBox="0 0 330 196" role="img" aria-label="平均2件/時間の電話の件数。0件0.14、1件0.27、2件0.27、3件0.18、4件0.09。平均と分散はどちらも2" class="g2-fig-svg">
     <text x="30" y="18" font-size="12" font-weight="700" fill="${INK}">1時間の電話の件数（平均 λ＝2件）</text>
     ${pmfBars({ x0: 30, base: 148, hmax: 100, bw: 30, vmax: 0.3, vals, xl: (i) => String(i), color: (i) => (i === 3 ? ORANGE : TEAL), label: (i) => (i <= 4 ? vals[i].toFixed(2) : '') })}
-    <text x="300" y="176" text-anchor="end" font-size="12" fill="#615d59">件数 k</text>
+    <text x="300" y="180" text-anchor="end" font-size="12" fill="#615d59">件数 k</text>
     <text x="30" y="190" font-size="12" font-weight="700" fill="${ORANGE}">3件来る確率 ≒ 0.18　平均 ＝ 分散 ＝ 2</text>
   </svg>`;
 }
@@ -455,10 +456,10 @@ function geometricSvg(): string {
   return `<svg viewBox="0 0 330 284" role="img" aria-label="当たる確率0.2のくじで、初めて当たるまでの回数の分布。1回目が0.20で、あとは1回ごとに0.8倍に減る。3回外れた後に引き始めても、同じ形が4回目から始まる（無記憶性）" class="g2-fig-svg">
     <text x="30" y="16" font-size="12" font-weight="700" fill="${INK}">初めて当たるまでの回数（当たる確率 0.2）</text>
     ${pmfBars({ x0: 30, base: 96, hmax: 60, bw: 23, vmax: 0.2, vals: top, xl: (i) => String(i + 1), color: () => TEAL, label: (i) => (i === 0 ? '0.20' : '') })}
-    <path d="M${px(5)} 106 l-7 12 h14 z" fill="${ORANGE}" /><text x="${px(5) + 12}" y="132" font-size="12" font-weight="700" fill="${ORANGE}">平均 5回</text>
+    <path d="M${px(5)} 116 l-7 12 h14 z" fill="${ORANGE}" /><text x="${px(5) + 12}" y="134" font-size="12" font-weight="700" fill="${ORANGE}">平均 5回</text>
     <text x="30" y="160" font-size="12" font-weight="700" fill="${INK}">3回外れたと分かった後の確率</text>
     ${pmfBars({ x0: 30, base: 248, hmax: 58, bw: 23, vmax: 0.2, vals: [0, 0, 0, ...top.slice(0, n - 3)], xl: (i) => String(i + 1), color: () => ORANGE, label: (i) => (i === 3 ? '0.20' : '') })}
-    <text x="${30 + 3 * 23}" y="276" font-size="12" fill="#615d59">同じ形が 4回目から始まる（無記憶性）</text>
+    <text x="${30 + 3 * 23}" y="280" font-size="12" fill="#615d59">同じ形が 4回目から始まる（無記憶性）</text>
   </svg>`;
 }
 
@@ -480,7 +481,7 @@ function normalShapeSvg(): string {
   };
   const curve1 = `<path d="M${path(170, 6, base1, sc, 146, 194).join(' L')}" fill="none" stroke="${TEAL}" stroke-width="2.2" />`;
   const ticks = [152, 158, 164, 170, 176, 182, 188]
-    .map((h) => `<line x1="${X(h)}" y1="${base1}" x2="${X(h)}" y2="${base1 + 4}" stroke="${GRAY}" /><text x="${X(h)}" y="${base1 + 17}" text-anchor="middle" font-size="11" fill="#615d59">${h}</text>`)
+    .map((h) => `<line x1="${X(h)}" y1="${base1}" x2="${X(h)}" y2="${base1 + 4}" stroke="${GRAY}" /><text x="${X(h)}" y="${base1 + 17}" text-anchor="middle" font-size="11.5" fill="#615d59">${h}</text>`)
     .join('');
   const base2 = 254;
   const sc2 = 1000;
@@ -492,15 +493,15 @@ function normalShapeSvg(): string {
     <line x1="14" y1="${base1}" x2="316" y2="${base1}" stroke="${GRAY}" stroke-width="1.2" />${ticks}
     <text x="165" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">68%</text>
     <text x="${X(179.2)}" y="82" text-anchor="start" font-size="11.5" font-weight="700" fill="${TEAL}">±2σで95%</text>
-    <text x="${X(183.8)}" y="104" text-anchor="start" font-size="11" fill="#615d59">±3σで99.7%</text>
-    <text x="316" y="${base1 + 31}" text-anchor="end" font-size="11" fill="#615d59">身長（cm）</text>
+    <text x="${X(183.8)}" y="104" text-anchor="start" font-size="11.5" fill="#615d59">±3σで99.7%</text>
+    <text x="316" y="${base1 + 34}" text-anchor="end" font-size="11.5" fill="#615d59">身長（cm）</text>
     <text x="14" y="164" font-size="12" font-weight="700" fill="${INK}">μ と σ を変えると</text>
     ${c2(170, 6, TEAL, '')}${c2(176, 6, ORANGE, '')}${c2(170, 9, GRAY, 'stroke-dasharray="5 3"')}
     <line x1="14" y1="${base2}" x2="316" y2="${base2}" stroke="${GRAY}" stroke-width="1.2" />
     <text x="14" y="184" font-size="11.5" font-weight="700" fill="${TEAL}">― μ170・σ6</text>
     <text x="118" y="184" font-size="11.5" font-weight="700" fill="${ORANGE}">― μ176（右へ）</text>
     <text x="230" y="184" font-size="11.5" font-weight="700" fill="${INK}">┄ σ9（低く広い）</text>
-    <text x="316" y="${base2 + 16}" text-anchor="end" font-size="11" fill="#615d59">身長（cm）</text>
+    <text x="316" y="${base2 + 19}" text-anchor="end" font-size="11.5" fill="#615d59">身長（cm）</text>
   </svg>`;
 }
 
@@ -599,7 +600,7 @@ function memorylessSvg(): string {
     [0, 1, 2, 3, 4, 6, 8]
       .map((v) => `<line x1="${X(v)}" y1="${base}" x2="${X(v)}" y2="${base + 4}" stroke="${GRAY}" /><text x="${X(v)}" y="${base + 17}" text-anchor="middle" font-size="12" fill="#615d59">${v}</text>`)
       .join('') +
-    `<text x="290" y="${base + 32}" text-anchor="end" font-size="12" fill="#615d59">待ち時間（分）</text>`;
+    `<text x="290" y="${base + 36}" text-anchor="end" font-size="12" fill="#615d59">待ち時間（分）</text>`;
   const b1 = 134;
   const b2 = 312;
   return `<svg viewBox="0 0 300 372" role="img" aria-label="平均2分の指数分布。2分以上待つ確率は0.368、3分以上は0.223。2分待った後に残りの面積を全体とみなすと、さらに1分以上待つ確率は0.223÷0.368＝0.607で、最初から1分以上待つ確率と同じ" class="g2-fig-svg">
@@ -838,6 +839,7 @@ function vartransformSvg(): string {
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
+  ...BASIC_FIGURES,
   ...EXAM_FIGURES,
   'f-vartransform': fig(vartransformSvg(), '緑が元の分布（平均60・分散100）、橙が変換後です。2つの操作は別々に描き、ずれが見えるように足す点は30点にしています（上の例の＋10点してから2倍は、平均140・分散400）。足し算は全員を同じだけずらすので広がりが変わりません。a 倍は平均も、平均からのずれも a 倍になり、分散はずれの二乗の平均なので a² 倍です。'),
   'f-cov-quadrants': fig(covQuadrantsSvg(), '4人のうち1人を等しい確率で選ぶ例。右上と左下（一緒に大きい、一緒に小さい）は積が正、左上と右下は負です。足し合わせた面積が正に残れば共分散は正になります。相関係数は 30÷√(58×44.5) ≈ 0.59 です。'),
