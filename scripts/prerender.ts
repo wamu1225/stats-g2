@@ -1,6 +1,5 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import sharp from 'sharp';
 import katex from 'katex';
 import { modules, chapterNames } from '../src/data/modules';
 import { glossary } from '../src/data/glossary';
@@ -710,18 +709,4 @@ fs.writeFileSync(deployedIdsPath, JSON.stringify(deployedIdsData, null, 2) + '\n
 console.log(`✅ Generated ${generatedCount} static HTML files successfully!`);
 console.log(`✅ Generated sitemap.xml with ${modules.length + 6} URLs.`);
 
-// ── OGP Image Generation ─────────────────────────
-const ogpSvg = `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1200" height="630" fill="#f8fafc"/>
-  <rect width="1200" height="12" fill="#0075de"/>
-  <rect x="0" y="0" width="360" height="630" fill="#0075de" fill-opacity="0.05"/>
-  <rect x="80" y="230" width="8" height="160" rx="4" fill="#0075de"/>
-  <text x="112" y="300" font-family="Yu Gothic UI,Yu Gothic,Meiryo,Hiragino Sans,sans-serif" font-size="52" font-weight="700" fill="#0f172a">統計検定 2級</text>
-  <text x="112" y="368" font-family="Yu Gothic UI,Yu Gothic,Meiryo,Hiragino Sans,sans-serif" font-size="52" font-weight="700" fill="#0f172a">学習リファレンス</text>
-  <text x="112" y="430" font-family="Yu Gothic UI,Yu Gothic,Meiryo,Hiragino Sans,sans-serif" font-size="26" fill="#64748b">確率・確率分布・推定・検定・回帰分析</text>
-  <text x="1120" y="600" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">study-apps.com</text>
-</svg>`;
-
-const ogpBuffer = await sharp(Buffer.from(ogpSvg)).png().toBuffer();
-fs.writeFileSync(path.join(DIST_DIR, 'ogp.png'), ogpBuffer);
-console.log('✅ Generated ogp.png');
+// 共有画像は public/ogp.png（scripts/generate-ogp.cjs で作る）。build が dist にそのまま写します。
