@@ -1,6 +1,6 @@
 // 3.4〜6.2 の節の図（計画10〜20）。figures.ts の FIGURE_TABLE にまとめて入れます。
 // 図の中の数値は、本文の数値かここで計算した値です。
-import { TEAL, ORANGE, ORANGE_TEXT, INK, GRAY, MUTED, tx, head, ln, dot, box, svg, fig, pts, path, areaPath, npdf, rng, gauss } from './figureKit';
+import { TEAL, ORANGE, ORANGE_TEXT, INK, GRAY, MUTED, tx, head, ln, dot, box, svg, fig, pts, path, areaPath, npdf, rng, gauss, arrow } from './figureKit';
 
 // ───── 3.4 標本分布と中心極限定理 ─────
 
@@ -710,6 +710,112 @@ function interactionSvg(): string {
   );
 }
 
+// ───── 6.1 データの種類と公的統計 ─────
+
+// 節1：質的変数はグループ分け。量的変数は、とびとびの値（離散）か切れ目のない値（連続）
+function variableTypesSvg(): string {
+  const groups = [['A型', TEAL], ['B型', ORANGE], ['O型', GRAY], ['AB型', INK]];
+  const X = (v: number) => 30 + v * 48;
+  return svg(
+    352,
+    '変数の2大分類。質的変数は血液型のようにどのグループかを表し順番や大きさがない。量的変数のうち離散型は来客数のようにとびとびの値、連続型は身長のように間のどんな値もとれる',
+    head(18, '質的変数：どのグループか') +
+      groups.map(([name, c], i) => box(14 + i * 70, 30, 62, 34, c, 0.14, true, 6) + tx(45 + i * 70, 52, name, { anchor: 'middle', color: INK, bold: true })).join('') +
+      tx(14, 84, '例：血液型、都道府県。大小や差はない') +
+      ln(10, 102, 290, 102, GRAY, 1, '3 3') +
+      head(128, '量的変数（離散型）：とびとびの値', TEAL) +
+      ln(X(0) - 12, 166, X(5) + 12, 166) +
+      [0, 1, 2, 3, 4, 5].map((v) => dot(X(v), 166, 6, TEAL) + tx(X(v), 189, String(v), { anchor: 'middle' })).join('') +
+      tx(14, 213, '例：来客数。2人と3人の間の値はない') +
+      ln(10, 231, 290, 231, GRAY, 1, '3 3') +
+      head(257, '量的変数（連続型）：切れ目がない', ORANGE_TEXT) +
+      ln(X(0) - 12, 294, X(5) + 12, 294, ORANGE, 7) +
+      [165, 166, 167, 168, 169, 170].map((v, i) => ln(X(i), 288, X(i), 301, INK, 1.2) + tx(X(i), 317, String(v), { anchor: 'middle' })).join('') +
+      tx(14, 342, '例：身長。167.3cm も 167.31cm もある'),
+  );
+}
+
+// 節3：全員を調べる全数調査と、一部を調べる標本調査
+function censusSampleSvg(): string {
+  const picked = new Set([3, 8, 17, 22, 26, 34, 41, 45]);
+  const grid = (x0: number, all: boolean, color: string) =>
+    Array.from({ length: 48 }, (_, i) => dot(x0 + (i % 6) * 19, 76 + Math.floor(i / 6) * 17, 5.5, all || picked.has(i) ? color : '#d6d2cc')).join('');
+  return svg(
+    318,
+    '左の全数調査は対象の全員を調べる。国勢調査が例で5年ごと、標本誤差はないが費用と時間が大きい。右の標本調査は一部を選んで全体を推し量る。家計調査は約9000世帯を毎月調べる。効率はよいが標本誤差がある',
+    tx(64, 20, '全数調査', { anchor: 'middle', color: TEAL, bold: true, size: 14 }) +
+      tx(64, 44, '全員を調べる', { anchor: 'middle', color: INK }) +
+      tx(226, 20, '標本調査', { anchor: 'middle', color: ORANGE_TEXT, bold: true, size: 14 }) +
+      tx(226, 44, '一部を選んで調べる', { anchor: 'middle', color: INK }) +
+      grid(17, true, TEAL) +
+      grid(179, false, ORANGE) +
+      tx(64, 230, '国勢調査', { anchor: 'middle', color: INK, bold: true }) +
+      tx(64, 250, '5年ごと', { anchor: 'middle' }) +
+      tx(226, 230, '家計調査', { anchor: 'middle', color: INK, bold: true }) +
+      tx(226, 250, '約9000世帯を毎月', { anchor: 'middle' }) +
+      ln(150, 56, 150, 300, GRAY, 1, '3 3') +
+      tx(64, 278, '○ 標本誤差なし', { anchor: 'middle', color: TEAL, bold: true }) +
+      tx(64, 298, '✕ 費用と時間', { anchor: 'middle' }) +
+      tx(226, 278, '○ 安くて速い', { anchor: 'middle', color: TEAL, bold: true }) +
+      tx(226, 298, '✕ 標本誤差あり', { anchor: 'middle' }),
+  );
+}
+
+// ───── 6.2 統計ソフトウェア ─────
+
+// 節2：分析の5ステップ
+function analysisFlowSvg(): string {
+  const steps = [
+    ['① 読み込み・確認', '欠損値、外れ値、データ型、件数'],
+    ['② 探索的データ分析（EDA）', 'ヒストグラム、散布図、要約統計量'],
+    ['③ 仮説の設定と検定', 't検定、カイ二乗検定、分散分析など'],
+    ['④ モデルの構築', '回帰分析、分散分析モデルなど'],
+    ['⑤ 解釈と報告', 'p値と一緒に効果量・信頼区間'],
+  ];
+  return svg(
+    354,
+    '分析の5ステップ。①データの読み込みと確認、②探索的データ分析、③仮説の設定と検定、④モデルの構築、⑤結果の解釈と報告',
+    steps
+      .map(([title, sub], i) => {
+        const y = 6 + i * 70;
+        const c = i < 2 ? TEAL : i < 4 ? INK : ORANGE;
+        return (
+          box(14, y, 272, 52, c, 0.09, true, 8) +
+          tx(150, y + 22, title, { anchor: 'middle', color: INK, bold: true, size: 13.5 }) +
+          tx(150, y + 42, sub, { anchor: 'middle' }) +
+          (i < 4 ? arrow(150, y + 53, 150, y + 69) : '')
+        );
+      })
+      .join(''),
+  );
+}
+
+// 節3：回帰の出力表に番号を付けて読み方を示す（5.1 の5人の例）
+function regOutputSvg(): string {
+  const cols = [62, 134, 190, 236, 290];
+  const row = (y: number, v: string[], bold = false) =>
+    v.map((t, i) => tx(i === 0 ? 8 : cols[i], y, t, { anchor: i === 0 ? 'start' : 'end', color: INK, bold })).join('');
+  const mark = (x: number, y: number, n: string) => dot(x, y, 9, ORANGE) + tx(x, y + 4.5, String('①②③④'.indexOf(n) + 1), { anchor: 'middle', color: '#ffffff', bold: true, size: 12.5 });
+  const note = (y: number, n: string, a: string, b: string) => mark(17, y - 4, n) + tx(32, y, a, { color: INK, bold: true }) + tx(32, y + 18, b);
+  return svg(
+    362,
+    '回帰分析の出力表の例。勉強時間の行は係数4.8、標準誤差0.346、t値13.9、p値0.0008。決定係数は0.985。①係数は1時間増えると4.8点上がること、②標準誤差は推定のぶれ、③t値とp値は係数が0かの検定、④決定係数は当てはまり',
+    head(18, '回帰の出力表（5人の勉強時間と点数）') +
+      mark(cols[1] - 16, 40, '①') + mark(cols[2] - 18, 40, '②') + mark(262, 40, '③') +
+      tx(cols[1], 68, 'Estimate', { anchor: 'end' }) + tx(cols[2], 68, 'Std.Err', { anchor: 'end' }) + tx(cols[3], 68, 't', { anchor: 'end' }) + tx(cols[4], 68, 'p-value', { anchor: 'end' }) +
+      ln(6, 76, 294, 76, INK, 1.2) +
+      row(96, ['切片', '45.6', '1.149', '39.7', '0.00004']) +
+      box(4, 107, 292, 24, ORANGE, 0.14, false, 4) +
+      row(124, ['時間', '4.8', '0.346', '13.9', '0.0008'], true) +
+      ln(6, 138, 294, 138, INK, 1.2) +
+      tx(8, 160, 'R² ＝ 0.985', { color: INK, bold: true }) + mark(104, 156, '④') +
+      note(196, '①', '係数：1時間増えると約4.8点', '効果の大きさ。まず符号と大きさを読む') +
+      note(240, '②', '標準誤差：係数のぶれの大きさ', '小さいほど精度がよい') +
+      note(284, '③', 't＝4.8÷0.346 と p値', 'p＜0.05 なら係数は0でないと判断') +
+      note(328, '④', 'R²：点数の変動の約98.5%を説明', '当てはまりの良さ'),
+  );
+}
+
 export const EXAM_FIGURES: Record<string, string> = {
   'f-sample-means': fig(sampleMeansSvg(), '同じ30人から選んでも、選ばれる5人が変われば平均も変わります。この平均の散らばり方が標本分布です。平均をとると高い人と低い人が打ち消し合うので、一人ひとりの身長より狭い範囲に集まります。'),
   'f-standard-error': fig(standardErrorSvg(), 'どちらも母平均を中心にした山（面積1）です。標本の大きさを4倍にすると、横幅が半分になり、高さは2倍になります（母標準偏差10の例）。'),
@@ -733,4 +839,8 @@ export const EXAM_FIGURES: Record<string, string> = {
   'f-correlogram': fig(correlogramSvg(), '濃い棒はラグ6と12です。季節性があると、半周期ずれで負、1周期ずれで正になり、棒が波打ちます。トレンドがあると正の値が続き、ゆっくり下がります（説明用に作ったデータ）。'),
   'f-multiple-tests': fig(multipleTestSvg(), '検定どうしが独立だと仮定した計算です。実際には同じデータを使うので値は少しずれますが、回数を重ねるほど誤りが増える向きは変わりません。分散分析は、全群が等しいかを1回で検定します。'),
   'f-interaction': fig(interactionSvg(), '線の傾きは「水やりを増やした効果」です。2本の傾きが同じなら肥料と水やりは別々に効き、傾きが違えば組み合わせで考える必要があります。交わらなくても、平行でなければ交互作用の可能性があります（数値は説明用の例）。'),
+  'f-variable-types': fig(variableTypesSvg(), '最初に見るのは「分類か数値か」、数値ならさらに「数えるものか測るものか」です。質的変数に番号を振っても、その番号の平均に意味はありません。'),
+  'f-census-sample': fig(censusSampleSvg(), '点1つが調査の対象1件です。標本調査は、選ばれなかった対象（灰）の分まで推し量るので、選び方による誤差が出ます。'),
+  'f-analysis-flow': fig(analysisFlowSvg(), '検定やモデルの前に、①と②でデータそのものを確かめます。②で見つけたパターンを同じデータで検定しないように、仮説は分析の前に決めます。'),
+  'f-reg-output': fig(regOutputSvg(), '回帰分析の章の5人の例を、ソフトの出力に近い形にしたものです。列の名前はソフトによって少し違いますが、読む順は同じです。'),
 };
