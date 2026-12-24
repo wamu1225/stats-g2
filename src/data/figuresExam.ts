@@ -816,6 +816,52 @@ function regOutputSvg(): string {
   );
 }
 
+// 5.2 節1：サイコロ60回の観測度数と、期待度数10回の線
+function chi2DiceSvg(): string {
+  const obs = [15, 8, 12, 11, 9, 5];
+  const X = (i: number) => 24 + i * 45;
+  const Y = (v: number) => 170 - v * 7.5;
+  return svg(
+    272,
+    'サイコロを60回振った結果。1から6の目が15、8、12、11、9、5回で、期待度数はどれも10回。ずれの2乗を10で割って足すとカイ二乗は6.0で、自由度5の5%点11.07より小さい',
+    head(18, '60回振った結果と、期待の10回') +
+      obs.map((v, i) => box(X(i), Y(v), 32, 170 - Y(v), TEAL, 0.45) + tx(X(i) + 16, v < 10 ? Y(v) + 16 : Y(v) - 6, String(v), { anchor: 'middle', color: INK, bold: true }) + tx(X(i) + 16, 188, `${i + 1}の目`, { anchor: 'middle' }) + tx(X(i) + 16, 208, ((v - 10) ** 2 / 10).toFixed(1), { anchor: 'middle', color: ORANGE_TEXT, bold: true })).join('') +
+      ln(14, 170, 292, 170) +
+      ln(14, Y(10), 292, Y(10), ORANGE, 2, '5 3') +
+      tx(150, 230, '橙の数字＝(O−10)²÷10', { anchor: 'middle' }) +
+      tx(150, 254, '合計 χ² ＝ 6.0 ＜ 11.07（棄却できない）', { anchor: 'middle', color: INK, bold: true }),
+  );
+}
+
+// 6.2 節4：AIC ＝ あてはまりの悪さ ＋ 複雑さのペナルティ
+function aicSvg(): string {
+  const models = [
+    { name: 'モデルA', k: 2, fit: 210 },
+    { name: 'モデルB', k: 3, fit: 200 },
+    { name: 'モデルC', k: 6, fit: 198 },
+  ];
+  const W = (v: number) => (v - 180) * 5.4;
+  return svg(
+    262,
+    '3つのモデルのAIC。Aは悪さ210とペナルティ4で214、Bは200と6で206、Cは198と12で210。当てはまりが最も良いのはCだが、AICが最も小さいのはB',
+    head(18, 'AIC ＝ −2lnL ＋ 2k（小さいほど良い）') +
+      models
+        .map((m, i) => {
+          const y = 46 + i * 58;
+          const best = i === 1;
+          return (
+            tx(8, y, `${m.name}（k＝${m.k}）：${m.fit} ＋ ${2 * m.k} ＝ ${m.fit + 2 * m.k}${best ? '　← 最小' : ''}`, { color: best ? ORANGE_TEXT : INK, bold: true }) +
+            box(8, y + 9, W(m.fit), 20, GRAY, 0.45) +
+            box(8 + W(m.fit), y + 9, 2 * m.k * 5.4, 20, ORANGE, 0.75)
+          );
+        })
+        .join('') +
+      box(8, 224, 12, 12, GRAY, 0.45) + tx(26, 235, '−2lnL（当てはまりの悪さ）', { color: INK }) +
+      box(8, 244, 12, 12, ORANGE, 0.75) + tx(26, 255, '2k（ペナルティ）', { color: INK }) +
+      tx(292, 255, '棒の左端は180', { anchor: 'end' }),
+  );
+}
+
 export const EXAM_FIGURES: Record<string, string> = {
   'f-sample-means': fig(sampleMeansSvg(), '同じ30人から選んでも、選ばれる5人が変われば平均も変わります。この平均の散らばり方が標本分布です。平均をとると高い人と低い人が打ち消し合うので、一人ひとりの身長より狭い範囲に集まります。'),
   'f-standard-error': fig(standardErrorSvg(), 'どちらも母平均を中心にした山（面積1）です。標本の大きさを4倍にすると、横幅が半分になり、高さは2倍になります（母標準偏差10の例）。'),
@@ -843,4 +889,6 @@ export const EXAM_FIGURES: Record<string, string> = {
   'f-census-sample': fig(censusSampleSvg(), '点1つが調査の対象1件です。標本調査は、選ばれなかった対象（灰）の分まで推し量るので、選び方による誤差が出ます。'),
   'f-analysis-flow': fig(analysisFlowSvg(), '検定やモデルの前に、①と②でデータそのものを確かめます。②で見つけたパターンを同じデータで検定しないように、仮説は分析の前に決めます。'),
   'f-reg-output': fig(regOutputSvg(), '回帰分析の章の5人の例を、ソフトの出力に近い形にしたものです。列の名前はソフトによって少し違いますが、読む順は同じです。'),
+  'f-chi2-dice': fig(chi2DiceSvg(), '棒が点線（期待の10回）から離れるほど χ² への寄与が大きくなります。1と6の目だけで合計6.0のうち5.0を占めていますが、この程度は公平なサイコロでも起こります。'),
+  'f-aic': fig(aicSvg(), 'Cは当てはまりがいちばん良いものの、母数が多いぶんのペナルティでBに負けます（数値は説明用の例）。'),
 };
