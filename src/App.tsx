@@ -415,14 +415,14 @@ function App() {
                     <polyline points={gauss(bCx)} fill="#dd5b2a" fillOpacity={0.12} stroke="#dd5b2a" strokeWidth={2} />
                     <line x1={aCx} y1={yb} x2={aCx} y2={yb - ph} stroke="#0b5a54" strokeWidth={1.4} strokeDasharray="3 2" />
                     <line x1={bCx} y1={yb} x2={bCx} y2={yb - ph} stroke="#b8461c" strokeWidth={1.4} strokeDasharray="3 2" />
-                    <text x={aCx} y={28} textAnchor="middle" fontSize={11} fontWeight={700} fill="#0b5a54">A群</text>
-                    <text x={bCx} y={28} textAnchor="middle" fontSize={11} fontWeight={700} fill="#b8461c">B群</text>
-                    <text x={aCx} y={yb + 13} textAnchor="middle" fontSize={9.5} fill="#0b5a54">x̄_A</text>
-                    <text x={bCx} y={yb + 13} textAnchor="middle" fontSize={9.5} fill="#b8461c">x̄_B</text>
+                    <text x={aCx} y={28} textAnchor="middle" fontSize={12} fontWeight={700} fill="#0b5a54">A群</text>
+                    <text x={bCx} y={28} textAnchor="middle" fontSize={12} fontWeight={700} fill="#b8461c">B群</text>
+                    <text x={aCx} y={yb + 13} textAnchor="middle" fontSize={12} fill="#0b5a54">x̄_A</text>
+                    <text x={bCx} y={yb + 13} textAnchor="middle" fontSize={12} fill="#b8461c">x̄_B</text>
                     <line x1={aCx} y1={yb + 24} x2={bCx} y2={yb + 24} stroke="#33302c" strokeWidth={1} />
                     <line x1={aCx} y1={yb + 20} x2={aCx} y2={yb + 28} stroke="#33302c" strokeWidth={1} />
                     <line x1={bCx} y1={yb + 20} x2={bCx} y2={yb + 28} stroke="#33302c" strokeWidth={1} />
-                    <text x={(aCx + bCx) / 2} y={yb + 38} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#33302c">平均の差 x̄_B − x̄_A</text>
+                    <text x={(aCx + bCx) / 2} y={yb + 38} textAnchor="middle" fontSize={12} fontWeight={700} fill="#33302c">平均の差 x̄_B − x̄_A</text>
                   </svg>
                   <figcaption className="g2-fig-cap">
                     2群のデータは分布が重なっているため、平均の差 x̄_B − x̄_A が見かけ上あっても「たまたま」かもしれない。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ_A ≠ μ_B）を判断する。重なりが大きく差が小さいほど、有意と言いにくくなる。
@@ -441,7 +441,7 @@ function App() {
               const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
               const nodes: React.ReactNode[] = [];
               panels.forEach((p) => {
-                nodes.push(<text key={p.title + 't'} x={p.cx + pw / 2} y={16} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#33302c">{p.title}</text>);
+                nodes.push(<text key={p.title + 't'} x={p.cx + pw / 2} y={16} textAnchor="middle" fontSize={12} fontWeight={700} fill="#33302c">{p.title}</text>);
                 nodes.push(<rect key={p.title + 'r'} x={p.cx} y={py} width={pw} height={ph} rx={6} fill="none" stroke="#c9c3ba" strokeWidth={1} />);
                 if (p.title === '層化') {
                   for (let b = 0; b < 3; b++) nodes.push(<rect key={p.title + 'b' + b} x={p.cx} y={py + b * (ph / 3)} width={pw} height={ph / 3} fill={b % 2 ? '#0f766e' : '#dd5b2a'} fillOpacity={0.06} />);
@@ -461,9 +461,9 @@ function App() {
               });
               return (
                 <figure key={key} className="g2-figure">
-                  <svg viewBox="0 0 328 138" role="img" aria-label="標本抽出法：単純無作為・層化・クラスターの違い" className="g2-fig-svg">
+                  <svg viewBox="0 0 328 140" role="img" aria-label="標本抽出法：単純無作為・層化・クラスターの違い" className="g2-fig-svg">
                     {nodes}
-                    <text x={164} y={132} textAnchor="middle" fontSize={9} fill="#615d59">濃い点＝標本に選ばれた個体</text>
+                    <text x={164} y={134} textAnchor="middle" fontSize={12} fill="#615d59">濃い点＝標本に選ばれた個体</text>
                   </svg>
                   <figcaption className="g2-fig-cap">
                     <strong>単純無作為抽出</strong>は母集団全体から等確率でばらばらに選ぶ。<strong>層化抽出</strong>は母集団を似た者どうしの層（例：年代）に分け、各層から選ぶことで偏りを抑える。<strong>クラスター抽出</strong>は母集団を集団（例：学校・地区）に分け、選ばれた集団を丸ごと調べる（コストは低いが精度は下がりやすい）。
@@ -493,9 +493,9 @@ function App() {
                     {raw.map((v, t) => <circle key={t} cx={sx(t)} cy={sy(v)} r={1.7} fill="#8a857e" />)}
                     <polyline points={maPoly} fill="none" stroke="#0f766e" strokeWidth={2.8} />
                     <line x1={x0} y1={y0 + plotH + 16} x2={x0 + 18} y2={y0 + plotH + 16} stroke="#b7b1a8" strokeWidth={1.3} />
-                    <text x={x0 + 22} y={y0 + plotH + 19} fontSize={9.5} fill="#615d59">生データ（ノイズ）</text>
+                    <text x={x0 + 22} y={y0 + plotH + 19} fontSize={12} fill="#615d59">生データ（ノイズ）</text>
                     <line x1={x0 + 150} y1={y0 + plotH + 16} x2={x0 + 168} y2={y0 + plotH + 16} stroke="#0f766e" strokeWidth={2.8} />
-                    <text x={x0 + 172} y={y0 + plotH + 19} fontSize={9.5} fill="#0b5a54">移動平均＝トレンド</text>
+                    <text x={x0 + 172} y={y0 + plotH + 19} fontSize={12} fill="#0b5a54">移動平均＝トレンド</text>
                   </svg>
                   <figcaption className="g2-fig-cap">
                     生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。周期12の季節の波をもつ月次データの作り物の例です。項数12の中心化移動平均（ティール）を取ると、季節の波とノイズがならされて、右肩上がりのトレンドが見えます。両端の6点ずつは前後のデータがそろわないので、線がありません。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。

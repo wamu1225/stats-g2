@@ -167,14 +167,14 @@ function twosampleSvg(): string {
     <polyline points="${gauss(bCx)}" fill="#dd5b2a" fill-opacity="0.12" stroke="#dd5b2a" stroke-width="2" />
     <line x1="${aCx}" y1="${yb}" x2="${aCx}" y2="${yb - ph}" stroke="#0b5a54" stroke-width="1.4" stroke-dasharray="3 2" />
     <line x1="${bCx}" y1="${yb}" x2="${bCx}" y2="${yb - ph}" stroke="#b8461c" stroke-width="1.4" stroke-dasharray="3 2" />
-    <text x="${aCx}" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">A群</text>
-    <text x="${bCx}" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#b8461c">B群</text>
-    <text x="${aCx}" y="${yb + 13}" text-anchor="middle" font-size="9.5" fill="#0b5a54">x̄_A</text>
-    <text x="${bCx}" y="${yb + 13}" text-anchor="middle" font-size="9.5" fill="#b8461c">x̄_B</text>
+    <text x="${aCx}" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#0b5a54">A群</text>
+    <text x="${bCx}" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#b8461c">B群</text>
+    <text x="${aCx}" y="${yb + 13}" text-anchor="middle" font-size="12" fill="#0b5a54">x̄_A</text>
+    <text x="${bCx}" y="${yb + 13}" text-anchor="middle" font-size="12" fill="#b8461c">x̄_B</text>
     <line x1="${aCx}" y1="${yb + 24}" x2="${bCx}" y2="${yb + 24}" stroke="#33302c" stroke-width="1" />
     <line x1="${aCx}" y1="${yb + 20}" x2="${aCx}" y2="${yb + 28}" stroke="#33302c" stroke-width="1" />
     <line x1="${bCx}" y1="${yb + 20}" x2="${bCx}" y2="${yb + 28}" stroke="#33302c" stroke-width="1" />
-    <text x="${(aCx + bCx) / 2}" y="${yb + 38}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#33302c">平均の差 x̄_B − x̄_A</text>
+    <text x="${(aCx + bCx) / 2}" y="${yb + 38}" text-anchor="middle" font-size="12" font-weight="700" fill="#33302c">平均の差 x̄_B − x̄_A</text>
   </svg>`;
 }
 function samplingSvg(): string {
@@ -183,7 +183,7 @@ function samplingSvg(): string {
   const rnd = mulberryRnd(3);
   let out = '';
   panels.forEach((p) => {
-    out += `<text x="${p.cx + pw / 2}" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#33302c">${p.title}</text>`;
+    out += `<text x="${p.cx + pw / 2}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#33302c">${p.title}</text>`;
     out += `<rect x="${p.cx}" y="${py}" width="${pw}" height="${ph}" rx="6" fill="none" stroke="#c9c3ba" stroke-width="1" />`;
     if (p.title === '層化') { for (let b = 0; b < 3; b++) out += `<rect x="${p.cx}" y="${py + b * (ph / 3)}" width="${pw}" height="${ph / 3}" fill="${b % 2 ? '#0f766e' : '#dd5b2a'}" fill-opacity="0.06" />`; }
     if (p.title === 'クラスター') {
@@ -199,7 +199,7 @@ function samplingSvg(): string {
       out += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="2.4" fill="${picked ? '#0f766e' : '#c9c3ba'}" />`;
     }
   });
-  return `<svg viewBox="0 0 328 138" role="img" aria-label="標本抽出法：単純無作為・層化・クラスターの違い" class="g2-fig-svg">${out}<text x="164" y="132" text-anchor="middle" font-size="9" fill="#615d59">濃い点＝標本に選ばれた個体</text></svg>`;
+  return `<svg viewBox="0 0 328 140" role="img" aria-label="標本抽出法：単純無作為・層化・クラスターの違い" class="g2-fig-svg">${out}<text x="164" y="134" text-anchor="middle" font-size="12" fill="#615d59">濃い点＝標本に選ばれた個体</text></svg>`;
 }
 function timeseriesSvgG2(): string {
   const N = 48, x0 = 30, y0 = 16, plotW = 288, plotH = 116;
@@ -220,9 +220,9 @@ function timeseriesSvgG2(): string {
     <polyline points="${rawPoly}" fill="none" stroke="#b7b1a8" stroke-width="1.3" />${dots}
     <polyline points="${maPoly}" fill="none" stroke="#0f766e" stroke-width="2.8" />
     <line x1="${x0}" y1="${y0 + plotH + 16}" x2="${x0 + 18}" y2="${y0 + plotH + 16}" stroke="#b7b1a8" stroke-width="1.3" />
-    <text x="${x0 + 22}" y="${y0 + plotH + 19}" font-size="9.5" fill="#615d59">生データ（ノイズ）</text>
+    <text x="${x0 + 22}" y="${y0 + plotH + 19}" font-size="12" fill="#615d59">生データ（ノイズ）</text>
     <line x1="${x0 + 150}" y1="${y0 + plotH + 16}" x2="${x0 + 168}" y2="${y0 + plotH + 16}" stroke="#0f766e" stroke-width="2.8" />
-    <text x="${x0 + 172}" y="${y0 + plotH + 19}" font-size="9.5" fill="#0b5a54">移動平均＝トレンド</text>
+    <text x="${x0 + 172}" y="${y0 + plotH + 19}" font-size="12" fill="#0b5a54">移動平均＝トレンド</text>
   </svg>`;
 }
 function binomialSvg(): string {

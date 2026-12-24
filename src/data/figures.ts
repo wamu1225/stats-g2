@@ -641,7 +641,7 @@ function ciWidthSvg(): string {
     <text x="14" y="16" font-size="12" font-weight="700" fill="${INK}">95%信頼区間 ＝ x̄ ± 1.96 × σ/√n（σ＝10、x̄＝50）</text>
     ${body}
     <line x1="${X(50)}" y1="30" x2="${X(50)}" y2="190" stroke="${GRAY}" stroke-dasharray="3 3" />
-    <text x="${X(50)}" y="206" text-anchor="middle" font-size="11" fill="#615d59">標本平均 50</text>
+    <text x="${X(50)}" y="206" text-anchor="middle" font-size="12" fill="#615d59">標本平均 50</text>
     <text x="316" y="206" text-anchor="end" font-size="11.5" font-weight="700" fill="${ORANGE}">n を4倍で幅は半分</text>
   </svg>`;
 }
