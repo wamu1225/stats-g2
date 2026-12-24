@@ -256,6 +256,275 @@ function powerSvg(): string {
   );
 }
 
+// ───── 4.3 データ収集法と実験計画 ─────
+
+// 節1：自分で選ぶ（観察）と、くじで分ける（実験）。橙の点は喫煙者
+function observeExperimentSvg(): string {
+  const group = (x: number, y: number, smokers: number, title: string) =>
+    box(x, y, 126, 82, GRAY, 0.07, true, 6) +
+    tx(x + 63, y + 18, title, { anchor: 'middle', color: INK, bold: true }) +
+    Array.from({ length: 10 }, (_, i) => dot(x + 23 + (i % 5) * 20, y + 37 + Math.floor(i / 5) * 18, 6, i < smokers ? ORANGE : GRAY)).join('') +
+    tx(x + 63, y + 76, `喫煙者 ${smokers}人`, { anchor: 'middle', color: ORANGE_TEXT, bold: true });
+  return svg(
+    372,
+    '20人のうち喫煙者は8人。上は観察研究で、飲酒するかは本人が選ぶため、飲酒する10人に喫煙者が7人、飲まない10人に1人と偏る。下は実験研究で、くじで2群に分けると喫煙者は4人ずつに均される',
+    head(18, '観察研究：飲むかは本人しだい', ORANGE_TEXT) +
+      group(14, 28, 7, '飲酒する10人') +
+      group(160, 28, 1, '飲まない10人') +
+      tx(150, 132, '肺がんの差が出ても、', { anchor: 'middle', color: INK }) +
+      tx(150, 150, '飲酒のせいか喫煙のせいか分けられない', { anchor: 'middle', color: INK, bold: true }) +
+      ln(10, 166, 290, 166, GRAY, 1, '3 3') +
+      head(190, '実験研究：くじで分ける', TEAL) +
+      tx(150, 212, '（例：新薬と偽薬の試験の参加者20人）', { anchor: 'middle' }) +
+      group(14, 224, 4, '新薬の10人') +
+      group(160, 224, 4, '偽薬の10人') +
+      tx(150, 330, '喫煙も、調べていない要因も、', { anchor: 'middle', color: INK }) +
+      tx(150, 348, '平均的には両群に同じだけ入る', { anchor: 'middle', color: TEAL, bold: true }) +
+      tx(150, 368, '点1つが1人、橙が喫煙者', { anchor: 'middle' }),
+  );
+}
+
+// 節3：日当たりの違う畑で、肥料A・Bをどう割り付けるか
+function fieldDesignSvg(): string {
+  const plot = (x: number, y: number, f: string) =>
+    box(x, y, 56, 36, f === 'A' ? TEAL : ORANGE, 0.25, true, 4) + tx(x + 28, y + 24, f, { anchor: 'middle', size: 15, bold: true, color: INK });
+  const land = (y: number, rows: string[], title: (i: number) => string) =>
+    rows
+      .map((r, i) => {
+        const top = y + i * 64;
+        return (
+          box(8, top, 284, 58, i === 0 ? '#f2b705' : GRAY, i === 0 ? 0.16 : 0.16, false, 6) +
+          tx(16, top + 24, title(i), { color: INK, bold: true }) +
+          tx(16, top + 42, i === 0 ? '日当たり良' : '日当たり悪') +
+          r.split('').map((f, j) => plot(96 + j * 48 + j * 0, top + 11, f).replace(/width="56"/, 'width="44"').replace(`x="${96 + j * 48 + 28}"`, `x="${96 + j * 48 + 22}"`)).join('')
+        );
+      })
+      .join('');
+  return svg(
+    400,
+    '日当たりの良い畑と悪い畑に肥料AとBを割り付ける2通り。悪い例は良い側が全部A、悪い側が全部Bで、差が肥料か日当たりか分からない。良い例は2つのブロックそれぞれにAとBを2区画ずつ置き、ブロック内の順はくじで決める',
+    head(18, '✕ 日当たりと肥料が重なる', ORANGE_TEXT) +
+      land(28, ['AAAA', 'BBBB'], () => '畑') +
+      tx(150, 170, '収穫の差が肥料か日当たりか分からない', { anchor: 'middle', color: ORANGE_TEXT, bold: true }) +
+      head(202, '○ 3原則で割り付ける', TEAL) +
+      land(212, ['BAAB', 'ABBA'], (i) => `ブロック${i + 1}`) +
+      tx(8, 356, '反復：A も B も複数の区画に使う', { color: INK }) +
+      tx(8, 375, '無作為化：ブロック内の場所はくじで決める', { color: INK }) +
+      tx(8, 394, '局所管理：日当たりが同じ所をブロックに', { color: INK }),
+  );
+}
+
+// ───── 4.4 2母集団の推定・検定 ─────
+
+// 節2：2群の点と平均の差。差を、差の標準誤差で割ったものが t
+function twoGroupTSvg(): string {
+  const X = (v: number) => 56 + (v - 3) * 26;
+  const row = (y: number, vals: number[], color: string, name: string) => {
+    const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+    return tx(8, y + 4, name, { color, bold: true }) + vals.map((v) => dot(X(v), y, 6, color, 0.8)).join('') + ln(X(m), y - 16, X(m), y + 16, color, 2.5) + tx(X(m), y - 21, `平均${m}`, { anchor: 'middle', color, bold: true });
+  };
+  return svg(
+    298,
+    'A群4、5、6、7、8と、B群7、8、9、10、11の点。平均は6と9で差は3。合併した分散は2.5、差の標準誤差は1で、tは−3、自由度8',
+    head(18, '2群の点と平均（各5人）') +
+      row(62, [4, 5, 6, 7, 8], TEAL, 'A群') +
+      row(118, [7, 8, 9, 10, 11], ORANGE_TEXT, 'B群') +
+      ln(X(3) - 4, 142, X(11) + 8, 142) +
+      [3, 5, 7, 9, 11].map((v) => tx(X(v), 158, String(v), { anchor: 'middle' })).join('') +
+      tx(8, 184, '分子：平均の差 ＝ 6 − 9 ＝ −3', { color: INK, bold: true }) +
+      tx(8, 210, '各群の不偏分散はどちらも 2.5 → s_p²＝2.5', { color: INK }) +
+      tx(8, 236, '分母：√(2.5 × (1/5 ＋ 1/5)) ＝ 1.0', { color: INK, bold: true }) +
+      tx(8, 266, 't ＝ −3 ÷ 1.0 ＝ −3.0', { color: ORANGE_TEXT, bold: true, size: 14 }) +
+      tx(8, 290, '自由度 5＋5−2 ＝ 8', { color: INK }),
+  );
+}
+
+// 節3：同じ5人の投薬前後。線で結ぶと全員が下がっていることが分かる
+function pairedSvg(): string {
+  const before = [150, 140, 160, 130, 170];
+  const after = [145, 136, 152, 127, 165];
+  const Y = (v: number) => 52 + (175 - v) * 3.4;
+  const paired = before.map((b, i) => ln(84, Y(b), 216, Y(after[i]), TEAL, 2) + dot(84, Y(b), 4.5, INK) + dot(216, Y(after[i]), 4.5, TEAL) + tx(74, Y(b) + 4, String(b), { anchor: 'end' }) + tx(226, Y(after[i]) + 4, `${after[i]}（差${b - after[i]}）`)).join('');
+  return svg(
+    344,
+    '同じ5人の血圧の投薬前後を線で結んだ図。全員が3から8下がっている。差の平均は5で、差をとった1標本t検定はtが約5.98。別々の10人とみなすと、個人差が大きいためtは約0.52になる',
+    head(18, '同じ5人の血圧（線が1人）') +
+      paired +
+      tx(84, 236, '投薬前', { anchor: 'middle', color: INK, bold: true }) +
+      tx(216, 236, '投薬後', { anchor: 'middle', color: TEAL, bold: true }) +
+      ln(10, 250, 290, 250, GRAY, 1, '3 3') +
+      tx(8, 272, '○ 対応あり：差 5,4,8,3,5 だけを見る', { color: TEAL, bold: true }) +
+      tx(8, 292, '　t ＝ 5 ÷ (1.87/√5) ≈ 5.98（自由度4）', { color: INK }) +
+      tx(8, 316, '✕ 別々の10人とみなす（個人差が混ざる）', { color: ORANGE_TEXT, bold: true }) +
+      tx(8, 336, '　t ＝ 5 ÷ 9.63 ≈ 0.52', { color: INK }),
+  );
+}
+
+// 節4：支持率の差 0.15 と 95%信頼区間。0 を含まない
+function propDiffSvg(): string {
+  const bar = (y: number, v: number, name: string, color: string) =>
+    tx(8, y + 17, name, { color: INK, bold: true }) + box(60, y, v * 300, 24, color, 0.4) + tx(66, y + 17, v.toFixed(2), { color: INK, bold: true });
+  const X = (v: number) => 40 + v * 750;
+  return svg(
+    254,
+    'A地域の支持率0.60とB地域の0.45の棒と、合併した比率0.525の線。差0.15の95%信頼区間は0.013から0.287で、0を含まない',
+    head(18, '支持率（各100人）') +
+      bar(32, 0.6, 'A地域', TEAL) +
+      bar(64, 0.45, 'B地域', ORANGE) +
+      ln(60 + 0.525 * 300, 26, 60 + 0.525 * 300, 96, INK, 1.6, '4 3') +
+      tx(60 + 0.525 * 300, 112, '合併 0.525（検定の分母用）', { anchor: 'middle', color: INK }) +
+      head(146, '差 A−B の95%信頼区間') +
+      ln(X(0.013), 182, X(0.287), 182, TEAL, 7) +
+      ln(X(0.15), 172, X(0.15), 192, INK, 2) +
+      ln(20, 208, 290, 208) +
+      [0, 0.1, 0.2, 0.3].map((v) => ln(X(v), 208, X(v), 212) + tx(X(v), 225, v.toFixed(1), { anchor: 'middle' })).join('') +
+      ln(X(0), 158, X(0), 208, ORANGE, 2, '4 3') +
+      tx(X(0.15), 167, '0.013 〜 0.287', { anchor: 'middle', color: TEAL, bold: true }) +
+      tx(X(0), 246, '差0', { anchor: 'middle', color: ORANGE_TEXT, bold: true }),
+  );
+}
+
+const fpdf = (x: number, a: number, b: number) => {
+  const gam = (n: number): number => (n <= 1 ? 1 : (n - 1) * gam(n - 1));
+  const B = (gam(a / 2) * gam(b / 2)) / gam((a + b) / 2);
+  return x <= 0 ? 0 : Math.sqrt(((a * x) ** a * b ** b) / (a * x + b) ** (a + b)) / (x * B);
+};
+
+// 節5：F(10, 10)。大きい方を分子にしたとき、比べるのは上側2.5%点
+function fTestSvg(): string {
+  const X = (v: number) => 16 + v * 53;
+  const base = 172;
+  const Y = (d: number) => base - d * 170;
+  const f = (v: number) => fpdf(v, 10, 10);
+  return svg(
+    290,
+    '自由度10と10のF分布。F=3.0は上側5%点の2.98より大きいが、上側2.5%点の3.72より小さい。両側5%の検定なので棄却しない',
+    head(18, 'F(10, 10)：s₁²＝24、s₂²＝8、各11個') +
+      areaPath(f, 3.72, 5, X, Y, ORANGE, 0.75) +
+      path(`M${pts(f, 0.02, 5, X, Y, 140)}`, INK, 1.8) +
+      ln(10, base, 290, base) +
+      [0, 1, 2, 3, 4, 5].map((v) => ln(X(v), base, X(v), base + 4) + tx(X(v), base + 17, String(v), { anchor: 'middle' })).join('') +
+      ln(X(3), 92, X(3), base, TEAL, 2.4) +
+      ln(X(3.72), 112, X(3.72), base, ORANGE, 2.4, '5 3') +
+      tx(X(3) - 4, 86, 'F＝3.0', { anchor: 'end', color: TEAL, bold: true }) +
+      tx(X(3.72) + 3, 106, '2.5%点', { color: ORANGE_TEXT, bold: true }) +
+      tx(X(3.72) + 3, 122, '3.72', { color: ORANGE_TEXT, bold: true }) +
+      tx(150, 214, '両側5%の検定 → 2.5%点 3.72 と比べる', { anchor: 'middle', color: ORANGE_TEXT, bold: true }) +
+      tx(150, 236, '3.0 < 3.72 なので棄却できない', { anchor: 'middle', color: INK, bold: true }) +
+      tx(150, 262, '上側5%点は 2.98。これと比べてしまうと', { anchor: 'middle' }) +
+      tx(150, 280, '実際の有意水準が10%になる', { anchor: 'middle' }),
+  );
+}
+
+// ───── 5.1 回帰分析 ─────
+
+const HOURS = [1, 2, 3, 4, 5];
+const SCORES = [50, 56, 59, 66, 69];
+const yhat = (x: number) => 45.6 + 4.8 * x;
+
+// 節1：5人の散布図と直線。傾きと残差
+function regLineSvg(): string {
+  const X = (v: number) => 40 + v * 46;
+  const Y = (v: number) => 236 - (v - 44) * 7;
+  return svg(
+    290,
+    '勉強時間1から5時間と点数50、56、59、66、69の散布図に直線y=45.6+4.8xを引いた図。切片は45.6、1時間増えると4.8点上がる。点と直線の縦の差が誤差にあたる',
+    head(18, '点数の予測値 ＝ 45.6 ＋ 4.8 × 時間') +
+      ln(40, 236, 290, 236) + ln(40, 36, 40, 236) +
+      [1, 2, 3, 4, 5].map((v) => ln(X(v), 236, X(v), 240) + tx(X(v), 253, String(v), { anchor: 'middle' })).join('') +
+      [50, 60, 70].map((v) => ln(36, Y(v), 40, Y(v)) + tx(32, Y(v) + 4, String(v), { anchor: 'end' })).join('') +
+      tx(290, 270, '勉強時間（時間）', { anchor: 'end' }) +
+      tx(8, 36, '点') +
+      ln(X(0), Y(yhat(0)), X(5.3), Y(yhat(5.3)), TEAL, 2.4) +
+      HOURS.map((x, i) => ln(X(x), Y(SCORES[i]), X(x), Y(yhat(x)), ORANGE, 3) + dot(X(x), Y(SCORES[i]), 3.5, INK) + tx(X(x) - 6, Y(SCORES[i]) - 7, ['−0.4', '＋0.8', '−1.0', '＋1.2', '−0.6'][i], { anchor: 'end', color: ORANGE_TEXT, bold: true })).join('') +
+      dot(X(0), Y(45.6), 4, TEAL) + tx(52, Y(45.6) + 8, '切片 45.6', { color: TEAL, bold: true }) +
+      ln(X(3), Y(60), X(4), Y(60), INK, 1.4, '3 3') + ln(X(4), Y(60), X(4), Y(64.8), INK, 1.4, '3 3') +
+      tx(X(3.5), Y(60) + 16, '＋1時間', { anchor: 'middle', color: INK }) +
+      tx(X(4) + 6, Y(61.5), '＋4.8点', { color: INK, bold: true }) +
+      tx(150, 286, '橙の数字＝点と直線のずれ（残差）', { anchor: 'middle', color: ORANGE_TEXT, bold: true }),
+  );
+}
+
+// 節3：全体の平方和を、回帰で説明できる分と残差に分ける
+function r2SplitSvg(): string {
+  const X = (v: number) => 40 + v * 46;
+  const Y = (v: number) => 224 - (v - 44) * 6.4;
+  const pointSegs = HOURS.map((x, i) => {
+    const fit = yhat(x);
+    return (
+      ln(X(x) - 3, Y(60), X(x) - 3, Y(fit), TEAL, 4) +
+      ln(X(x) + 8, Y(fit), X(x) + 8, Y(SCORES[i]), ORANGE, 5) +
+      dot(X(x), Y(SCORES[i]), 3.5, INK)
+    );
+  }).join('');
+  return svg(
+    368,
+    '5人の点の平均60からのずれを、平均から直線までの分と直線から点までの残差に分けた図。全体の平方和234は、回帰の230.4と残差の3.6に分かれ、決定係数は230.4÷234で約0.985',
+    head(18, '平均からのずれを2つに分ける') +
+      ln(40, Y(60), 290, Y(60), INK, 1.4, '5 3') +
+      tx(290, Y(60) + 17, '平均 60', { anchor: 'end', color: INK }) +
+      ln(X(0.5), Y(yhat(0.5)), X(5.3), Y(yhat(5.3)), GRAY, 1.6) +
+      pointSegs +
+      ln(40, 224, 290, 224) +
+      [1, 2, 3, 4, 5].map((v) => tx(X(v), 241, String(v), { anchor: 'middle' })).join('') +
+      tx(150, 260, '青緑＝回帰で説明／橙＝残差', { anchor: 'middle' }) +
+      head(286, '二乗して5人分を足すと') +
+      box(8, 296, 280, 24, TEAL, 0.55) +
+      box(283.7, 296, 4.3, 24, ORANGE, 1, false) +
+      tx(16, 313, '回帰 230.4', { color: '#ffffff', bold: true }) +
+      tx(290, 338, '残差 3.6', { anchor: 'end', color: ORANGE_TEXT, bold: true }) +
+      tx(8, 338, '全体 234', { color: INK, bold: true }) +
+      tx(150, 362, 'R² ＝ 230.4 ÷ 234 ≈ 0.985', { anchor: 'middle', color: TEAL, bold: true, size: 13.5 }),
+  );
+}
+
+// 節4：2つの説明変数の相関が強いと、係数の推定が大きくぶれる（y ＝ x1 ＋ x2 ＋ 誤差 を40回くり返す）
+function multicolSvg(): string {
+  const run = (rho: number, seed: number) => {
+    const r = rng(seed);
+    const n = 30;
+    const x1 = Array.from({ length: n }, () => gauss(r));
+    const x2 = x1.map((a) => rho * a + Math.sqrt(1 - rho * rho) * gauss(r));
+    const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / n;
+    const c = (a: number[], b: number[]) => { const ma = mean(a), mb = mean(b); return a.reduce((s, v, i) => s + (v - ma) * (b[i] - mb), 0); };
+    const s11 = c(x1, x1), s22 = c(x2, x2), s12 = c(x1, x2);
+    const coefs = Array.from({ length: 40 }, () => {
+      const y = x1.map((a, i) => a + x2[i] + 1.5 * gauss(r));
+      const s1y = c(x1, y), s2y = c(x2, y), det = s11 * s22 - s12 * s12;
+      return [(s22 * s1y - s12 * s2y) / det, (s11 * s2y - s12 * s1y) / det];
+    });
+    return { x1, x2, coefs };
+  };
+  const panel = (cx: number, d: ReturnType<typeof run>, color: string) => {
+    const sx = (v: number) => cx + Math.max(-2.6, Math.min(2.6, v)) * 22;
+    const sy = (v: number) => 110 - Math.max(-2.6, Math.min(2.6, v)) * 22;
+    const bx = (v: number) => cx + (v - 1) * 34;
+    const by = (v: number) => 282 - (v - 1) * 34;
+    return (
+      box(cx - 62, 48, 124, 124, GRAY, 0.04) +
+      d.x1.map((v, i) => dot(sx(v), sy(d.x2[i]), 2.8, color)).join('') +
+      box(cx - 62, 220, 124, 124, GRAY, 0.04) +
+      ln(cx - 62, by(1), cx + 62, by(1), GRAY, 1, '3 3') +
+      ln(bx(1), 220, bx(1), 344, GRAY, 1, '3 3') +
+      d.coefs.map(([a, b]) => dot(Math.max(cx - 60, Math.min(cx + 60, bx(a))), Math.max(222, Math.min(342, by(b))), 2.8, color, 0.85)).join('') +
+      ln(bx(1) - 6, by(1), bx(1) + 6, by(1), INK, 2) + ln(bx(1), by(1) - 6, bx(1), by(1) + 6, INK, 2)
+    );
+  };
+  return svg(
+    386,
+    '左は相関のない2つの説明変数、右は相関0.95の2つの説明変数。下は同じ調査を40回くり返したときの2つの偏回帰係数の推定値。右は真の値の1から大きく外れ、左上から右下の細長い帯に散らばる',
+    tx(76, 18, '相関 0', { anchor: 'middle', color: TEAL, bold: true, size: 13 }) +
+      tx(224, 18, '相関 0.95', { anchor: 'middle', color: ORANGE_TEXT, bold: true, size: 13 }) +
+      tx(150, 38, '説明変数 X₁（横）と X₂（縦）', { anchor: 'middle' }) +
+      tx(150, 198, '係数の推定値 β̂₁（横）と β̂₂（縦）', { anchor: 'middle', color: INK, bold: true }) +
+      tx(150, 213, '40回くり返した', { anchor: 'middle' }) +
+      panel(76, run(0, 5), TEAL) +
+      panel(224, run(0.95, 5), ORANGE) +
+      tx(150, 364, '＋は真の値（β₁＝β₂＝1）', { anchor: 'middle' }) +
+      tx(150, 382, '相関が強いと、係数が大きくぶれる', { anchor: 'middle', color: ORANGE_TEXT, bold: true }),
+  );
+}
+
 export const EXAM_FIGURES: Record<string, string> = {
   'f-sample-means': fig(sampleMeansSvg(), '同じ30人から選んでも、選ばれる5人が変われば平均も変わります。この平均の散らばり方が標本分布です。平均をとると高い人と低い人が打ち消し合うので、一人ひとりの身長より狭い範囲に集まります。'),
   'f-standard-error': fig(standardErrorSvg(), 'どちらも母平均を中心にした山（面積1）です。標本の大きさを4倍にすると、横幅が半分になり、高さは2倍になります（母標準偏差10の例）。'),
@@ -264,4 +533,13 @@ export const EXAM_FIGURES: Record<string, string> = {
   'f-prop-ci': fig(propCiSvg(), '支持率60%の例です。n＝100でも区間の下限は0.504で、0.5をわずかに上回ります。n を4倍にするごとに区間の幅は半分になります（比率は0.6のままとした場合）。'),
   'f-p-value': fig(pValueSvg(), '§3 の工場の例（n＝16、x̄＝103g、s＝8g）です。差がなくても、|t| が1.5以上になることは約15%の割合で起きます。'),
   'f-power': fig(powerSvg(), '§3 の工場の例で、σ＝8g が分かっている場合の両側5%の検定として描いています（境目は100±1.96×σ/√n の上側。下側の棄却域に落ちる確率はごくわずかです）。n を増やすと2つの山が離れて見え、α を変えずに β が小さくなります。'),
+  'f-observe-experiment': fig(observeExperimentSvg(), '喫煙者8人を含む20人を2群に分ける例です。自分で選ぶと喫煙が飲酒と一緒に偏りますが、くじなら誰がどちらに入るかが本人の性質と無関係になります。図は均等に分かれた場合で、実際の1回のくじでは多少の偏りが出ます。'),
+  'f-field-design': fig(fieldDesignSvg(), '肥料はAとBの2種類です。上の割り付けは何区画あっても日当たりの差が消えません。下はどちらのブロックにもAとBが同じ数だけあるので、ブロックの差を取り除いて比べられます。'),
+  'f-two-group-t': fig(twoGroupTSvg(), '差の3を、差の標準誤差1.0で割ると t＝−3 です。自由度8の両側5%点は約2.31なので、この例では平均に差があると判断します。'),
+  'f-paired': fig(pairedSvg(), '自由度4の両側5%点は約2.78です。1人ずつの差をとると個人差（130〜170）が打ち消されて、下がったことがはっきりします。'),
+  'f-prop-diff': fig(propDiffSvg(), '上は観測した支持率、下は差の信頼区間です。区間が0より右にあるので、検定の結論（差がある）と合います。信頼区間の幅には各群の比率を、検定の分母には合併した比率を使います。'),
+  'f-f-test': fig(fTestSvg(), '大きい方の分散を分子にすると、左側の棄却域が右側にまとまります。そのため両側5%の検定でも、右側の面積は2.5%（橙）です。'),
+  'f-reg-line': fig(regLineSvg(), '§5 で使う5人の例です。直線は、残差（点と直線の縦のずれ）の2乗の合計がいちばん小さくなる位置に引かれます。'),
+  'f-r2-split': fig(r2SplitSvg(), '同じ5人の例です。直線を使わず全員を平均の60点と予測したときのずれ（全体234）のうち、直線で230.4が説明でき、残るのは3.6だけです。'),
+  'f-multicollinearity': fig(multicolSvg(), '説明変数どうしがほぼ同じ動きをすると、「X₁の効き」と「X₂の効き」を分けられなくなります。片方が大きく推定されると、もう片方が小さく推定されます（30人分のデータを作った計算例）。'),
 };
