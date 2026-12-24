@@ -159,27 +159,6 @@ function correlationSvg(): string {
   });
   return `<svg viewBox="0 0 328 202" role="img" aria-label="相関係数の4パターン：強い正・相関なし・強い負・非線形（U字でr≈0）" class="g2-fig-svg">${out}</svg>`;
 }
-function vartransformSvg(): string {
-  const yb = 120;
-  const gauss = (cx: number, hw: number, ph: number) => { let p = ''; for (let t = -3; t <= 3.001; t += 0.2) { const x = cx + t * (hw / 3); const y = yb - ph * Math.exp(-(t * t) / 2); p += `${x.toFixed(1)},${y.toFixed(1)} `; } return p.trim(); };
-  return `<svg viewBox="0 0 336 184" role="img" aria-label="分散の変換：定数の加算は分散を変えず、係数倍は分散をa2乗倍にする" class="g2-fig-svg">
-    <text x="84" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#33302c">＋b（平行移動）</text>
-    <line x1="12" y1="${yb}" x2="156" y2="${yb}" stroke="#c9c3ba" stroke-width="1" />
-    <polyline points="${gauss(58, 30, 66)}" fill="#0f766e" fill-opacity="0.12" stroke="#0f766e" stroke-width="2" />
-    <polyline points="${gauss(112, 30, 66)}" fill="#dd5b2a" fill-opacity="0.1" stroke="#dd5b2a" stroke-width="2" stroke-dasharray="4 3" />
-    <line x1="58" y1="40" x2="112" y2="40" stroke="#8a857e" stroke-width="1" />
-    <text x="85" y="35" text-anchor="middle" font-size="9" fill="#615d59">＋b →</text>
-    <text x="84" y="${yb + 16}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0b5a54">分散は変わらない</text>
-    <text x="84" y="${yb + 29}" text-anchor="middle" font-size="8.5" fill="#615d59">同じ幅のまま位置だけ動く</text>
-    <line x1="168" y1="20" x2="168" y2="${yb + 30}" stroke="#e8e7e5" stroke-width="1" />
-    <text x="252" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#33302c">×a（a倍・例 a=2）</text>
-    <line x1="182" y1="${yb}" x2="326" y2="${yb}" stroke="#c9c3ba" stroke-width="1" />
-    <polyline points="${gauss(252, 18, 70)}" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2" />
-    <polyline points="${gauss(252, 40, 35)}" fill="#dd5b2a" fill-opacity="0.1" stroke="#dd5b2a" stroke-width="2" />
-    <text x="252" y="${yb + 16}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b8461c">分散は a²＝4倍</text>
-    <text x="252" y="${yb + 29}" text-anchor="middle" font-size="8.5" fill="#615d59">幅が a 倍に広がる（低く平たく）</text>
-  </svg>`;
-}
 function twosampleSvg(): string {
   const yb = 118, ph = 74, hw = 66, aCx = 108, bCx = 208;
   const gauss = (cx: number) => { let p = ''; for (let t = -3; t <= 3.001; t += 0.25) { const x = cx + t * (hw / 3); const y = yb - ph * Math.exp(-(t * t) / 2); p += `${x.toFixed(1)},${y.toFixed(1)} `; } return p.trim(); };
@@ -293,7 +272,6 @@ const FIGURES: Record<string, string> = {
   'skewshape': `<figure class="g2-figure">${skewshapeSvg()}<figcaption class="g2-fig-cap">正の歪度（右に長い裾）では、裾に引っ張られる平均が最も右へ動き、最頻値＜中央値＜平均の順に並ぶ。負の歪度ではこの並びが左右反転し、平均＜中央値＜最頻値になる。「歪度の符号＝平均が引っ張られる方向」と覚えると迷わない。</figcaption></figure>`,
   'lorenz': `<figure class="g2-figure">${lorenzSvg()}<figcaption class="g2-fig-cap">ローレンツ曲線は「累積人口比率（横）」に対する「累積所得比率（縦）」を描く。全員が同じ所得なら対角線（完全平等線）と一致し、格差があるほど曲線は下へ垂れ下がる。ジニ係数はこのすき間の面積 S の2倍（G ＝ 2S）で、0 に近いほど平等・1 に近いほど不平等を表す。</figcaption></figure>`,
   'correlation': `<figure class="g2-figure">${correlationSvg()}<figcaption class="g2-fig-cap">散布図と相関係数 r の対応。点が右上がりに揃うほど r は +1 に、右下がりに揃うほど −1 に近づく。散らばって傾向がなければ r ≈ 0。ただし右下の U 字のように、はっきりした関係があっても r が測るのは<strong>線形</strong>の傾きだけなので r ≈ 0 になる。r=0 は「線形関係がない」であって「無関係」ではない。</figcaption></figure>`,
-  'vartransform': `<figure class="g2-figure">${vartransformSvg()}<figcaption class="g2-fig-cap">定数を足す（＋b）と分布は<strong>位置だけ</strong>動き、散らばり＝分散は変わらない（全員同じだけずらしても相対的な広がりは同じ）。一方 a 倍すると幅が a 倍に広がり、面積は一定なので低く平たくなる。散らばりは a 倍でも、<strong>分散は a² 倍</strong>（例：2倍で4倍）。だから V[aX+b] ＝ a²V[X]。</figcaption></figure>`,
   'twosample': `<figure class="g2-figure">${twosampleSvg()}<figcaption class="g2-fig-cap">2群のデータは分布が重なっているため、平均の差 x̄_B − x̄_A が見かけ上あっても「たまたま」かもしれない。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ_A ≠ μ_B）を判断する。重なりが大きく差が小さいほど、有意と言いにくくなる。</figcaption></figure>`,
   'sampling': `<figure class="g2-figure">${samplingSvg()}<figcaption class="g2-fig-cap"><strong>単純無作為抽出</strong>は母集団全体から等確率でばらばらに選ぶ。<strong>層化抽出</strong>は母集団を似た者どうしの層（例：年代）に分け、各層から選ぶことで偏りを抑える。<strong>クラスター抽出</strong>は母集団を集団（例：学校・地区）に分け、選ばれた集団を丸ごと調べる（コストは低いが精度は下がりやすい）。</figcaption></figure>`,
   'timeseries': `<figure class="g2-figure">${timeseriesSvgG2()}<figcaption class="g2-fig-cap">生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。周期12の季節の波をもつ月次データの作り物の例です。項数12の中心化移動平均（ティール）を取ると、季節の波とノイズがならされて、右肩上がりのトレンドが見えます。両端の6点ずつは前後のデータがそろわないので、線がありません。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。</figcaption></figure>`,

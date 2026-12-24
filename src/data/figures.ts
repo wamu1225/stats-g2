@@ -733,9 +733,111 @@ function binomPathsSvg(): string {
   </svg>`;
 }
 
+// 3.3 節2：4人の身長と体重。平均の線で4区画に分け、ずれの積を符号つきの長方形の面積で見せる
+function covQuadrantsSvg(): string {
+  const X = (dx: number) => 150 + dx * 11;
+  const Y = (dy: number) => 150 - dy * 11;
+  const people = [
+    { dx: 10, dy: 8, name: '180cm・72kg' },
+    { dx: -10, dy: -8, name: '160cm・56kg' },
+    { dx: -4, dy: 5, name: '166cm・69kg' },
+    { dx: 4, dy: -5, name: '174cm・59kg' },
+  ];
+  const body = people
+    .map(({ dx, dy, name }) => {
+      const product = dx * dy;
+      const color = product > 0 ? TEAL : ORANGE;
+      return `<rect x="${Math.min(150, X(dx))}" y="${Math.min(150, Y(dy))}" width="${Math.abs(dx) * 11}" height="${Math.abs(dy) * 11}" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="1.5" />
+    <circle cx="${X(dx)}" cy="${Y(dy)}" r="4.5" fill="${color}" />
+    <text x="${X(dx / 2)}" y="${Y(dy / 2) + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${color}">${product > 0 ? '＋' : '−'}${Math.abs(product)}</text>
+    <text x="${X(dx) + (Math.abs(dx) > 5 ? -Math.sign(dx) * 30 : 0)}" y="${Y(dy) + (dy > 0 ? -9 : 18)}" text-anchor="middle" font-size="12" fill="${INK}">${name}</text>`;
+    })
+    .join('');
+  return `<svg viewBox="0 0 300 332" role="img" aria-label="4人の身長と体重を、平均の170cmと64kgの線で4区画に分けた図。ずれの積は右上と左下が＋80ずつ、左上と右下が−20ずつ。合計120を4人で割ると共分散30" class="g2-fig-svg">
+    <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">ずれの積 ＝ 長方形の面積（符号つき）</text>
+    ${body}
+    <line x1="150" y1="36" x2="150" y2="258" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 3" />
+    <line x1="10" y1="150" x2="292" y2="150" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="292" y="167" text-anchor="end" font-size="12" fill="#615d59">平均 64kg</text>
+    <text x="150" y="274" text-anchor="middle" font-size="12" fill="#615d59">平均 170cm</text>
+    <text x="6" y="300" font-size="12" fill="${INK}">合計 ＋80 ＋80 −20 −20 ＝ 120</text>
+    <text x="6" y="322" font-size="12.5" font-weight="700" fill="${TEAL}">共分散 ＝ 120 ÷ 4人 ＝ 30（＞0）</text>
+  </svg>`;
+}
+
+// 3.3 節3：平均60・分散100の点数。別々の2人の合計 X＋Y と、1人の2倍 2X の散らばり
+function totalVarianceSvg(): string {
+  const X = (v: number) => 150 + (v - 120) * 2.3;
+  const curve = (sd: number, color: string, op: number) => {
+    const pts: string[] = [];
+    for (let v = 62; v <= 178 + 1e-9; v += 2) pts.push(`${X(v).toFixed(1)} ${(132 - (Math.exp(-((v - 120) ** 2) / (2 * sd * sd)) * 1200) / sd).toFixed(1)}`);
+    return `<path d="M${X(62)} 132 L${pts.join(' L')} L${X(178)} 132 Z" fill="${color}" fill-opacity="${op}" /><path d="M${pts.join(' L')}" fill="none" stroke="${color}" stroke-width="2.2" />`;
+  };
+  const ticks = [80, 100, 120, 140, 160]
+    .map((v) => `<line x1="${X(v)}" y1="132" x2="${X(v)}" y2="136" stroke="${GRAY}" /><text x="${X(v)}" y="149" text-anchor="middle" font-size="12" fill="#615d59">${v}</text>`)
+    .join('');
+  const grid = (left: number, values: number[], color: string, second: string) => {
+    const cells = values
+      .map((v, i) => {
+        const x = left + (i % 2) * 48;
+        const y = 210 + Math.floor(i / 2) * 36;
+        return `<rect x="${x}" y="${y}" width="48" height="36" fill="${v ? color : '#ffffff'}" fill-opacity="${v ? 0.22 : 1}" stroke="${GRAY}" /><text x="${x + 24}" y="${y + 23}" text-anchor="middle" font-size="13" font-weight="700" fill="${v ? INK : '#615d59'}">${v}</text>`;
+      })
+      .join('');
+    const head = ['X', second]
+      .map((t, i) => `<text x="${left + 24 + i * 48}" y="204" text-anchor="middle" font-size="12" fill="#615d59">${t}</text><text x="${left - 9}" y="${233 + i * 36}" text-anchor="middle" font-size="12" fill="#615d59">${t}</text>`)
+      .join('');
+    return head + cells;
+  };
+  return `<svg viewBox="0 0 300 310" role="img" aria-label="合計点の分布。別々の2人の合計X＋Yは分散200で標準偏差約14。1人の点数の2倍2Xは分散400で標準偏差20と、より広く散らばる。分散の内訳の4マスは、X＋Yが100と0と0と100、2Xが4マスとも100" class="g2-fig-svg">
+    <text x="6" y="18" font-size="12.5" font-weight="700" fill="${TEAL}">別々の2人の合計 X＋Y：SD 約14</text>
+    <text x="6" y="38" font-size="12.5" font-weight="700" fill="${ORANGE}">1人の点を2倍 2X：SD 20</text>
+    ${curve(20, ORANGE, 0.14)}${curve(Math.SQRT2 * 10, TEAL, 0.14)}
+    <line x1="14" y1="132" x2="286" y2="132" stroke="${GRAY}" stroke-width="1.2" />${ticks}
+    <text x="150" y="167" text-anchor="middle" font-size="12" fill="#615d59">合計点（平均はどちらも120）</text>
+    <text x="84" y="188" text-anchor="middle" font-size="12.5" font-weight="700" fill="${TEAL}">X＋Y（独立）</text>
+    <text x="230" y="188" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ORANGE}">2X ＝ X＋X</text>
+    ${grid(36, [100, 0, 0, 100], TEAL, 'Y')}${grid(182, [100, 100, 100, 100], ORANGE, 'X')}
+    <text x="84" y="303" text-anchor="middle" font-size="12.5" font-weight="700" fill="${INK}">分散 200</text>
+    <text x="230" y="303" text-anchor="middle" font-size="12.5" font-weight="700" fill="${INK}">分散 400</text>
+  </svg>`;
+}
+
+// 3.3 節1：平均60・SD10 の点数を同じ目盛りで。+30 は位置だけ、2倍は平均も幅も2倍
+function vartransformSvg(): string {
+  const X = (v: number) => 12 + v * 1.52;
+  const gauss = (mean: number, sd: number, base: number) => {
+    const pts: string[] = [];
+    for (let t = -3; t <= 3.001; t += 0.2) pts.push(`${X(mean + t * sd).toFixed(1)},${(base - (640 / sd) * Math.exp(-(t * t) / 2)).toFixed(1)}`);
+    return pts.join(' ');
+  };
+  const axis = (base: number) =>
+    `<line x1="8" y1="${base}" x2="292" y2="${base}" stroke="${GRAY}" stroke-width="1.2" />` +
+    [0, 60, 90, 120, 180]
+      .map((v) => `<line x1="${X(v)}" y1="${base}" x2="${X(v)}" y2="${base + 4}" stroke="${GRAY}" /><text x="${X(v)}" y="${base + 17}" text-anchor="middle" font-size="12" fill="#615d59">${v}</text>`)
+      .join('');
+  const curve = (mean: number, sd: number, base: number, color: string) =>
+    `<polyline points="${gauss(mean, sd, base)}" fill="${color}" fill-opacity="0.12" stroke="${color}" stroke-width="2.2" />`;
+  const b1 = 112;
+  const b2 = 266;
+  return `<svg viewBox="0 0 300 348" role="img" aria-label="平均60、標準偏差10の点数の分布。30点足すと平均は90になり幅は同じで分散100のまま。2倍すると平均は120、標準偏差は20になり、分散は400" class="g2-fig-svg">
+    <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">全員に＋30点（平均 60 → 90）</text>
+    ${curve(60, 10, b1, TEAL)}${curve(90, 10, b1, ORANGE)}${axis(b1)}
+    <text x="150" y="${b1 + 38}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${TEAL}">ずれは同じ → 分散 100 のまま</text>
+    <text x="6" y="184" font-size="12.5" font-weight="700" fill="${INK}">全員を2倍（平均 60 → 120）</text>
+    ${curve(60, 10, b2, TEAL)}${curve(120, 20, b2, ORANGE)}${axis(b2)}
+    <text x="150" y="${b2 + 38}" text-anchor="middle" font-size="12.5" fill="${INK}">平均とのずれも2倍（10点 → 20点）</text>
+    <text x="150" y="${b2 + 58}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ORANGE}">二乗するので 100 → 400（4倍）</text>
+    <text x="150" y="${b2 + 76}" text-anchor="middle" font-size="12" fill="#615d59">面積は1のままなので、低く平たくなる</text>
+  </svg>`;
+}
+
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
+  'f-vartransform': fig(vartransformSvg(), '緑が元の分布（平均60・分散100）、橙が変換後です。2つの操作は別々に描き、ずれが見えるように足す点は30点にしています（上の例の＋10点してから2倍は、平均140・分散400）。足し算は全員を同じだけずらすので広がりが変わりません。a 倍は平均も、平均からのずれも a 倍になり、分散はずれの二乗の平均なので a² 倍です。'),
+  'f-cov-quadrants': fig(covQuadrantsSvg(), '4人のうち1人を等しい確率で選ぶ例。右上と左下（一緒に大きい、一緒に小さい）は積が正、左上と右下は負です。足し合わせた面積が正に残れば共分散は正になります。相関係数は 30÷√(58×44.5) ≈ 0.59 です。'),
+  'f-total-variance': fig(totalVarianceSvg(), '4マスの合計が和の分散です。斜めの2マスはそれぞれの分散、残りの2マスは共分散。別々の2人なら高い点と低い点が打ち消し合うことがあるので分散は2倍、同じ点を2倍すると打ち消しがなく4倍になります。差 X−Y は共分散の2マスの符号が逆になりますが、分散の2マスは (−1)²＝1倍で正のままなので、独立なら 100＋100＝200 です。'),
   'f-die-pmf': fig(diePmfSvg(), '確率質量関数は「各値に積んだ確率の棒」です。期待値は、その棒を重りと見たときに釣り合う点です。'),
   'f-poisson': fig(poissonSvg(), '平均2件/時間の電話。0件から4件で確率の大半を占め、3件は約0.18です。右へ長く裾を引きます。'),
   'f-geometric': fig(geometricSvg(), '外れが続いても、次に当たるまでの回数の分布は最初と同じ形です。「そろそろ当たる」は起きません。'),
