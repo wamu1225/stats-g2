@@ -1,9 +1,12 @@
+// 3.4 以降の節の図は figuresExam.ts にあり、下の FIGURE_TABLE にまとめて入れます。
 // 図の表（計画1件目・2026-12-06）です。本文に [[f-名前]] と書くと、App（React）と
 // 静的HTML（scripts/prerender.ts）の両方が、ここから同じ図を描きます。
 // 図を足すときは、ここに1つ書くだけです。App.tsx・prerender.ts は触りません。
 // 値は <figure class="g2-figure"> の HTML 文字列です（SVG は g2-fig-svg、注は g2-fig-cap）。
 // 見た目は既存の図（箱ひげ図など）の色と文字の大きさに合わせます（文字は11px以上）。
 
+
+import { EXAM_FIGURES } from './figuresExam';
 
 const TEAL = '#0f766e';
 const ORANGE = '#dd5b2a';
@@ -835,6 +838,7 @@ function vartransformSvg(): string {
 const fig = (svg: string, cap: string) => `<figure class="g2-figure">${svg}<figcaption class="g2-fig-cap">${cap}</figcaption></figure>`;
 
 export const FIGURE_TABLE: Record<string, string> = {
+  ...EXAM_FIGURES,
   'f-vartransform': fig(vartransformSvg(), '緑が元の分布（平均60・分散100）、橙が変換後です。2つの操作は別々に描き、ずれが見えるように足す点は30点にしています（上の例の＋10点してから2倍は、平均140・分散400）。足し算は全員を同じだけずらすので広がりが変わりません。a 倍は平均も、平均からのずれも a 倍になり、分散はずれの二乗の平均なので a² 倍です。'),
   'f-cov-quadrants': fig(covQuadrantsSvg(), '4人のうち1人を等しい確率で選ぶ例。右上と左下（一緒に大きい、一緒に小さい）は積が正、左上と右下は負です。足し合わせた面積が正に残れば共分散は正になります。相関係数は 30÷√(58×44.5) ≈ 0.59 です。'),
   'f-total-variance': fig(totalVarianceSvg(), '4マスの合計が和の分散です。斜めの2マスはそれぞれの分散、残りの2マスは共分散。別々の2人なら高い点と低い点が打ち消し合うことがあるので分散は2倍、同じ点を2倍すると打ち消しがなく4倍になります。差 X−Y は共分散の2マスの符号が逆になりますが、分散の2マスは (−1)²＝1倍で正のままなので、独立なら 100＋100＝200 です。'),
