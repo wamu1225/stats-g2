@@ -332,7 +332,7 @@ function twoGroupTSvg(): string {
       ln(X(3) - 4, 142, X(11) + 8, 142) +
       [3, 5, 7, 9, 11].map((v) => tx(X(v), 158, String(v), { anchor: 'middle' })).join('') +
       tx(8, 184, '分子：平均の差 ＝ 6 − 9 ＝ −3', { color: INK, bold: true }) +
-      tx(8, 210, '各群の不偏分散はどちらも 2.5 → s_p²＝2.5', { color: INK }) +
+      tx(8, 210, '各群の不偏分散はどちらも 2.5 → s<tspan dy="3">p</tspan><tspan dy="-3">²＝2.5</tspan>', { color: INK }) +
       tx(8, 236, '分母：√(2.5 × (1/5 ＋ 1/5)) ＝ 1.0', { color: INK, bold: true }) +
       tx(8, 266, 't ＝ −3 ÷ 1.0 ＝ −3.0', { color: ORANGE_TEXT, bold: true, size: 14 }) +
       tx(8, 290, '自由度 5＋5−2 ＝ 8', { color: INK }),
@@ -525,6 +525,191 @@ function multicolSvg(): string {
   );
 }
 
+// ───── 5.2 カイ二乗検定 ─────
+
+// 節2：2×2表の観測度数と期待度数、各マスの寄与の棒
+function chi2CellsSvg(): string {
+  const table = (x: number, title: string, vals: number[], color: string) =>
+    tx(x + 74, 40, title, { anchor: 'middle', color, bold: true }) +
+    ['購入', '未購入'].map((h, j) => tx(x + 66 + j * 52, 58, h, { anchor: 'middle' })).join('') +
+    ['男性', '女性'].map((h, i) => tx(x + 34, 84 + i * 36, h, { anchor: 'end' }) + [0, 1].map((j) => box(x + 40 + j * 52, 64 + i * 36, 52, 32, color, 0.12) + tx(x + 66 + j * 52, 85 + i * 36, String(vals[i * 2 + j]), { anchor: 'middle', color: INK, bold: true, size: 13.5 })).join('')).join('');
+  const names = ['男性・購入', '男性・未購入', '女性・購入', '女性・未購入'];
+  const diff = ['+5', '−5', '−5', '+5'];
+  const bars = names
+    .map((n, i) => tx(8, 178 + i * 26, n, { color: INK }) + box(100, 165 + i * 26, 40, 17, ORANGE, 0.6) + tx(146, 178 + i * 26, `(${diff[i]})²÷25 ＝ 1.0`, { color: INK }))
+    .join('');
+  return svg(
+    336,
+    '観測度数は男性の購入30・未購入20、女性の購入20・未購入30。期待度数はどれも25。4つのマスの寄与はそれぞれ1.0で、合計のカイ二乗は4.0。自由度1の上側5%点3.84を超える',
+    head(18, 'ずれを期待度数で割ってから足す') +
+      table(0, '観測度数 O', [30, 20, 20, 30], TEAL) +
+      table(150, '期待度数 E', [25, 25, 25, 25], GRAY) +
+      head(154, 'マスごとの (O−E)²÷E') +
+      bars +
+      ln(8, 272, 292, 272, INK, 1.4) +
+      tx(8, 296, 'χ² ＝ 1.0 × 4 ＝ 4.0', { color: ORANGE_TEXT, bold: true, size: 14 }) +
+      tx(8, 320, '4.0 > 3.84（自由度1の5%点）→ 関連あり', { color: INK, bold: true }),
+  );
+}
+
+// 節3：割合の差が同じでも、n が大きいほど χ² は大きくなる。V は変わらない
+function chi2EffectSvg(): string {
+  const rows = [
+    { n: 50, chi: 2 },
+    { n: 100, chi: 4 },
+    { n: 1000, chi: 40 },
+  ];
+  const X = (v: number) => 14 + v * 6.4;
+  return svg(
+    292,
+    '購入率が男性60%、女性40%のまま人数を変えると、カイ二乗は50人で2.0、100人で4.0、1000人で40。5%点3.84を超えるのは100人と1000人。連関係数Vはどれも0.2',
+    head(18, '購入率は男性60%、女性40%のまま') +
+      rows
+        .map((r, i) => {
+          const y = 52 + i * 62;
+          const sig = r.chi > 3.84;
+          return (
+            tx(14, y, `全部で${r.n}人：χ² ＝ ${r.chi.toFixed(1)}（${sig ? '有意' : '有意でない'}）`, { color: INK, bold: true }) +
+            box(14, y + 8, r.chi * 6.4, 16, sig ? ORANGE : GRAY, 0.65) +
+            ln(X(3.84), y + 4, X(3.84), y + 28, INK, 1.6, '4 3') +
+            tx(14, y + 42, 'クラメールの V ＝ 0.2', { color: TEAL, bold: true })
+          );
+        })
+        .join('') +
+      tx(14, 244, '点線＝有意の境目（5%点 3.84）', { color: INK }) +
+      tx(150, 270, 'χ² は人数に比例して大きくなる', { anchor: 'middle', color: ORANGE_TEXT, bold: true }) +
+      tx(150, 288, 'V（関連の強さ）は人数で変わらない', { anchor: 'middle', color: TEAL, bold: true }),
+  );
+}
+
+// ───── 5.3 時系列データの処理 ─────
+
+// 節1：1.1倍→0.9倍→1.2倍を、幾何平均と算術平均の一定成長と比べる
+function geoMeanSvg(): string {
+  const X = (t: number) => 34 + t * 62;
+  const Y = (v: number) => 196 - (v - 95) * 5.4;
+  const g = 1.188 ** (1 / 3);
+  const a = 1 + 0.2 / 3;
+  const series = [
+    { v: [100, 110, 99, 118.8], color: INK, dash: '', w: 2.4 },
+    { v: [100, 100 * g, 100 * g * g, 100 * g ** 3], color: TEAL, dash: '', w: 2.4 },
+    { v: [100, 100 * a, 100 * a * a, 100 * a ** 3], color: ORANGE, dash: '5 3', w: 2.4 },
+  ];
+  return svg(
+    322,
+    '100から始めて1.1倍、0.9倍、1.2倍と変わると118.8になる。毎年5.9%（幾何平均）で伸ばすと同じ118.8に着き、毎年6.7%（算術平均）で伸ばすと121.4で行き過ぎる',
+    head(18, '100 が 1.1倍→0.9倍→1.2倍') +
+      [100, 110, 120].map((v) => ln(34, Y(v), 222, Y(v), GRAY, 0.6, '2 4') + tx(28, Y(v) + 4, String(v), { anchor: 'end' })).join('') +
+      series.map((s) => path('M' + s.v.map((v, t) => `${X(t).toFixed(1)} ${Y(v).toFixed(1)}`).join(' L'), s.color, s.w).replace('/>', s.dash ? ` stroke-dasharray="${s.dash}" />` : '/>') + s.v.map((v, t) => dot(X(t), Y(v), 3.5, s.color)).join('')).join('') +
+      tx(X(3) + 8, Y(121.4) - 2, '121.4', { color: ORANGE_TEXT, bold: true }) +
+      tx(X(3) + 8, Y(118.8) + 10, '118.8', { color: INK, bold: true }) +
+      tx(X(1) - 4, Y(110) - 8, '110', { anchor: 'end', color: INK }) +
+      tx(X(2), Y(99) + 18, '99', { anchor: 'middle', color: INK }) +
+      [0, 1, 2, 3].map((t) => tx(X(t), 222, `${t}年`, { anchor: 'middle' })).join('') +
+      ln(8, 248, 30, 248, INK, 2.4) + tx(36, 252, '実際の値', { color: INK }) +
+      ln(8, 272, 30, 272, TEAL, 2.4) + tx(36, 276, '毎年 ＋5.9%（幾何平均）→ 118.8', { color: TEAL, bold: true }) +
+      ln(8, 296, 30, 296, ORANGE, 2.4, '5 3') + tx(36, 300, '毎年 ＋6.7%（算術平均）→ 121.4', { color: ORANGE_TEXT, bold: true }) +
+      tx(36, 318, '行き過ぎる', { color: ORANGE_TEXT }),
+  );
+}
+
+// 節3：季節性のある系列と上昇トレンドの系列の、ラグごとの自己相関
+function correlogramSvg(): string {
+  const r = rng(53);
+  const n = 72;
+  const seasonal = Array.from({ length: n }, (_, t) => Math.sin((2 * Math.PI * t) / 12) + 0.3 * gauss(r));
+  const trend = Array.from({ length: n }, (_, t) => t / 12 + 0.5 * gauss(r));
+  const acf = (x: number[]) => {
+    const m = x.reduce((a, b) => a + b, 0) / x.length;
+    const den = x.reduce((a, b) => a + (b - m) ** 2, 0);
+    return Array.from({ length: 24 }, (_, i) => x.slice(i + 1).reduce((a, v, t) => a + (v - m) * (x[t] - m), 0) / den);
+  };
+  const seriesPlot = (x: number[], top: number, color: string) => {
+    const lo = Math.min(...x), hi = Math.max(...x);
+    return path('M' + x.map((v, t) => `${(30 + (t / (n - 1)) * 258).toFixed(1)} ${(top + 40 - ((v - lo) / (hi - lo)) * 40).toFixed(1)}`).join(' L'), color, 1.8);
+  };
+  const bars = (vals: number[], zero: number, color: string, hi: number[]) =>
+    ln(30, zero, 290, zero) +
+    ln(30, zero - 48, 30, zero + 48) +
+    tx(25, zero - 44, '1', { anchor: 'end' }) + tx(25, zero + 4, '0', { anchor: 'end' }) + tx(25, zero + 52, '−1', { anchor: 'end' }) +
+    vals.map((v, i) => box(34 + i * 10.6, v >= 0 ? zero - v * 48 : zero, 7, Math.abs(v) * 48, color, hi.includes(i + 1) ? 1 : 0.45, false)).join('') +
+    [1, 6, 12, 18, 24].map((k) => tx(37.5 + (k - 1) * 10.6, zero + 66, String(k), { anchor: 'middle' })).join('');
+  const a = acf(seasonal);
+  const b = acf(trend);
+  return svg(
+    474,
+    `上は周期12の季節性がある月次データと、その自己相関の棒。ラグ6で負（${a[5].toFixed(2)}）、ラグ12で正（${a[11].toFixed(2)}）と波打つ。下は右上がりのトレンドがあるデータで、自己相関はラグ1で${b[0].toFixed(2)}から、ゆっくり小さくなる`,
+    head(18, '① 季節性のある月次データ（6年分）', TEAL) +
+      seriesPlot(seasonal, 28, TEAL) +
+      tx(38, 92, '自己相関 r<tspan dy="3">k</tspan>', { color: INK }) +
+      bars(a, 146, TEAL, [6, 12]) +
+      tx(290, 228, 'ラグ k（か月）', { anchor: 'end' }) +
+      head(254, '② 右上がりのデータ', ORANGE_TEXT) +
+      seriesPlot(trend, 264, ORANGE) +
+      tx(38, 328, '自己相関 r<tspan dy="3">k</tspan>', { color: INK }) +
+      bars(b, 382, ORANGE, []) +
+      tx(290, 464, 'ラグ k', { anchor: 'end' }),
+  );
+}
+
+// ───── 5.4 分散分析 ─────
+
+// 節1：独立な検定を m 回くり返すときに、1回以上誤って棄却する確率
+function multipleTestSvg(): string {
+  const X = (m: number) => 34 + m * 16.4;
+  const Y = (p: number) => 196 - p * 250;
+  const f = (m: number) => 1 - 0.95 ** m;
+  const marks = [
+    { g: 2, m: 1 },
+    { g: 3, m: 3 },
+    { g: 4, m: 6 },
+    { g: 5, m: 10 },
+    { g: 6, m: 15 },
+  ];
+  return svg(
+    306,
+    '有意水準5%の検定を何回もくり返すと、少なくとも1回誤って棄却する確率が積み上がる。3群は3回で約14%、4群は6回で約26%、5群は10回で約40%、6群は15回で約54%（独立と仮定した目安）',
+    head(18, '1回以上まちがえる確率 ＝ 1−(0.95のm乗)') +
+      [0, 0.2, 0.4, 0.6].map((v) => ln(34, Y(v), 290, Y(v), GRAY, v === 0 ? 1.2 : 0.6, v === 0 ? '' : '2 4') + tx(30, Y(v) + 4, `${v * 100}%`, { anchor: 'end' })).join('') +
+      ln(34, Y(0.05), 290, Y(0.05), ORANGE, 1.4, '4 3') +
+      tx(290, Y(0.05) - 6, '狙いは5%', { anchor: 'end', color: ORANGE_TEXT, bold: true }) +
+      path(`M${pts(f, 0, 15, X, Y, 60)}`, TEAL, 2.4) +
+      marks.map((k) => dot(X(k.m), Y(f(k.m)), 4.5, TEAL) + tx(X(k.m) - 3, Y(f(k.m)) - 9, `${Math.round(f(k.m) * 100)}%`, { anchor: 'end', color: INK, bold: true })).join('') +
+      [1, 3, 6, 10, 15].map((m) => ln(X(m), Y(0), X(m), Y(0) + 4) + tx(X(m), Y(0) + 17, String(m), { anchor: 'middle' })).join('') +
+      tx(290, Y(0) + 34, '検定の回数 m', { anchor: 'end' }) +
+      tx(8, 256, '群の数と総当たりの回数：', { color: INK, bold: true }) +
+      tx(8, 276, '2群→1回、3群→3回、4群→6回、', { color: INK }) +
+      tx(8, 296, '5群→10回、6群→15回', { color: INK }),
+  );
+}
+
+// 節3：交互作用がない（線が平行）と、ある（線が交わる）
+function interactionSvg(): string {
+  const panel = (top: number, a: [number, number], b: [number, number]) => {
+    const Y = (v: number) => top + 104 - (v - 4) * 9;
+    const line = (v: [number, number], color: string, name: string) =>
+      ln(86, Y(v[0]), 204, Y(v[1]), color, 2.6) + dot(86, Y(v[0]), 4.5, color) + dot(204, Y(v[1]), 4.5, color) + tx(214, Y(v[1]) + 4, name, { color: color === ORANGE ? ORANGE_TEXT : color, bold: true });
+    return (
+      ln(50, top + 110, 260, top + 110) +
+      ln(50, top + 4, 50, top + 110) +
+      tx(44, top + 14, '収穫', { anchor: 'end' }) +
+      line(a, TEAL, '肥料A') +
+      line(b, ORANGE, '肥料B') +
+      tx(86, top + 126, '水やり1回', { anchor: 'middle' }) +
+      tx(204, top + 126, '水やり2回', { anchor: 'middle' })
+    );
+  };
+  return svg(
+    362,
+    '肥料と水やり回数の2要因の図。上は2本の線が平行で、水やりを増やした効果はどちらの肥料でも同じ（交互作用なし）。下は線が交わり、水やりを増やすと肥料Aは大きく伸びて肥料Bは少し下がる（交互作用あり）',
+    head(18, '交互作用なし：線が平行') +
+      panel(30, [7, 11], [9, 13]) +
+      head(196, '交互作用あり：線が交わる', ORANGE_TEXT) +
+      panel(212, [7, 14], [10, 9]) +
+      tx(150, 358, '一方の効果が、もう一方の水準で変わる', { anchor: 'middle', color: INK, bold: true }),
+  );
+}
+
 export const EXAM_FIGURES: Record<string, string> = {
   'f-sample-means': fig(sampleMeansSvg(), '同じ30人から選んでも、選ばれる5人が変われば平均も変わります。この平均の散らばり方が標本分布です。平均をとると高い人と低い人が打ち消し合うので、一人ひとりの身長より狭い範囲に集まります。'),
   'f-standard-error': fig(standardErrorSvg(), 'どちらも母平均を中心にした山（面積1）です。標本の大きさを4倍にすると、横幅が半分になり、高さは2倍になります（母標準偏差10の例）。'),
@@ -542,4 +727,10 @@ export const EXAM_FIGURES: Record<string, string> = {
   'f-reg-line': fig(regLineSvg(), '§5 で使う5人の例です。直線は、残差（点と直線の縦のずれ）の2乗の合計がいちばん小さくなる位置に引かれます。'),
   'f-r2-split': fig(r2SplitSvg(), '同じ5人の例です。直線を使わず全員を平均の60点と予測したときのずれ（全体234）のうち、直線で230.4が説明でき、残るのは3.6だけです。'),
   'f-multicollinearity': fig(multicolSvg(), '説明変数どうしがほぼ同じ動きをすると、「X₁の効き」と「X₂の効き」を分けられなくなります。片方が大きく推定されると、もう片方が小さく推定されます（30人分のデータを作った計算例）。'),
+  'f-chi2-cells': fig(chi2CellsSvg(), 'どのマスも期待度数25から5だけずれているので、寄与は1.0ずつです。2乗するので、多すぎるマスも少なすぎるマスも同じだけ χ² を増やします。'),
+  'f-chi2-effect': fig(chi2EffectSvg(), '上の例の割合を保ったまま人数だけを変えた計算です。「有意」は偶然とは考えにくいという意味で、関連の強さは V で見ます。'),
+  'f-geometric-mean': fig(geoMeanSvg(), '毎年の成長率は +10%、−10%、+20% です。3年後の値に一致するのは幾何平均の率を毎年かけた場合だけで、算術平均の率だと 121.4 まで伸びてしまいます。'),
+  'f-correlogram': fig(correlogramSvg(), '濃い棒はラグ6と12です。季節性があると、半周期ずれで負、1周期ずれで正になり、棒が波打ちます。トレンドがあると正の値が続き、ゆっくり下がります（説明用に作ったデータ）。'),
+  'f-multiple-tests': fig(multipleTestSvg(), '検定どうしが独立だと仮定した計算です。実際には同じデータを使うので値は少しずれますが、回数を重ねるほど誤りが増える向きは変わりません。分散分析は、全群が等しいかを1回で検定します。'),
+  'f-interaction': fig(interactionSvg(), '線の傾きは「水やりを増やした効果」です。2本の傾きが同じなら肥料と水やりは別々に効き、傾きが違えば組み合わせで考える必要があります。交わらなくても、平行でなければ交互作用の可能性があります（数値は説明用の例）。'),
 };
