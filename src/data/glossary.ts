@@ -1,230 +1,426 @@
-// stats-app/src/data/glossary.ts
+// 用語集。統計検定2級の出題範囲表（2018年12月14日版）の項目と、その計算に使う語から選び、範囲表の並びに合わせて5つに分けています。
+// modules には、その用語や、もとになる計算を扱っているモジュールの id を書きます（画面と静的HTMLの両方でリンクになります）。
+
+export const glossaryAreas = ['データの記述', 'データの集め方', '確率と確率分布', '推定と検定', '回帰と分散分析'] as const;
 
 export interface Term {
   id: string;
   term: string;
+  area: number;
   explanation: string;
   formula?: string;
-  level: '基礎' | '中級' | '上級';
-  relatedTerms?: string[];
+  modules: string[];
 }
 
-export const glossary: Record<string, Term> = {
-  'population': {
-    id: 'population',
-    term: '母集団 (Population)',
-    explanation: 'あなたが「本当に知りたい」対象の全容。例えば、スープの味見における「鍋全体のスープ」にあたります。全数調査が困難なため、一部（標本）からその性質（母数）を推測します。',
-    level: '基礎',
-    relatedTerms: ['sample', 'mle']
+export const glossary: Term[] = [
+  {
+    id: 'gini',
+    term: 'ローレンツ曲線とジニ係数',
+    area: 0,
+    explanation: `所得の低い順に人を並べ、人数の累積割合を横軸、所得の累積割合を縦軸にとった曲線がローレンツ曲線です。対角線との間の面積の2倍がジニ係数で、全員が同じ所得なら0です。2人の所得が1と3なら、曲線は横0.5のところで縦0.25を通り、ジニ係数は0.25になります。`,
+    modules: ['1.1-descriptive'],
   },
-  'sample': {
-    id: 'sample',
-    term: '標本 (Sample)',
-    explanation: '母集団から取り出された「手元にあるデータ」。スープの味見における「スプーン一杯」のこと。標本の平均などは、偶然のずれ（サンプリング誤差）を含むため、慎重に扱う必要があります。',
-    level: '基礎',
-    relatedTerms: ['population', 'central-limit']
+  {
+    id: 'skewness',
+    term: '歪度',
+    area: 0,
+    explanation: `分布の左右の偏りを表す数で、右に長い裾があれば正、左に長い裾があれば負、左右対称なら0です。符号は「山の寄っている側」ではなく「裾の伸びている側」で決まります。`,
+    formula: `E\\left[\\left(\\frac{X-\\mu}{\\sigma}\\right)^3\\right]`,
+    modules: ['1.1-descriptive'],
   },
-  'mle': {
-    id: 'mle',
-    term: '最尤推定法 (MLE)',
-    explanation: '「今のデータが観察されたのは、どんな真実（母数）があったからだと考えるのが一番納得がいくか？」を探る手法。尤度が最も大きくなる母数の値を推定値にします。',
-    formula: 'L(\\theta) = \\prod_{i=1}^n f(x_i | \\theta)',
-    level: '上級',
-    relatedTerms: ['likelihood', 'aic', 'fisher-info']
+  {
+    id: 'kurtosis',
+    term: '尖度',
+    area: 0,
+    explanation: `平均から大きく外れた値がどのくらい出やすいか（裾の重さ）を表します。正規分布の値を3とする定義と、3を引いて0とする定義があるので、問題文やソフトがどちらを使っているかを確かめます。`,
+    formula: `E\\left[\\left(\\frac{X-\\mu}{\\sigma}\\right)^4\\right]`,
+    modules: ['1.1-descriptive'],
   },
-  'fisher-info': {
-    id: 'fisher-info',
-    term: 'フィッシャー情報量',
-    explanation: 'データが母数 $\\theta$ についてどれだけの情報を持つかを表す指標。適当な正則条件のもとで、同じ分布に従う独立な $n$ 個の観測による $\\theta$ の不偏推定量の分散は $1/(nI(\\theta))$ より小さくできません（クラメール・ラオの不等式。$I(\\theta)$ は観測1個分の情報量）。情報量が大きいほど、この下限は下がります。',
-    formula: 'I(\\theta) = E \\left[ \\left( \\frac{\\partial}{\\partial \\theta} \\log f(X|\\theta) \\right)^2 \\right]',
-    level: '上級',
-    relatedTerms: ['mle']
+  {
+    id: 'chi2-uniform',
+    term: 'カイ二乗値（一様な頻度からのずれ）',
+    area: 0,
+    explanation: `どのカテゴリも同じ回数になるはずだと考えたときの、実際の度数とのずれを1つの数にまとめたものです。サイコロを60回振って 15, 8, 12, 11, 9, 5 回なら、期待度数はすべて10で、値は6.0です。ずれがまったくなければ0になります。`,
+    formula: `\\sum_i\\frac{(O_i-E_i)^2}{E_i}`,
+    modules: ['5.2-chi2-test'],
   },
-  'pvalue': {
-    id: 'pvalue',
-    term: 'P値 (P-value)',
-    explanation: '帰無仮説（「差がない」など）が正しいと仮定したとき、観測された結果と同じか、それ以上に極端な結果が得られる確率。事前に決めた有意水準（5%がよく使われます）以下なら帰無仮説を棄却し、「有意な差がある」と判断します。P値は帰無仮説が正しい確率ではなく、差の大きさや実用上の重要さも表しません。',
-    level: '中級',
-    relatedTerms: ['alpha', 'power']
+  {
+    id: 'index-number',
+    term: '指数化',
+    area: 0,
+    explanation: `基準の時点の値を100として、ほかの時点の値を表し直すことです。指数が108.5から111.9に動いたとき、差は3.4ポイント、変化率は $111.9/108.5-1$ で約3.1%です。ポイントと%を混ぜないことが読み取りの要点です。`,
+    formula: `\\frac{x_t}{x_0}\\times 100`,
+    modules: ['1.3-standardization'],
   },
-  'alpha': {
-    id: 'alpha',
-    term: '有意水準 / 第1種の過誤 ($\\alpha$)',
-    explanation: '「本当は差がないのに、誤って差があると言ってしまう」間違いの許容ライン。裁判で例えると「無実の人を有罪にしてしまう」冤罪のリスク設定です。',
-    level: '中級',
-    relatedTerms: ['pvalue', 'beta']
+  {
+    id: 'laspeyres',
+    term: 'ラスパイレス指数とパーシェ指数',
+    area: 0,
+    explanation: `複数の品目の価格を1つの指数にまとめる方法です。重みに基準時点の数量を使うのがラスパイレス、比較時点の数量を使うのがパーシェです。値上がりした品物の購入を減らす傾向があると、パーシェのほうが小さくなります。`,
+    formula: `L=\\frac{\\sum p_tq_0}{\\sum p_0q_0}\\times 100`,
+    modules: ['1.3-standardization'],
   },
-  'beta': {
-    id: 'beta',
-    term: '第2種の過誤 ($\\beta$)',
-    explanation: '「本当は差があるのに、それを見逃してしまう」間違い。病気を見逃すリスクに相当します。これを小さく抑えることが、分析の「見逃し防止能力」を高めます。',
-    level: '中級',
-    relatedTerms: ['alpha', 'power']
+  {
+    id: 'covariance',
+    term: '共分散',
+    area: 0,
+    explanation: `2つの変数の偏差を掛け合わせて平均した値です。正なら同じ向きに、負なら逆向きに動く傾向があります。単位を m から cm に変えると値が100倍になるので、大きさだけでは関係の強さを比べられません。`,
+    formula: `\\frac{1}{n-1}\\sum(x_i-\\bar{x})(y_i-\\bar{y})`,
+    modules: ['1.2-visualization', '3.3-random-variable'],
   },
-  'power': {
-    id: 'power',
-    term: '検出力 (Statistical Power)',
-    explanation: '「実際に差があるときに、正しく差があると言える能力（$1-\\beta$）」。この数値が高いほど、意味のある変化を鋭敏に捉えられる優れた調査と言えます。',
-    level: '中級',
-    relatedTerms: ['beta']
+  {
+    id: 'corr-matrix',
+    term: '相関行列',
+    area: 0,
+    explanation: `3つ以上の変数の相関係数を、行と列に並べた表です。対角線は自分自身との相関なので1、対角線をはさんだ値は等しくなります。変数が5つなら、調べる組み合わせは $5\\times 4/2=10$ 通りです。`,
+    modules: ['1.2-visualization'],
   },
-
-  'central-limit': {
-    id: 'central-limit',
-    term: '中心極限定理 (CLT)',
-    explanation: '母集団分布がどんな形でも、分散が有限なら、同じ分布から独立に取った $n$ 個の平均の分布は、$n$ が大きくなるほど正規分布に**近づく**という定理。そのため標本平均については、$n$ が十分大きければ正規分布を使った近似で分析できます。必要な $n$ は、元の分布の歪みが大きいほど多くなります。',
-    level: '中級',
-    relatedTerms: ['sample', 'population']
+  {
+    id: 'stratified-scatter',
+    term: '層別した散布図',
+    area: 0,
+    explanation: `男女や地域などのグループごとに、点の色や図を分けた散布図です。全体では右上がりなのに、グループの中では関係がない、あるいは右下がりということがあります。全体の相関係数だけでは、この違いに気づけません。`,
+    modules: ['1.2-visualization'],
   },
-  'aic': {
-    id: 'aic',
-    term: '赤池情報量規準 (AIC)',
-    explanation: '当てはまりの良さと、モデルのシンプルさ（パラメータの少なさ）のバランスを測る指標。同じデータに当てはめた候補のモデルどうしで比べ、値が小さいものを予測の面で良いモデルと判断します。モデル選択で広く使われます。',
-    formula: '\\text{AIC} = -2\\log L + 2k',
-    level: '上級',
-    relatedTerms: ['mle', 'overfitting']
+  {
+    id: 'spurious',
+    term: 'みかけの相関（擬相関）',
+    area: 0,
+    explanation: `直接の関係がない2つの変数が、両方に影響する第3の変数のために相関して見えることです。気温の影響を受けるアイスの支出と水難事故の件数が例です。相関の計算が間違っているのではなく、解釈の問題です。`,
+    modules: ['1.2-visualization'],
   },
-  'overfitting': {
-    id: 'overfitting',
-    term: '過学習 (Overfitting)',
-    explanation: '手元のデータの「ノイズ」まで完璧に学習してしまい、新しいデータに対して予測が全く当たらなくなる現象。「過去問の答えを丸暗記して、本番の試験で応用が効かない生徒」のような状態です。',
-    level: '中級',
-    relatedTerms: ['aic', 'regularization']
+  {
+    id: 'hen-soukan',
+    term: '偏相関係数',
+    area: 0,
+    explanation: `第3の変数 $z$ の影響を除いたときの、$x$ と $y$ の相関です。$r_{xy}=0.80$、$r_{xz}=0.90$、$r_{yz}=0.85$ なら約0.15まで下がります。除けるのは、測ってある変数の影響だけです。`,
+    formula: `\\frac{r_{xy}-r_{xz}r_{yz}}{\\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}`,
+    modules: ['1.2-visualization'],
   },
-  'logistic': {
-    id: 'logistic',
-    term: 'ロジスティック回帰',
-    explanation: '「合格・不合格」「クリックする・しない」といった、2択の確率を予測する手法。出力が必ず 0 から 1 の間に収まる数理的な工夫（シグモイド関数）が施されています。',
-    formula: 'P(y=1|\\mathbf{x}) = \\frac{1}{1 + \\exp(-(\\beta_0 + \\mathbf{\\beta}^T\\mathbf{x}))}',
-    level: '上級',
-    relatedTerms: ['odds']
+  {
+    id: 'geometric-mean',
+    term: '幾何平均',
+    area: 0,
+    explanation: `$n$ 個の値を掛けて $n$ 乗根をとる平均で、成長率のように掛け算で積み重なる量に使います。1.1倍のあと0.9倍なら $\\sqrt{0.99}\\approx 0.995$ で、平均すると毎年約0.5%の減少です。増減率をそのまま平均した0%とは合いません。`,
+    formula: `(x_1x_2\\cdots x_n)^{1/n}`,
+    modules: ['5.3-timeseries'],
   },
-  'odds': {
-    id: 'odds',
-    term: 'オッズ比 (Odds Ratio)',
-    explanation: '2つのグループで、「事象が起こる確率÷起こらない確率」（オッズ）を計算し、その比をとったもの。1なら2グループに差がなく、1より大きければ分子側のグループで事象が起こりやすいことを表します。確率そのものの比（リスク比）とは別の指標です。',
-    level: '中級',
-    relatedTerms: ['logistic']
+  {
+    id: 'autocorr',
+    term: '系列相関とコレログラム',
+    area: 0,
+    explanation: `時系列を $k$ 期ずらした自分自身との相関が、系列相関（自己相関）です。ずらした幅 $k$ を横軸に、相関を棒で並べた図がコレログラムです。月次データでラグ12の棒が高ければ、1年周期の動きがあると読みます。`,
+    formula: `r_k=\\frac{\\sum(x_t-\\bar{x})(x_{t-k}-\\bar{x})}{\\sum(x_t-\\bar{x})^2}`,
+    modules: ['5.3-timeseries'],
   },
-  'likelihood': {
-    id: 'likelihood',
-    term: '尤度 (Likelihood)',
-    explanation: '「ある仮説（母数 $\\theta$）の下で、今あるデータが観察される確率（連続分布の場合は確率密度）」。これを最大にする仮説を選ぶのが最尤推定法です。',
-    level: '中級',
-    relatedTerms: ['mle', 'aic']
+  {
+    id: 'sampling-error',
+    term: '標本誤差と非標本誤差',
+    area: 1,
+    explanation: `標本誤差は、全員ではなく一部を調べたことで生じる誤差で、標本を大きくすると小さくなります。無回答や記入の誤りによる非標本誤差は、標本を大きくしても減りません。全数調査では標本誤差はありませんが、非標本誤差は残ります。`,
+    modules: ['6.1-data-sources'],
   },
-  'interaction': {
-    id: 'interaction',
-    term: '交互作用 (Interaction)',
-    explanation: '「薬 A の効果が、薬 B を同時に飲むかどうかで変わる」といった、**一方の因子の効果が他方の因子の水準に依存する**現象。効果が増幅される場合も減衰される場合もある。',
-    level: '中級',
-    relatedTerms: ['anova']
+  {
+    id: 'systematic',
+    term: '系統抽出法',
+    area: 1,
+    explanation: `名簿の中で最初の1人だけを無作為に決め、あとは等間隔に選ぶ方法です。1000人から50人なら、1番から20番の中で1人を決め、そこから20人おきに選びます。名簿の並びに同じ間隔の周期があると偏ります。`,
+    modules: ['4.3-data-collection'],
   },
-  'mahalanobis': {
-    id: 'mahalanobis',
-    term: 'マハラノビス距離',
-    explanation: 'データのばらつきと変数どうしの相関を考慮した距離。集団の形状（楕円形など）に合わせて中心からの遠さを測るため、外れ値を見つけるのに役立ちます。',
-    formula: 'D^2 = (\\mathbf{x}-\\mu)^T \\Sigma^{-1} (\\mathbf{x}-\\mu)',
-    level: '上級',
-    relatedTerms: ['eigen']
+  {
+    id: 'stratified',
+    term: '層化抽出法',
+    area: 1,
+    explanation: `母集団を性質の似た層に分け、すべての層から標本を選ぶ方法です。層のあいだの平均の違いが標準誤差に入らなくなるので、違いの大きい変数で層を分けるほど精度が上がります。`,
+    formula: `\\sqrt{\\sum_h W_h^2\\frac{\\sigma_h^2}{n_h}}`,
+    modules: ['4.3-data-collection'],
   },
-  'multico': {
-    id: 'multico',
-    term: '多重共線性 (Multicollinearity)',
-    explanation: '説明変数どうしに強い相関がある状態。回帰係数の推定が不安定になり、標準誤差が大きくなります。変数を減らす、まとめる、正則化を使うなどで対処します。',
-    level: '中級',
-    relatedTerms: ['regularization']
+  {
+    id: 'cluster',
+    term: 'クラスター抽出法と多段抽出法',
+    area: 1,
+    explanation: `地区や学校などの集団を先に選び、選んだ集団を全部調べるのがクラスター抽出、その中からさらに抽出するのが多段抽出です。すべての層から選ぶ層化抽出とは違い、選ばれない集団があります。移動の費用は減りますが、同じ人数なら誤差は大きくなりがちです。`,
+    modules: ['4.3-data-collection'],
   },
-  'cross-validation': {
-    id: 'cross-validation',
-    term: '交差妥当化 (Cross-Validation)',
-    explanation: 'データを「学習用」と「テスト用」に小分けにして入れ替えながら、何度もテストを繰り返す手法。モデルの「本番（未知のデータ）への強さ」を客観的に評価できます。',
-    level: '中級',
-    relatedTerms: ['bootstrap', 'overfitting']
+  {
+    id: 'fisher3',
+    term: 'フィッシャーの3原則',
+    area: 1,
+    explanation: `実験の計画で守る、反復、無作為化、局所管理の3つです。反復は偶然の誤差の大きさを測るため、無作為化は知らない要因の偏りを防ぐため、局所管理は分かっている要因の影響を取り除くためにあります。`,
+    modules: ['4.3-data-collection'],
   },
-  'bootstrap': {
-    id: 'bootstrap',
-    term: 'ブートストラップ法',
-    explanation: '「今あるデータから**復元抽出**（同じデータを何度でも選べる再抽出）を繰り返す」シミュレーション手法。高度な数学公式が使えない複雑な状況でも、数値的に信頼区間などを求められます。',
-    level: '上級'
+  {
+    id: 'blocking',
+    term: 'ブロック化（局所管理）',
+    area: 1,
+    explanation: `日当たりや実験日のように結果に影響する条件をそろえた組（ブロック）を作り、その中で処理を無作為に割り付けることです。標本調査の層化と考え方は似ていますが、こちらは「選び方」ではなく「割り付け方」の工夫です。`,
+    modules: ['4.3-data-collection'],
   },
-  'jacobian': {
-    id: 'jacobian',
-    term: 'ヤコビアン (Jacobian)',
-    explanation: '変数変換をしたとき、各点のごく近くで「面積や体積がどれくらい伸び縮みするか」を表す量（行列式の絶対値が拡大率）。変換後の確率密度を求めるときに、つじつまを合わせるために必要です。',
-    level: '上級'
+  {
+    id: 'control',
+    term: '処理群と対照群',
+    area: 1,
+    explanation: `調べたい処理を受ける群が処理群、比べるために処理を受けない（または従来の処理を受ける）群が対照群です。処理群の前後の変化だけを見ても、時間とともに自然に変わった分と区別できません。`,
+    modules: ['4.3-data-collection'],
   },
-  'stationary': {
-    id: 'stationary',
-    term: '定常性 (Stationarity)',
-    explanation: '時間がたっても確率的な性質が変わらないこと。よく使う弱定常では、平均と分散が時点によらず一定で、自己共分散が時間差だけで決まります。時系列モデルの土台となる前提です。',
-    level: '上級',
-    relatedTerms: ['arima']
+  {
+    id: 'bayes',
+    term: 'ベイズの定理',
+    area: 2,
+    explanation: `結果が分かったあとで、原因の確率を求め直す式です。生産割合が60%と40%、不良率が2%と5%の2つの工場で不良品が出たとき、後者の工場で作られた確率は $0.020/0.032=0.625$ です。分母は、すべての原因を合わせた不良品の確率です。`,
+    formula: `P(B_j\\mid A)=\\frac{P(A\\mid B_j)P(B_j)}{\\sum_iP(A\\mid B_i)P(B_i)}`,
+    modules: ['2.2-bayes'],
   },
-  'arima': {
-    id: 'arima',
-    term: 'ARIMAモデル',
-    explanation: '差分をとって定常にした系列を、過去の値（自己回帰：AR）と過去の誤差（移動平均：MA）で表す時系列モデル。株価や気温など、時間とともに変わるデータの予測に使われます。',
-    level: '上級',
-    relatedTerms: ['stationary']
+  {
+    id: 'poisson',
+    term: 'ポアソン分布',
+    area: 2,
+    explanation: `一定の時間や面積の中で、まれに起こる出来事の件数の分布です。平均と分散が等しく、どちらも $\\lambda$ です。平均2件なら、1件も起きない確率は $e^{-2}\\approx 0.135$ です。期間を2倍にすると $\\lambda$ も2倍にします。`,
+    formula: `P(X=k)=\\frac{\\lambda^ke^{-\\lambda}}{k!}`,
+    modules: ['3.1-discrete'],
   },
-  'censoring': {
-    id: 'censoring',
-    term: '打ち切り (Censoring)',
-    explanation: '寿命調査などで、観察期間の終わりにまだ出来事が起きていないため、正確な時間が分からず「これより長い」とだけ分かるデータ（右側打ち切り）。「これより短い」とだけ分かる左側打ち切りなどもあります。この情報も捨てずに分析に活かします。',
-    level: '中級'
+  {
+    id: 'geometric',
+    term: '幾何分布',
+    area: 2,
+    explanation: `成功するまで続けたときの試行回数の分布です。成功確率0.2なら平均は $1/0.2=5$ 回です。それまでの失敗の回数は、この先の確率に影響しません（無記憶性）。失敗の回数だけを数える定義では、平均が1小さくなります。`,
+    formula: `P(X=k)=(1-p)^{k-1}p`,
+    modules: ['3.1-discrete'],
   },
-  'eigen': {
-    id: 'eigen',
-    term: '固有値・固有ベクトル',
-    explanation: '行列をかけた結果がもとのベクトルの定数倍になる、ゼロでないベクトル（固有ベクトル）と、その倍率（固有値）。主成分分析では分散共分散行列（または相関行列）の固有ベクトルが主成分の方向を、固有値がその方向の分散を表します。',
-    level: '上級',
-    relatedTerms: ['mahalanobis']
+  {
+    id: 'negbin',
+    term: '負の二項分布',
+    area: 2,
+    explanation: `$r$ 回成功するまでの試行回数の分布です。幾何分布を $r$ 回分つないだものなので、平均も分散も幾何分布の $r$ 倍です。二項分布は回数を決めて成功を数え、こちらは成功数を決めて回数を数えます。`,
+    formula: `P(X=k)=\\binom{k-1}{r-1}p^r(1-p)^{k-r}`,
+    modules: ['3.1-discrete'],
   },
-  'regularization': {
-    id: 'regularization',
-    term: '正則化 (Regularization)',
-    explanation: 'モデルが複雑になりすぎないよう、係数の大きさに「ペナルティ」を与える手法。係数が極端になるのを防ぎます。L1正則化（ラッソ）では、係数が0になって変数が絞り込まれることもあります。',
-    level: '上級',
-    relatedTerms: ['overfitting', 'multico']
+  {
+    id: 'hypergeometric',
+    term: '超幾何分布',
+    area: 2,
+    explanation: `当たりとはずれが混ざった集まりから、戻さずに取り出したときの当たりの個数の分布です。平均は二項分布と同じ $nM/N$ ですが、分散は $(N-n)/(N-1)$ 倍に小さくなります。`,
+    formula: `P(X=k)=\\frac{\\binom{M}{k}\\binom{N-M}{n-k}}{\\binom{N}{n}}`,
+    modules: ['3.1-discrete'],
   },
-  'anova': {
-    id: 'anova',
-    term: '分散分析 (ANOVA)',
-    explanation: '複数のグループ（ふつう3つ以上）の母平均がすべて等しいかを、まとめて検定する手法。「グループ間のばらつき」が「グループ内のばらつき」にくらべて大きいかで判定します。各群の正規性と等分散などを前提とします。',
-    level: '中級',
-    relatedTerms: ['interaction']
+  {
+    id: 'uniform',
+    term: '一様分布',
+    area: 2,
+    explanation: `区間のどこでも密度が同じ連続型の分布です。0から10までなら、平均は5、分散は $10^2/12\\approx 8.33$ です。確率は区間の長さの割合で求まり、3から5に入る確率は0.2です。`,
+    formula: `V[X]=\\frac{(b-a)^2}{12}`,
+    modules: ['3.2-continuous'],
   },
-  'confounding': {
-    id: 'confounding',
-    term: '交絡 (Confounding)',
-    explanation: '「コーヒーを飲む人はガンになりやすい？」という調査で、「コーヒー好きはタバコも吸う人が多い」という隠れた要因（タバコ）が結果を歪めてしまうような現象。',
-    level: '中級'
+  {
+    id: 'exponential',
+    term: '指数分布',
+    area: 2,
+    explanation: `次の出来事が起こるまでの待ち時間の分布です。平均2分に1件なら $\\lambda=1/2$ で、3分以上待つ確率は $e^{-1.5}\\approx 0.223$ です。件数を数えるポアソン分布と、同じ $\\lambda$ でつながっています。`,
+    formula: `P(X\\ge x)=e^{-\\lambda x}`,
+    modules: ['3.2-continuous'],
   },
-  'factor-analysis': {
-    id: 'factor-analysis',
-    term: '因子分析',
-    explanation: '目に見えない「性格」や「価値観」などの共通因子を、アンケート回答などの目に見えるデータからあぶり出す手法。',
-    level: '上級',
-    relatedTerms: ['eigen']
+  {
+    id: 'bivariate-normal',
+    term: '2変量正規分布',
+    area: 2,
+    explanation: `2つの変数がそれぞれ正規分布に従い、相関 $\\rho$ でつながった同時分布です。標準化した $X,\\ Y$ で $\\rho=0.6$ なら、$X=1$ と分かったときの $Y$ は、平均0.6、分散 $1-0.6^2=0.64$ の正規分布です。この分布に限っては、相関が0なら独立です。`,
+    modules: ['4.1-estimation'],
   },
-  'cluster-analysis': {
-    id: 'cluster-analysis',
-    term: 'クラスター分析',
-    explanation: '異なる特徴を持つ集団を、似た者同士で「自動的にグループ分け」する手法。事前の正解がない「教師なし学習」の代表例です。',
-    level: '中級'
+  {
+    id: 'chebyshev',
+    term: 'チェビシェフの不等式',
+    area: 2,
+    explanation: `平均と分散さえあれば、どんな形の分布でも成り立つ確率の上限です。平均から標準偏差の2倍以上離れる確率は1/4以下です。正規分布なら実際は約4.6%で、形を問わない分だけ控えめな値になります。`,
+    formula: `P(|X-\\mu|\\ge k\\sigma)\\le\\frac{1}{k^2}`,
+    modules: ['3.4-sampling-distribution'],
   },
-  'non-parametric': {
-    id: 'non-parametric',
-    term: 'ノンパラメトリック手法',
-    explanation: '母集団の分布の形（正規分布など）を、少数のパラメータで決まる形に仮定しない手法の総称。順位を使う検定（ウィルコクソンの順位和検定など）が代表例で、外れ値の影響を受けにくいのが利点です。観測の独立性などの前提は必要で、正規性が成り立つ場合には検出力がやや劣ることがあります。',
-    level: '中級'
+  {
+    id: 'lln',
+    term: '大数の法則',
+    area: 2,
+    explanation: `標本を大きくすると、標本平均が母平均に近づくという性質です。中心極限定理が「どんな形の分布で揺れるか」を述べるのに対し、こちらは「どこへ近づくか」を述べます。はずれが続いたあとに当たりが増える、という意味ではありません。`,
+    modules: ['3.4-sampling-distribution'],
   },
-  'sufficiency': {
-    id: 'sufficiency',
-    term: '十分統計量',
-    explanation: '母数に関する「すべての情報」をギュッと凝縮した統計量。例えば、正規分布の平均を推測する際、個々のデータ全部を覚えている必要はなく、（分散が分かっていて、データを独立に取った場合は）その「合計値」だけ知っていれば十分だ、という考え方です。',
-    level: '上級',
-    relatedTerms: ['mle']
-  }
-};
+  {
+    id: 'continuity',
+    term: '連続修正',
+    area: 2,
+    explanation: `二項分布を正規分布で近似するとき、整数の棒の幅を考えて0.5ずらす補正です。25以下なら25.5まで、25以上なら24.5からの面積をとります。棒を端まで含むように広げる、と考えると向きを間違えません。`,
+    modules: ['3.4-sampling-distribution'],
+  },
+  {
+    id: 'upper-point',
+    term: '上側確率点（パーセント点）',
+    area: 2,
+    explanation: `その値より右側の面積が、指定した確率になる点です。標準正規分布の上側2.5%点は1.96、上側5%点は1.645です。両側5%の検定で使うのは上側2.5%点です。左右対称でないカイ二乗分布では、左端の点を別に引きます。`,
+    modules: ['4.2-testing'],
+  },
+  {
+    id: 't-dist',
+    term: 't 分布',
+    area: 2,
+    explanation: `母分散の代わりに標本の不偏分散を使ったときに現れる、0を中心に左右対称の分布です。自由度が小さいほど裾が重く、上側2.5%点は自由度7で2.365、自由度15で2.131、自由度を大きくすると1.96に近づきます。`,
+    formula: `t=\\frac{\\bar{X}-\\mu}{s/\\sqrt{n}}`,
+    modules: ['3.4-sampling-distribution', '4.1-estimation'],
+  },
+  {
+    id: 'chi2-dist',
+    term: 'カイ二乗分布',
+    area: 2,
+    explanation: `独立な標準正規分布の値を2乗して足したものの分布です。0以上の値だけをとり、平均は自由度と等しくなります。母分散の推定と検定、適合度と独立性の検定で使います。`,
+    formula: `\\frac{(n-1)s^2}{\\sigma^2}\\sim\\chi^2_{n-1}`,
+    modules: ['3.4-sampling-distribution', '5.2-chi2-test'],
+  },
+  {
+    id: 'f-dist',
+    term: 'F 分布',
+    area: 2,
+    explanation: `2つの不偏分散の比が従う分布で、自由度を分子と分母で2つ指定します。順序を入れ替えると別の分布です。表に左側の点がないときは、自由度を入れ替えた上側の点の逆数を使います。`,
+    formula: `F_{a,b}(0.975)=\\frac{1}{F_{b,a}(0.025)}`,
+    modules: ['3.4-sampling-distribution', '4.4-two-sample'],
+  },
+  {
+    id: 'estimator',
+    term: '推定量と推定値',
+    area: 3,
+    explanation: `推定に使う計算式が推定量、実際のデータを入れて得た数が推定値です。標本平均 $\\bar{X}$ は推定量で、標本を取り直すたびに変わる確率変数です。50.0という計算結果は推定値で、もう揺れません。`,
+    modules: ['4.1-estimation'],
+  },
+  {
+    id: 'unbiased',
+    term: '不偏性と一致性',
+    area: 3,
+    explanation: `不偏性は、推定量の期待値が母数と一致する性質です。一致性は、標本を大きくすると母数に近づく性質です。$n$ で割る分散は不偏ではありませんが、$n$ が大きくなるとずれが消えるので、一致性はあります。`,
+    formula: `E[\\hat{\\theta}]=\\theta`,
+    modules: ['4.1-estimation'],
+  },
+  {
+    id: 'standard-error',
+    term: '標準誤差',
+    area: 3,
+    explanation: `推定量の標準偏差です。データ1個ずつの散らばりである標準偏差は標本を増やしても一定の値に落ち着きますが、標本平均の標準誤差は $1/\\sqrt{n}$ で小さくなります。`,
+    formula: `\\text{SE}(\\bar{X})=\\frac{\\sigma}{\\sqrt{n}}`,
+    modules: ['3.4-sampling-distribution', '4.1-estimation'],
+  },
+  {
+    id: 'fpc',
+    term: '有限母集団と有限母集団修正',
+    area: 3,
+    explanation: `大きさ $N$ の限られた母集団から戻さずに取り出すと、標本平均の標準誤差は無限母集団の場合より小さくなります。1000個から100個なら $\\sqrt{900/999}\\approx 0.95$ 倍です。$N$ に比べて $n$ がごく小さければ、ほぼ1なので省けます。`,
+    formula: `\\sqrt{\\frac{N-n}{N-1}}`,
+    modules: ['3.1-discrete'],
+  },
+  {
+    id: 'confidence-coef',
+    term: '信頼係数',
+    area: 3,
+    explanation: `同じ手順で区間を作り続けたときに、母数を含む区間の割合です。95%から99%に上げると、係数が1.96から2.58に増えて区間は約1.3倍に広がります。確信の度合いを上げる代わりに、答えの細かさを手放すことになります。`,
+    modules: ['4.1-estimation'],
+  },
+  {
+    id: 'one-two-sided',
+    term: '両側検定と片側検定',
+    area: 3,
+    explanation: `対立仮説が「等しくない」なら両側、「大きい」または「小さい」なら片側です。有意水準5%の境目は、正規分布なら両側で1.96、片側で1.645です。データを見てから有利な側を選ぶと、実際の有意水準が2倍になります。`,
+    modules: ['4.2-testing'],
+  },
+  {
+    id: 'pooled',
+    term: 'プールした分散',
+    area: 3,
+    explanation: `2つの母分散が等しいと仮定できるときに、2群の不偏分散を自由度で重み付けして1つにまとめたものです。5個で分散4、9個で分散10なら $(4\\times 4+8\\times 10)/12=8$ です。単純平均の7にはなりません。`,
+    formula: `s_p^2=\\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}`,
+    modules: ['4.4-two-sample'],
+  },
+  {
+    id: 'welch',
+    term: 'ウェルチの検定',
+    area: 3,
+    explanation: `2つの母分散が等しいと仮定せずに、母平均の差を調べる t 検定です。分散をプールせず、群ごとに $s^2/n$ を足して標準誤差を作ります。自由度は近似式で求めるので、整数にならないことがあります。`,
+    formula: `t=\\frac{\\bar{X}_1-\\bar{X}_2}{\\sqrt{s_1^2/n_1+s_2^2/n_2}}`,
+    modules: ['4.4-two-sample'],
+  },
+  {
+    id: 'paired',
+    term: '対応のある標本',
+    area: 3,
+    explanation: `同じ人の前後など、2つの測定が1組ずつ結び付いているデータです。組ごとの差をとって1標本の t 検定にします。10人の前後なら、測定値は20個でも自由度は $10-1=9$ です。`,
+    formula: `t=\\frac{\\bar{D}}{s_D/\\sqrt{n}}`,
+    modules: ['4.4-two-sample'],
+  },
+  {
+    id: 'goodness',
+    term: '適合度検定',
+    area: 3,
+    explanation: `度数の分布が、想定した確率と合っているかを調べます。自由度はカテゴリ数から1を引いた数です。平均などをデータから推定して期待度数を作ったときは、推定した個数だけさらに減らします。`,
+    formula: `\\chi^2=\\sum_i\\frac{(O_i-E_i)^2}{E_i}`,
+    modules: ['5.2-chi2-test'],
+  },
+  {
+    id: 'independence-test',
+    term: '独立性の検定',
+    area: 3,
+    explanation: `クロス表の行と列に関係があるかを調べます。期待度数は「行の合計 × 列の合計 ÷ 総数」です。3行4列なら自由度は $2\\times 3=6$ で、マスの数12から1を引いた11ではありません。`,
+    formula: `E_{ij}=\\frac{n_{i\\cdot}\\,n_{\\cdot j}}{n}`,
+    modules: ['5.2-chi2-test'],
+  },
+  {
+    id: 'decomposition',
+    term: '変動の分解',
+    area: 4,
+    explanation: `全体の平方和を、モデルで説明できる分と残りに分けることです。回帰なら「回帰＋残差」、分散分析なら「群間＋群内」です。自由度も同じように足し算になるので、分散分析表の空欄は引き算で埋められます。`,
+    formula: `SS_T=SS_R+SS_E`,
+    modules: ['5.1-regression', '5.4-anova'],
+  },
+  {
+    id: 'residual-plot',
+    term: '残差プロット',
+    area: 4,
+    explanation: `横軸に予測値、縦軸に残差をとった図です。0のまわりに一様に散らばっていれば、直線と等分散の仮定に合っています。曲がった形なら直線の当てはめを、右へ行くほど広がる形なら等分散の仮定を見直します。`,
+    modules: ['5.1-regression'],
+  },
+  {
+    id: 'hen-kaiki',
+    term: '偏回帰係数',
+    area: 4,
+    explanation: `重回帰の係数で、ほかの説明変数を一定にしたまま、その変数だけを1増やしたときの目的変数の平均的な変化です。単位に左右されるので、係数の大きさだけで変数の重要さは比べられません。説明変数を足すと、値や符号が変わることもあります。`,
+    modules: ['5.1-regression'],
+  },
+  {
+    id: 'multicollinearity',
+    term: '多重共線性',
+    area: 4,
+    explanation: `説明変数どうしの相関が強く、それぞれの効果を分けられない状態です。係数の標準誤差が大きくなるので、モデル全体の決定係数は高いのに、個々の係数は有意でないという出力になりやすくなります。`,
+    modules: ['5.1-regression'],
+  },
+  {
+    id: 'dummy',
+    term: 'ダミー変数',
+    area: 4,
+    explanation: `カテゴリを0と1で表した説明変数です。係数は、基準にしたカテゴリとの差を表します。季節のように4つのカテゴリなら、作るダミー変数は3つです。4つ入れると合計がいつも1になり、切片と重なって係数が決まりません。`,
+    modules: ['5.1-regression'],
+  },
+  {
+    id: 'adj-r2',
+    term: '自由度調整済み決定係数',
+    area: 4,
+    explanation: `説明変数を増やすだけで上がってしまう決定係数を、自由度で割って調整したものです。5人の例では、決定係数0.985に対して0.979です。役に立たない変数を加えると下がることがあります。`,
+    formula: `\\bar{R}^2=1-\\frac{SS_E/(n-k-1)}{SS_T/(n-1)}`,
+    modules: ['5.1-regression'],
+  },
+  {
+    id: 'one-way',
+    term: '一元配置実験',
+    area: 4,
+    explanation: `1つの要因だけを変えて、3つ以上の水準の平均を比べる実験です。肥料3種類を4区画ずつなら、水準は3、データは12個です。どの区画にどの肥料を使うかは、全体で無作為に決めます。`,
+    modules: ['5.4-anova'],
+  },
+  {
+    id: 'f-ratio',
+    term: 'F比',
+    area: 4,
+    explanation: `分散分析で、群間の平均平方を群内の平均平方で割った値です。群の平均に差がなければ1の近くになります。差があると大きくなる方向だけに動くので、棄却域は右側だけです。`,
+    formula: `F=\\frac{SS_B/(k-1)}{SS_W/(n-k)}`,
+    modules: ['5.4-anova'],
+  },
+];

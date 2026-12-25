@@ -3,16 +3,16 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './App.css';
 import { modules, chapterNames } from './data/modules';
 import { comprehensiveQuizQuestions } from './data/comprehensiveQuiz';
-import { glossary } from './data/glossary';
+import { glossary, glossaryAreas } from './data/glossary';
+import { ABOUT_HTML, PRIVACY_HTML, PAGE_UPDATED, jpDate } from './data/pages';
 import { figureHtml } from './data/figures';
 import { InteractiveGraph } from './components/InteractiveGraph';
 import { MathDisplay } from './components/MathDisplay';
 import { Quiz } from './components/Quiz';
-import { TermText } from './components/TermGlossary';
 import { DistributionSelector } from './components/DistributionSelector';
 import { ExamGuide } from './components/ExamGuide';
 import { buildUsecaseHtml } from './data/usecaseGuide';
-import { ChevronLeft, ChevronRight, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, FileText, Shuffle, CheckCircle2, XCircle, AlertTriangle, BookOpen, ListChecks } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, Shuffle, CheckCircle2, XCircle, AlertTriangle, BookOpen, ListChecks } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 
@@ -39,13 +39,15 @@ function saveProgress(p: Progress) {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
 }
 
-// Draw n random items from an array
-function sampleN<T>(arr: T[], n: number): T[] {
-  const shuffled = [...arr].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, n);
-}
+type View = 'dashboard' | 'glossary' | 'randomquiz' | 'privacy' | 'about' | 'guide' | 'usecase';
 
-type View = 'dashboard' | 'glossary' | 'cheatsheet' | 'randomquiz' | 'privacy' | 'about' | 'guide' | 'usecase';
+const basePath = () => (window.location.pathname.startsWith('/stats-g2/') ? '/stats-g2' : '');
+/** 頁の移動は <a href> にして、ふつうのクリックだけ画面内で切り替えます（別タブで開く操作はそのまま効きます） */
+const inApp = (go: () => void) => (e: React.MouseEvent) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  go();
+};
 
 function App() {
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
@@ -106,8 +108,7 @@ function App() {
   };
 
   const updateModuleId = useCallback((id: string | null) => {
-    const basePath = window.location.pathname.startsWith('/stats-g2/') ? '/stats-g2' : '';
-    const newPath = id ? `${basePath}/${id}/` : `${basePath}/`;
+    const newPath = id ? `${basePath()}/${id}/` : `${basePath()}/`;
     window.history.pushState(null, '', newPath);
     
     if (!id) {
@@ -124,11 +125,18 @@ function App() {
   const switchView = useCallback((newView: View) => {
     setActiveModuleId(null);
     setView(newView);
-    const basePath = window.location.pathname.startsWith('/stats-g2/') ? '/stats-g2' : '';
-    const newPath = newView === 'dashboard' ? `${basePath}/` : `${basePath}/${newView}/`;
+    const newPath = newView === 'dashboard' ? `${basePath()}/` : `${basePath()}/${newView}/`;
     window.history.pushState(null, '', newPath);
     window.scrollTo(0, 0);
   }, []);
+
+  // 画面内で頁を移ったときも、タブの題を頁に合わせます
+  useEffect(() => {
+    const site = '統計検定 2級 学習リファレンス';
+    const names: Partial<Record<View, string>> = { glossary: '用語集', guide: '試験ガイド', usecase: '検定・分布の使い分けガイド', about: 'サイトについて', privacy: 'プライバシーポリシー', randomquiz: '全範囲クイズ' };
+    const m = activeModuleId ? modules.find(x => x.id === activeModuleId) : null;
+    document.title = m ? `${m.title} | 統計検定 2級` : names[view] ? `${names[view]} | ${site}` : site;
+  }, [view, activeModuleId]);
 
   const handleQuizComplete = useCallback((moduleId: string, score: number, total: number) => {
     setQuizCompleted(true);
@@ -143,21 +151,21 @@ function App() {
       const segments = window.location.pathname.split('/').filter(Boolean);
       const lastSegment = segments[segments.length - 1];
       
-      const isCustomView = ['glossary', 'cheatsheet', 'privacy', 'about', 'guide', 'usecase'].includes(lastSegment || '');
+      // 公式集は試験ガイドへまとめました。古い履歴やブックマークで来たときも同じ場所へ送ります
+      if (lastSegment === 'cheatsheet') {
+        window.location.replace(`${basePath()}/guide/#formulas`);
+        return;
+      }
+      const isCustomView = ['glossary', 'privacy', 'about', 'guide', 'usecase'].includes(lastSegment || '');
       
       if (isCustomView) {
         setView(lastSegment as View);
         setActiveModuleId(null);
-        if (lastSegment === 'privacy') document.title = 'プライバシーポリシー | 統計検定 2級 学習リファレンス';
-        else if (lastSegment === 'about') document.title = 'サイトについて | 統計検定 2級 学習リファレンス';
-        else if (lastSegment === 'guide') document.title = '試験ガイド | 統計検定 2級 学習リファレンス';
-        else if (lastSegment === 'usecase') document.title = '検定・分布の使い分けガイド | 統計検定 2級 学習リファレンス';
       } else if (lastSegment && lastSegment !== 'stats-g2') {
         const found = modules.find(m => m.id === lastSegment);
         if (found) {
           setActiveModuleId(found.id);
           setView('dashboard');
-          document.title = `${found.title} | 統計検定 2級`;
         } else {
           setActiveModuleId(null);
           setView('dashboard');
@@ -165,7 +173,6 @@ function App() {
       } else {
         setActiveModuleId(null);
         setView('dashboard');
-        document.title = '統計検定 2級 学習リファレンス';
       }
     };
     handlePath();
@@ -175,7 +182,7 @@ function App() {
 
   const parseInlineContent = useCallback((text: string): React.ReactNode => {
     function parseInline(t: string): React.ReactNode {
-      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[term:.*?\]\][\s\S]*?\[\[\/term\]\]|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[boxplot\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[lorenz\]\]|\[\[correlation\]\]|\[\[zscore\]\]|\[\[venn\]\]|\[\[binomial\]\]|\[\[timeseries\]\]|\[\[sampling\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
+      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[boxplot\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[lorenz\]\]|\[\[correlation\]\]|\[\[zscore\]\]|\[\[venn\]\]|\[\[binomial\]\]|\[\[timeseries\]\]|\[\[sampling\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
       const parts = t.split(regex);
       return (
         <>
@@ -195,11 +202,6 @@ function App() {
                 const external = /^https?:\/\//.test(url);
                 return <a key={key} href={url} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{parseInline(label)}</a>;
               }
-            }
-            if (part.startsWith('[[term:')) {
-              const idMatch = part.match(/\[\[term:(.*?)\]\]/);
-              const contentMatch = part.match(/\]\]([\s\S]*?)\[\[\/term\]\]/);
-              if (idMatch && contentMatch) return <TermText key={key} termId={idMatch[1]} onNavigate={updateModuleId} renderMath={parseInline}>{contentMatch[1]}</TermText>;
             }
             if (part.startsWith('[[translate:')) {
               const transMatch = part.match(/\[\[translate:(.*?)\]\]/);
@@ -406,7 +408,7 @@ function App() {
       );
     }
     return parseInline(text);
-  }, [updateModuleId]);
+  }, []);
 
   const parseContent = useCallback((text: string): React.ReactNode => {
     if (!text) return null;
@@ -473,7 +475,10 @@ function App() {
     const idx = modules.findIndex(m => m.id === activeModuleId);
     return idx >= 0 && idx < modules.length - 1 ? modules[idx + 1] : null;
   }, [activeModuleId]);
-  const findModulesByTerm = useCallback((termId: string) => modules.filter(m => m.content.includes(`[[term:${termId}]]`)), []);
+  const prevModule = useMemo(() => {
+    const idx = modules.findIndex(m => m.id === activeModuleId);
+    return idx > 0 ? modules[idx - 1] : null;
+  }, [activeModuleId]);
 
   const completedCount = modules.filter(m => progress[m.id]).length;
   const totalModules = modules.length;
@@ -494,7 +499,7 @@ function App() {
         </div>
         {!activeModuleId && view === 'dashboard' && (
           <div className="hero-banner">
-            <p className="hero-lead">図解と逆引き診断で、2級の全範囲をやさしく攻略。</p>
+            <p className="hero-lead">2級の範囲を、図と計算例と公的統計のデータで学ぶ。</p>
             <div className="hero-chips">
               <span className="hero-chip">6章 19分野</span>
               <span className="hero-chip">図解つき</span>
@@ -507,25 +512,22 @@ function App() {
 
       {!activeModuleId && (
         <nav style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', flexWrap: 'wrap' }}>
-          <button onClick={() => switchView('dashboard')} className={`nav-tab ${view === 'dashboard' ? 'active' : ''}`}>
+          <a href={`${basePath()}/`} onClick={inApp(() => switchView('dashboard'))} className={`nav-tab ${view === 'dashboard' ? 'active' : ''}`}>
             <LayoutDashboard size={18} /> ロードマップ
             {completedCount > 0 && <span className="nav-progress-badge">{completedCount}/{totalModules}</span>}
-          </button>
-          <button onClick={() => switchView('glossary')} className={`nav-tab ${view === 'glossary' ? 'active' : ''}`}>
+          </a>
+          <a href={`${basePath()}/glossary/`} onClick={inApp(() => switchView('glossary'))} className={`nav-tab ${view === 'glossary' ? 'active' : ''}`}>
             <Book size={18} /> 用語集
-          </button>
-          <button onClick={() => switchView('cheatsheet')} className={`nav-tab ${view === 'cheatsheet' ? 'active' : ''}`}>
-            <FileText size={18} /> 公式集
-          </button>
+          </a>
           <button onClick={startRandomQuiz} className={`nav-tab ${view === 'randomquiz' ? 'active' : ''}`}>
             <Shuffle size={18} /> 全範囲クイズ
           </button>
-          <button onClick={() => switchView('guide')} className={`nav-tab ${view === 'guide' ? 'active' : ''}`}>
-            <Target size={18} /> 試験ガイド
-          </button>
-          <button onClick={() => switchView('usecase')} className={`nav-tab ${view === 'usecase' ? 'active' : ''}`}>
+          <a href={`${basePath()}/guide/`} onClick={inApp(() => switchView('guide'))} className={`nav-tab ${view === 'guide' ? 'active' : ''}`}>
+            <Target size={18} /> 試験ガイドと公式集
+          </a>
+          <a href={`${basePath()}/usecase/`} onClick={inApp(() => switchView('usecase'))} className={`nav-tab ${view === 'usecase' ? 'active' : ''}`}>
             <Lightbulb size={18} /> 使い分けガイド
-          </button>
+          </a>
         </nav>
       )}
 
@@ -543,6 +545,23 @@ function App() {
                   </div>
                 </div>
                 <div className="content-body">{activeModule && parseContent(activeModule.content)}</div>
+                {activeModule && (
+                  <div className="page-meta">
+                    {activeModule.sources && (
+                      <>
+                        <h3>数字の出典</h3>
+                        <ul>
+                          {activeModule.sources.map(s => (
+                            <li key={s.url + s.use}>
+                              {s.use}：<a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>（{s.asof}）
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    <p>更新日：{jpDate(activeModule.updatedAt)}</p>
+                  </div>
+                )}
               </div>
               <div style={{ marginTop: '2rem' }}>
                 <Quiz
@@ -552,24 +571,18 @@ function App() {
                   renderContent={parseContent}
                 />
               </div>
+              <nav className="module-nav" aria-label="前後のモジュール">
+                {prevModule ? <a href={`${basePath()}/${prevModule.id}/`} onClick={inApp(() => updateModuleId(prevModule.id))}><ChevronLeft size={16} /> {prevModule.title}</a> : <span />}
+                {nextModule ? <a href={`${basePath()}/${nextModule.id}/`} onClick={inApp(() => updateModuleId(nextModule.id))}>{nextModule.title} <ChevronRight size={16} /></a> : <span />}
+              </nav>
               {quizCompleted && (
                 <div style={{ marginTop: '1rem' }}>
                   {activeModuleId && progress[activeModuleId] && (
                     <div className="score-banner">
                       {progress[activeModuleId].score} / {progress[activeModuleId].total} 問正解
-                      {progress[activeModuleId].score === progress[activeModuleId].total && ' 🎉 パーフェクト！'}
+                      {progress[activeModuleId].score === progress[activeModuleId].total && '（全問正解）'}
                     </div>
                   )}
-                  <div style={{ display: 'flex', gap: '1rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
-                    <button className="btn" onClick={() => updateModuleId(null)} style={{ flex: 1, background: '#f1f5f9', color: 'var(--text)', border: '1px solid #e2e8f0' }}>
-                      <ChevronLeft size={16} /> 一覧に戻る
-                    </button>
-                    {nextModule && (
-                      <button className="btn" onClick={() => updateModuleId(nextModule.id)} style={{ flex: 2 }}>
-                        次のモジュールへ：{nextModule.title} <ArrowRight size={16} />
-                      </button>
-                    )}
-                  </div>
                 </div>
               )}
             </motion.div>
@@ -678,41 +691,6 @@ function App() {
                 </div>
               ) : null}
             </motion.div>
-          ) : view === 'cheatsheet' ? (
-            <motion.div key="cs" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <div style={{ marginBottom: '1.5rem' }}>
-                <h2 style={{ margin: '0 0 0.25rem', fontSize: '1.25rem', fontWeight: 800 }}>公式集</h2>
-                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>試験直前の確認用。各モジュールの重要公式をまとめました。</p>
-              </div>
-              {[1, 2, 3].map(ch => (
-                <div key={ch}>
-                  <div className="chapter-header">
-                    <span className="badge-chapter" style={{ fontSize: '0.7rem' }}>Chapter {ch}</span>
-                    <h3 className="content-h3" style={{ margin: '0.25rem 0 0' }}>{chapterNames[ch]}</h3>
-                  </div>
-                  {modules.filter(m => m.chapter === ch && m.keyFormulas && m.keyFormulas.length > 0).map(m => (
-                    <div key={m.id} className="card cs-module-card" onClick={() => updateModuleId(m.id)} style={{ cursor: 'pointer' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                        <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800 }}>{m.title}</h4>
-                        {progress[m.id] && (
-                          <span className="progress-badge-small">
-                            {progress[m.id].score}/{progress[m.id].total}点
-                          </span>
-                        )}
-                      </div>
-                      <div className="cs-formulas">
-                        {m.keyFormulas!.map((kf, i) => (
-                          <div key={i} className="cs-formula-row">
-                            <span className="cs-label">{kf.label}</span>
-                            <div className="cs-formula"><MathDisplay formula={kf.formula} /></div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </motion.div>
           ) : view === 'dashboard' ? (
             <motion.div key="dash" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <button className="btn start-first" onClick={() => updateModuleId(modules[0].id)}>
@@ -740,7 +718,7 @@ function App() {
                   const p = progress[m.id];
                   const no = m.id.split('-')[0];
                   acc.push(
-                    <button key={m.id} className="mod-row" onClick={() => updateModuleId(m.id)}>
+                    <a key={m.id} className="mod-row" href={`${basePath()}/${m.id}/`} onClick={inApp(() => updateModuleId(m.id))}>
                       <span className={`mod-no ${p ? 'done' : ''}`}>{no}</span>
                       <span className="mod-main">
                         <span className="mod-title">{parseContent(m.title)}</span>
@@ -752,7 +730,7 @@ function App() {
                         </span>
                       )}
                       <ChevronRight className="mod-chev" size={18} />
-                    </button>
+                    </a>
                   );
                   return acc;
                 }, [])}
@@ -766,7 +744,7 @@ function App() {
                       <span className="mod-no alt"><Shuffle size={16} /></span>
                       <span className="mod-main">
                         <span className="mod-title">全範囲クイズ</span>
-                        <span className="module-desc">全モジュールからランダム出題</span>
+                        <span className="module-desc">全20問。順番は毎回変わります</span>
                       </span>
                       {progress[COMPREHENSIVE_KEY] && (
                         <span className={`progress-badge ${progress[COMPREHENSIVE_KEY].score === progress[COMPREHENSIVE_KEY].total ? 'perfect' : ''}`}>
@@ -783,40 +761,8 @@ function App() {
             <motion.div key="about" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="privacy-page">
                 <h2>サイトについて</h2>
-
-                <section>
-                  <h3>このサイトについて</h3>
-                  <p>「統計検定 2級 学習リファレンス」は、統計検定2級の合格を目指す方のために作られた、個人運営の学習支援サイトです。</p>
-                  <p>数学的な素養が中学〜高校レベルの方でも理解できるよう、概念の直感的な説明・インタラクティブなグラフ・確認クイズを提供しています。</p>
-                  <p className="privacy-disclaimer">⚠️ 本サイトは、統計質保証推進協会および日本統計学会の公式サイトではありません。試験の最新情報・申込方法・合否については、必ず公式サイトをご確認ください。</p>
-                </section>
-
-                <section>
-                  <h3>コンテンツ構成</h3>
-                  <ul>
-                    <li><strong>学習モジュール（全10章）</strong>：確率分布・推定・検定・多変量解析・ベイズ統計・時系列分析など</li>
-                    <li><strong>用語集</strong>：統計用語の解説</li>
-                    <li><strong>公式集</strong>：重要公式の一覧（印刷対応）</li>
-                    <li><strong>全範囲クイズ</strong>：全モジュールからランダム出題</li>
-                  </ul>
-                </section>
-
-                <section>
-                  <h3>編集・制作方針</h3>
-                  <p>本サイトのコンテンツは、統計検定の公式の出題範囲（試験要項）や、一般に流通している統計学の教科書・専門書を参照しつつ、運営者が内容を一から再構成し、初学者がつまずきやすい点を補う形で独自に解説しています。他サイトの文章をそのまま転載することはありません。</p>
-                  <p>図解・確認クイズは、すべて本サイト向けに独自に制作したものです。内容の誤りや古くなった情報に気づいた場合は、お問い合わせを受けて随時見直し・修正します。</p>
-                </section>
-
-                <section>
-                  <h3>運営者について</h3>
-                  <p>本サイトは、統計学の学習を個人的に進める中で、同じように学んでいる方の助けになればと思い作成・公開しています。</p>
-                  <p>お問い合わせは<a href="https://forms.gle/ccMv7oKwz6ysDHBe6" target="_blank" rel="noopener noreferrer">こちらのGoogleフォーム</a>からお願いします。</p>
-                </section>
-
-                <section>
-                  <h3>免責事項</h3>
-                  <p>本サイトの解説・問題・公式は学習目的で作成されており、内容の正確性・完全性を保証するものではありません。本サイトの情報を利用したことによるいかなる損害についても、運営者は責任を負いかねます。また、本サイトは統計検定への合格を保証するものではありません。</p>
-                </section>
+                <p className="privacy-updated">最終更新：{jpDate(PAGE_UPDATED.about)}</p>
+                <div dangerouslySetInnerHTML={{ __html: ABOUT_HTML }} />
               </div>
             </motion.div>
           ) : view === 'guide' ? (
@@ -831,110 +777,55 @@ function App() {
             <motion.div key="privacy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="privacy-page">
                 <h2>プライバシーポリシー</h2>
-                <p className="privacy-updated">最終更新：2025年4月</p>
-
-                <section>
-                  <h3>1. サイトについて</h3>
-                  <p>本サイト「統計検定 2級 学習リファレンス」は、統計検定2級の学習を支援することを目的とした個人運営のサイトです。</p>
-                  <p className="privacy-disclaimer">⚠️ 本サイトは、統計質保証推進協会および日本統計学会の公式サイトではありません。試験の出題範囲・申込方法・合否については、必ず公式サイトをご確認ください。本サイトのコンテンツは学習目的で作成されたものであり、内容の正確性・完全性を保証するものではありません。</p>
-                </section>
-
-                <section>
-                  <h3>2. Google Analytics の利用について</h3>
-                  <p>本サイトでは、アクセス状況を把握するために <strong>Google Analytics</strong>（Google LLC 提供）を使用しています。</p>
-                  <p><strong>送信される情報の例：</strong>閲覧したページのURL・滞在時間・使用デバイス・おおまかな地域情報（IPアドレスから推定）など。これらの情報はCookieを通じてGoogleのサーバーに送信されます。個人を特定する情報は収集しません。</p>
-                  <p><strong>利用目的：</strong>コンテンツ改善のためのアクセス分析</p>
-                  <p><strong>オプトアウト：</strong><a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google アナリティクス オプトアウト アドオン</a>をインストールすることで、データ送信を無効にできます。</p>
-                  <p>Googleのプライバシーポリシーは<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">こちら</a>をご参照ください。</p>
-                </section>
-
-                <section>
-                  <h3>3. Google AdSense の利用について</h3>
-                  <p>本サイトでは、広告配信のために <strong>Google AdSense</strong>（Google LLC 提供）を使用しています。</p>
-                  <p><strong>送信される情報の例：</strong>閲覧履歴・Cookieに保存された識別情報など。これらは広告のパーソナライズ（行動ターゲティング）に使用されます。</p>
-                  <p><strong>利用目的：</strong>サイト運営費用の確保</p>
-                  <p><strong>オプトアウト：</strong><a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">広告設定ページ</a>でパーソナライズ広告を無効にできます。また、<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">Digital Advertising Alliance</a> のオプトアウトツールもご利用いただけます。</p>
-                </section>
-
-                <section>
-                  <h3>4. Cookieについて</h3>
-                  <p>本サイトでは、Google Analytics および Google AdSense の機能提供のためにCookieを使用しています。ブラウザの設定からCookieを無効にすることができますが、一部機能が正常に動作しない場合があります。</p>
-                </section>
-
-                <section>
-                  <h3>5. 学習進捗データについて</h3>
-                  <p>クイズの得点・完了状況は、お使いのブラウザの <strong>ローカルストレージ</strong> にのみ保存されます。このデータは外部サーバーへ送信されることはなく、運営者も閲覧できません。ブラウザのデータ削除により消去されます。</p>
-                </section>
-
-                <section>
-                  <h3>6. コンテンツの免責事項</h3>
-                  <p>本サイトの解説・問題・公式は学習目的で作成されており、内容の正確性を保証するものではありません。本サイトの情報を利用したことによるいかなる損害についても、運営者は責任を負いかねます。また、本サイトは統計検定への合格を保証するものではありません。</p>
-                </section>
-
-                <section>
-                  <h3>7. 本ポリシーの変更</h3>
-                  <p>本ポリシーは予告なく変更される場合があります。変更後のポリシーはこのページへの掲載をもって効力を生じます。</p>
-                </section>
+                <p className="privacy-updated">最終更新：{jpDate(PAGE_UPDATED.privacy)}</p>
+                <div dangerouslySetInnerHTML={{ __html: PRIVACY_HTML }} />
               </div>
             </motion.div>
           ) : (
             /* Glossary view */
             <motion.div key="glos" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <div className="search-container" style={{ marginBottom: '2rem' }}>
+              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 800 }}>用語集</h2>
+              <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-muted)' }}>
+                2級の<a href="https://www.toukei-kentei.jp/hubfs/files/grade_range/grade2_hani_20181214.pdf" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>出題範囲表</a>（2018年12月14日版）の項目と、その計算に使う語を合わせて{glossary.length}項目載せています。それぞれに短い計算例か、混同しやすい語との違いを書きました。更新日：{jpDate(PAGE_UPDATED.glossary)}
+              </p>
+              <div className="search-container" style={{ marginBottom: '1.5rem' }}>
                 <div className="search-input-wrapper">
                   <SearchIcon size={18} className="search-icon" />
                   <input type="text" placeholder="用語を検索..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="search-input" />
                   {searchQuery && <button onClick={() => setSearchQuery('')} className="search-clear"><X size={16} /></button>}
                 </div>
               </div>
-              <div className="glossary-grid">
-                {Object.values(glossary)
-                  .filter(term => !searchQuery || term.term.toLowerCase().includes(searchQuery.toLowerCase()) || term.explanation.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map(term => {
-                    const relatedModules = findModulesByTerm(term.id);
-                    return (
-                      <div key={term.id} id={`glossary-${term.id}`} className="card-glossary">
-                        <div className="glossary-header">
-                          <h4>{parseContent(term.term)}</h4>
-                          <span className={`badge-level ${{ '基礎': 'basic', '中級': 'intermediate', '上級': 'advanced' }[term.level] ?? 'basic'}`}>{term.level}</span>
+              {glossaryAreas.map((area, ai) => {
+                const q = searchQuery.toLowerCase();
+                const terms = glossary.filter(t => t.area === ai && (!q || t.term.toLowerCase().includes(q) || t.explanation.toLowerCase().includes(q)));
+                return terms.length > 0 && (
+                  <section key={area} style={{ marginBottom: '2rem' }}>
+                    <h3 className="content-h3">{area}</h3>
+                    <div className="glossary-grid">
+                      {terms.map(term => (
+                        <div key={term.id} id={`glossary-${term.id}`} className="card-glossary">
+                          <div className="glossary-header"><h4>{term.term}</h4></div>
+                          <div className="glossary-explanation">{parseContent(term.explanation)}</div>
+                          {term.formula && (
+                            <div className="glossary-formula" style={{ overflowX: 'auto' }}>
+                              <MathDisplay formula={term.formula} />
+                            </div>
+                          )}
+                          <p className="glossary-links">
+                            {term.modules.map(id => {
+                              const m = modules.find(x => x.id === id)!;
+                              return <a key={id} href={`${basePath()}/${id}/`} onClick={inApp(() => updateModuleId(id))}>{m.title}</a>;
+                            })}
+                          </p>
                         </div>
-                        <div className="glossary-explanation">{parseContent(term.explanation)}</div>
-                        {term.formula && (
-                          <div className="glossary-formula">
-                            <MathDisplay formula={term.formula} />
-                          </div>
-                        )}
-                        {term.relatedTerms && term.relatedTerms.length > 0 && (
-                          <div className="related-links">
-                            <p className="label-related">関連用語：</p>
-                            <div className="links-row">
-                              {term.relatedTerms.map(rtId => glossary[rtId] && (
-                                <button key={rtId} className="btn-link" onClick={() => {
-                                  const el = document.getElementById(`glossary-${rtId}`);
-                                  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                }}>
-                                  {glossary[rtId].term} <ArrowRight size={12} />
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        {relatedModules.length > 0 && (
-                          <div className="related-links">
-                            <p className="label-related">解説ページ：</p>
-                            <div className="links-row">
-                              {relatedModules.map(m => (
-                                <button key={m.id} className="btn-link" onClick={() => updateModuleId(m.id)}>
-                                  {parseContent(m.title)} <ArrowRight size={12} />
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-              </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+              {searchQuery && !glossary.some(t => (t.term + t.explanation).toLowerCase().includes(searchQuery.toLowerCase())) && (
+                <p style={{ fontSize: '0.9rem' }}>「{searchQuery}」に当てはまる用語はありません。</p>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -945,8 +836,8 @@ function App() {
           本サイトは個人による学習支援サイトであり、統計質保証推進協会および日本統計学会の公式サイトではありません。掲載内容は個人の見解に基づくものであり、公式の情報を保証するものではありません。
         </p>
         <div className="footer-links">
-          <button className="footer-link" onClick={() => switchView('about')}>サイトについて</button>
-          <button className="footer-link" onClick={() => switchView('privacy')}>プライバシーポリシー</button>
+          <a className="footer-link" href={`${basePath()}/about/`} onClick={inApp(() => switchView('about'))}>サイトについて</a>
+          <a className="footer-link" href={`${basePath()}/privacy/`} onClick={inApp(() => switchView('privacy'))}>プライバシーポリシー</a>
           <a className="footer-link" href="https://study-apps.com/editorial-policy/">編集方針</a>
           <a className="footer-link" href="https://forms.gle/ccMv7oKwz6ysDHBe6" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
         </div>

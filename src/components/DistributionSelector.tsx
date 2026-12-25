@@ -34,10 +34,10 @@ const flow: Record<string, Question> = {
     id: 'infer',
     text: '推測統計のどのテーマですか？',
     options: [
-      { label: '点推定・信頼区間（母平均・母分散）', nextId: null, result: '4.1-estimation' },
-      { label: '仮説検定・p値・一標本t検定', nextId: null, result: '4.2-testing' },
-      { label: '2標本の比較（F検定・2標本t検定）', nextId: null, result: '4.3-two-sample' },
-      { label: '母比率の推定・検定', nextId: null, result: '4.4-proportion' },
+      { label: '平均・比率・分散を区間で見積もりたい', nextId: null, result: '4.1-estimation' },
+      { label: '1つの集団の平均・比率・分散を検定したい', nextId: null, result: '4.2-testing' },
+      { label: '2つの集団の平均・比率・分散を比べたい', nextId: null, result: '4.4-two-sample' },
+      { label: '標本の選び方や人数を決めたい', nextId: null, result: '4.3-data-collection' },
     ]
   },
   model: {
@@ -46,6 +46,8 @@ const flow: Record<string, Question> = {
     options: [
       { label: '変数間の関係を直線で表したい（回帰）', nextId: null, result: '5.1-regression' },
       { label: 'カテゴリデータの関連を調べたい（カイ二乗）', nextId: null, result: '5.2-chi2-test' },
+      { label: '3つ以上の平均を比べたい（分散分析）', nextId: null, result: '5.4-anova' },
+      { label: '時間とともに変わるデータを見たい（時系列）', nextId: null, result: '5.3-timeseries' },
     ]
   },
 };
@@ -116,7 +118,7 @@ export const DistributionSelector: React.FC<Props> = ({ onSelect }) => {
 
       <div className="diag-foot">
         <HelpCircle size={14} />
-        <span>知りたい内容を選ぶだけで、適切な学習コンテンツへ導きます。</span>
+        <span>選んだ内容を扱う学習モジュールが開きます。</span>
       </div>
     </div>
   );

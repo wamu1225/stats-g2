@@ -1,194 +1,205 @@
 // src/components/ExamGuide.tsx
-import React from 'react';
-import { CheckCircle2, Target, Lightbulb } from 'lucide-react';
+// 画面（App.tsx）と静的HTML（scripts/prerender.ts の renderToStaticMarkup）の両方で使います。
+import React, { useEffect } from 'react';
+import { Target } from 'lucide-react';
+import { modules, chapterNames } from '../data/modules';
+import { MathDisplay } from './MathDisplay';
+import { PAGE_UPDATED, jpDate } from '../data/pages';
 
-const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="card" style={{ marginBottom: '1.5rem' }}>
-    <h3 style={{ margin: '0 0 1rem', fontSize: '1rem', color: 'var(--primary)', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem' }}>{title}</h3>
+const BASE = '/stats-g2';
+const muted = { fontSize: '0.8rem', color: '#57606a', lineHeight: 1.7 } as const;
+const text = { margin: '0 0 0.6rem', fontSize: '0.88rem', lineHeight: 1.8 } as const;
+
+const Section: React.FC<{ title: string; id?: string; children: React.ReactNode }> = ({ title, id, children }) => (
+  <section id={id} className="card" style={{ marginBottom: '1.5rem', scrollMarginTop: '1rem' }}>
+    <h3 style={{ margin: '0 0 1rem', fontSize: '1.05rem', color: 'var(--primary)', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem' }}>{title}</h3>
     {children}
-  </div>
+  </section>
 );
 
 const Row: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0.4rem 0', borderBottom: '1px solid #f1f5f9', gap: '1rem' }}>
-    <span style={{ fontSize: '0.85rem', color: '#64748b', flexShrink: 0 }}>{label}</span>
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0.45rem 0', borderBottom: '1px solid #f1f5f9', gap: '1rem' }}>
+    <span style={{ fontSize: '0.85rem', color: '#57606a', flexShrink: 0 }}>{label}</span>
     <span style={{ fontSize: '0.85rem', fontWeight: 600, textAlign: 'right' }}>{value}</span>
   </div>
 );
 
-const PhaseCard: React.FC<{ phase: string; title: string; period: string; body: string }> = ({ phase, title, period, body }) => (
-  <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-    <div style={{ flexShrink: 0, width: 36, height: 36, borderRadius: '50%', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700 }}>{phase}</div>
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-        <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{title}</div>
-        <span style={{ fontSize: '0.68rem', background: '#ecfdf5', color: 'var(--primary)', padding: '1px 6px', borderRadius: 6, fontWeight: 700 }}>{period}</span>
-      </div>
-      <div style={{ fontSize: '0.82rem', color: '#475569', lineHeight: 1.6 }}>{body}</div>
-    </div>
-  </div>
+const Ext: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>{children}</a>
 );
 
-const BookItem: React.FC<{ title: string; stars: number; tag: string; desc: string }> = ({ title, stars, tag, desc }) => (
-  <div style={{ padding: '0.6rem 0', borderBottom: '1px solid #f1f5f9' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-      <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>{title}</span>
-      <span className="stat-badge" style={{ background: stars === 5 ? '#ef4444' : stars === 4 ? '#3b82f6' : '#6b7280', color: 'white', fontSize: '0.65rem' }}>{tag}</span>
-    </div>
-    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{'★'.repeat(stars) + '☆'.repeat(5 - stars)}　{desc}</div>
-  </div>
+const ModuleLinks: React.FC<{ ids: string[] }> = ({ ids }) => (
+  <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.2rem 0.9rem', marginTop: '0.25rem' }}>
+    {ids.map((no) => {
+      const m = modules.find((x) => x.id.startsWith(`${no}-`))!;
+      return <a key={m.id} href={`${BASE}/${m.id}/`} style={{ color: 'var(--primary)', fontSize: '0.85rem' }}>{m.title}</a>;
+    })}
+  </span>
 );
 
-const ResourceItem: React.FC<{ name: string; type: string; desc: string }> = ({ name, type, desc }) => (
-  <div style={{ display: 'flex', gap: '0.75rem', padding: '0.5rem 0', borderBottom: '1px solid #f1f5f9', alignItems: 'flex-start' }}>
-    <span className="stat-badge" style={{ flexShrink: 0, fontSize: '0.65rem', background: '#f1f5f9', color: '#475569' }}>{type}</span>
-    <div>
-      <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{name}</div>
-      <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.15rem' }}>{desc}</div>
-    </div>
-  </div>
-);
+// 統計検定公式サイト「過去の受験データ」の2級CBT。2016年は8月の開始から
+const PASS_RATE: [number, number][] = [[2016, 49.2], [2017, 52.3], [2018, 52.7], [2019, 52.8], [2020, 50.3], [2021, 48.0], [2022, 49.9], [2023, 49.1], [2024, 48.1], [2025, 46.1]];
 
-const FieldItem: React.FC<{ priority: '最重要' | '重要' | '標準'; title: string; detail: string }> = ({ priority, title, detail }) => {
-  const color = priority === '最重要' ? '#ef4444' : priority === '重要' ? '#f59e0b' : '#3b82f6';
+const SCOPE: { area: string; words: string; ids: string[] }[] = [
+  { area: 'データソース、1変数と2変数以上のデータ、データの活用', words: '度数分布、四分位範囲、ジニ係数、標準化、相関、クロス表、単回帰、成長率、コレログラム', ids: ['1.1', '1.2', '1.3', '5.1', '5.3', '6.1'] },
+  { area: '推測のためのデータ収集法', words: '実験研究と観察研究、標本抽出法、フィッシャーの3原則', ids: ['4.3'] },
+  { area: '確率モデルの導入', words: 'ベイズの定理、確率変数の和と差、二項分布や正規分布などの確率分布、中心極限定理、t・カイ二乗・F分布', ids: ['2.1', '2.2', '3.1', '3.2', '3.3', '3.4'] },
+  { area: '推測', words: '不偏性と一致性、平均、比率、分散、相関係数の区間推定、1つまたは2つの母集団の検定、適合度と独立性の検定', ids: ['4.1', '4.2', '4.4', '5.2'] },
+  { area: '線形モデル', words: '重回帰、多重共線性、ダミー変数、分散分析、F比', ids: ['5.1', '5.4'] },
+  { area: '活用', words: '統計ソフトウェアの計算出力の読み取り', ids: ['6.2'] },
+];
+
+const STEPS: { title: string; q: string; a: string; ids: string[] }[] = [
+  { title: '平均と散らばりを電卓で出す', q: '48, 50, 51, 47, 53, 52, 49, 50 の平均と不偏分散は？', a: '平均50、不偏分散4', ids: ['1.1', '1.3'] },
+  { title: '確率変数の平均と分散を扱う', q: '分散100の独立な X と Y で、X＋Y の分散は？ 2X の分散は？', a: 'X＋Y は200、2X は400', ids: ['2.1', '3.1', '3.2', '3.3'] },
+  { title: '標本平均の揺れを標準誤差で表す', q: '母標準偏差10、100個の標本平均の標準誤差は？ 半分にするには何個必要？', a: '標準誤差は1、半分にするには400個', ids: ['3.4'] },
+  { title: '区間推定と検定を同じ計算として見る', q: '100人中60人が賛成。母比率の95%信頼区間は0.5を含む？', a: '区間は0.504〜0.696で、0.5を含まない', ids: ['4.1', '4.2', '4.4'] },
+  { title: '表から検定統計量を作る', q: '群間の平方和32（自由度2）、群内の平方和12（自由度9）のF値は？', a: '16÷1.33で12.0', ids: ['5.1', '5.2', '5.4'] },
+];
+
+export const ExamGuide: React.FC = () => {
+  // /guide/#formulas で開いたとき（旧 /cheatsheet/ からの転送など）、描画後にその節まで動かします
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const go = () => document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    go();
+    const t = window.setTimeout(go, 400);
+    return () => window.clearTimeout(t);
+  }, []);
+
   return (
-    <div style={{ display: 'flex', gap: '0.75rem', padding: '0.5rem 0', borderBottom: '1px solid #f1f5f9', alignItems: 'flex-start' }}>
-      <span className="stat-badge" style={{ flexShrink: 0, fontSize: '0.65rem', background: color, color: 'white' }}>{priority}</span>
-      <div>
-        <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{title}</div>
-        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.15rem' }}>{detail}</div>
+    <div>
+      <div style={{ marginBottom: '1.5rem' }}>
+        <h2 style={{ margin: '0 0 0.4rem', fontSize: '1.3rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Target size={20} color="var(--primary)" />試験ガイド
+        </h2>
+        <p style={{ ...muted, margin: 0 }}>
+          統計検定2級の試験の形式、合格率、出題範囲とモジュールの対応、公式集をまとめています。
+          試験の情報は、2026年12月時点の公式サイトの内容です（更新日：{jpDate(PAGE_UPDATED.guide)}）。
+        </p>
+        <p style={{ margin: '0.6rem 0 0', fontSize: '0.85rem' }}>
+          <a href="#formulas" style={{ color: 'var(--primary)' }}>公式集へ</a>
+        </p>
       </div>
+
+      <Section title="試験の概要">
+        <Row label="実施方式" value="CBT（テストセンターのパソコンで受験）" />
+        <Row label="出題形式" value="4〜5肢選択" />
+        <Row label="問題数と時間" value="35問程度、90分" />
+        <Row label="合格基準" value="100点満点で60点以上" />
+        <Row label="受験料" value="一般 7,000円、学割 5,000円（税込）" />
+        <Row label="再受験" value="前回から7日（168時間）以上あける" />
+        <Row label="申し込み後" value="変更とキャンセルは不可" />
+        <Row label="結果" value="終了直後に結果レポート、合格証は4〜6週間後" />
+        <p style={{ ...muted, margin: '0.75rem 0 0' }}>
+          1問に使える時間は、90分を35問で割って約2分半です。すぐ解ける問題を先に済ませると、計算の多い問題に時間を回せます。
+        </p>
+        <p style={{ ...muted, margin: '0.5rem 0 0' }}>
+          出典：<Ext href="https://www.toukei-kentei.jp/grade/grade2/">統計検定2級（公式サイト）</Ext>、
+          <Ext href="https://cbt.odyssey-com.co.jp/toukei-kentei/kgrade2.html">オデッセイコミュニケーションズの2級の頁</Ext>。申し込みの前に、最新の条件を公式サイトで確かめてください。
+        </p>
+      </Section>
+
+      <Section title="当日の持ち物と、会場で渡されるもの">
+        <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.88rem', lineHeight: 1.9 }}>
+          <li>自分で用意するもの：写真付きの身分証、受験用のオデッセイID、電卓</li>
+          <li>使える電卓：四則演算、百分率、平方根が計算できる一般電卓または事務用電卓を1台。関数電卓は使えません。会場での貸し出しはありません</li>
+          <li>会場で配られ、終了後に回収されるもの：統計数値表、計算用紙、筆記用具</li>
+        </ul>
+        <h4 style={{ fontSize: '0.95rem', margin: '1.1rem 0 0.4rem' }}>一般電卓で分散を計算する手順</h4>
+        <p style={text}>
+          偏差を1つずつ2乗する代わりに、2乗の合計から「個数 × 平均の2乗」を引くと、打つ回数が減ります。
+          たとえば8個（48, 50, 51, 47, 53, 52, 49, 50）のデータなら、次のとおりです。
+        </p>
+        <ol style={{ margin: 0, paddingLeft: '1.3rem', fontSize: '0.88rem', lineHeight: 1.9 }}>
+          <li>48×48、50×50、…をメモリに足していくと、2乗の合計は 20028</li>
+          <li>平均は 400÷8＝50 なので、8×50×50＝20000</li>
+          <li>差の 28 を、個数から1を引いた7で割って、不偏分散は 4</li>
+        </ol>
+        <p style={{ ...muted, margin: '0.6rem 0 0' }}>平均が割り切れないときは、平均を途中で丸めずに計算します。大きな数どうしの引き算なので、丸めの影響が答えに強く出ます。</p>
+      </Section>
+
+      <Section title="合格率の推移">
+        <div role="img" aria-label="統計検定2級CBTの合格率。2016年49.2%から2019年52.8%まで上がり、2025年は46.1%">
+          {PASS_RATE.map(([y, r]) => (
+            <div key={y} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.82rem', padding: '0.12rem 0' }}>
+              <span style={{ width: '3.4rem', flexShrink: 0 }}>{y}年</span>
+              <span style={{ flex: 1, background: '#f1f5f9', borderRadius: 4 }}>
+                <span style={{ display: 'block', width: `${r}%`, height: '0.95rem', background: y === 2025 ? '#dd5b2a' : '#0f766e', borderRadius: 4 }} />
+              </span>
+              <span style={{ width: '3.2rem', textAlign: 'right', fontWeight: 600 }}>{r.toFixed(1)}%</span>
+            </div>
+          ))}
+        </div>
+        <p style={{ ...text, margin: '0.8rem 0 0.4rem' }}>
+          10年間、46%から53%のあいだにあります。2019年の52.8%から2025年の46.1%へは、6.7ポイントの低下です。受験する人の層も変わるので、合格率の低下だけから「試験が難しくなった」とは言えません。
+        </p>
+        <p style={{ ...muted, margin: 0 }}>出典：<Ext href="https://www.toukei-kentei.jp/info/past_data">統計検定 過去の受験データ</Ext>（2級 CBT方式。2016年は8月の開始以降）</p>
+      </Section>
+
+      <Section title="出題範囲と、対応するモジュール">
+        {SCOPE.map((s) => (
+          <div key={s.area} style={{ padding: '0.6rem 0', borderBottom: '1px solid #f1f5f9' }}>
+            <div style={{ fontSize: '0.9rem', fontWeight: 700 }}>{s.area}</div>
+            <div style={muted}>{s.words}</div>
+            <ModuleLinks ids={s.ids} />
+          </div>
+        ))}
+        <p style={{ ...muted, margin: '0.75rem 0 0' }}>
+          区分は公式の<Ext href="https://www.toukei-kentei.jp/hubfs/files/grade_range/grade2_hani_20181214.pdf">出題範囲表</Ext>（2018年12月14日版）の大項目です。範囲表に、分野ごとの出題数や重要度は書かれていません。
+        </p>
+      </Section>
+
+      <Section title="学ぶ順番と、次へ進む目安">
+        <p style={text}>あとの内容は前の内容を使います。各段階の問いを、電卓と数値表だけで解けたら次へ進みます。</p>
+        <ol style={{ margin: 0, paddingLeft: '1.3rem' }}>
+          {STEPS.map((s) => (
+            <li key={s.title} style={{ marginBottom: '0.9rem', fontSize: '0.88rem', lineHeight: 1.7 }}>
+              <strong>{s.title}</strong>
+              <div>問い：{s.q}</div>
+              <div style={{ color: '#57606a' }}>答え：{s.a}</div>
+              <ModuleLinks ids={s.ids} />
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section title="公式の教材">
+        <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.88rem', lineHeight: 1.9 }}>
+          <li>改訂版 日本統計学会公式認定 統計検定2級対応 統計学基礎</li>
+          <li>日本統計学会公式認定 統計検定2級 公式問題集［CBT対応版］</li>
+          <li>日本統計学会公式認定 統計検定2級 公式問題集［2018〜2021年］</li>
+        </ul>
+        <p style={{ ...muted, margin: '0.6rem 0 0' }}>
+          公式サイトの<Ext href="https://www.toukei-kentei.jp/preparation/books/">書籍の頁</Ext>に載っている2級の本です。級ごとの学び方は<Ext href="https://www.toukei-kentei.jp/study-roadmap">学習ロードマップ</Ext>にあります。
+        </p>
+      </Section>
+
+      <Section title="公式集" id="formulas">
+        <p style={text}>モジュールの公式を章の順に並べました。題名を選ぶと、使い方と計算例のある頁へ移ります。</p>
+        {Object.entries(chapterNames).map(([ch, name]) => (
+          <div key={ch}>
+            <h4 style={{ fontSize: '1rem', margin: '1.2rem 0 0.5rem' }}>第{ch}章 {name}</h4>
+            {modules.filter((m) => m.chapter === Number(ch) && m.keyFormulas?.length).map((m) => (
+              <div key={m.id} style={{ marginBottom: '1rem' }}>
+                <h5 style={{ margin: '0 0 0.4rem', fontSize: '0.9rem' }}><a href={`${BASE}/${m.id}/`} style={{ color: 'var(--primary)' }}>{m.title}</a></h5>
+                <div className="cs-formulas">
+                  {m.keyFormulas!.map((kf) => (
+                    <div key={kf.label} className="cs-formula-row">
+                      <span className="cs-label">{kf.label}</span>
+                      <div className="cs-formula"><MathDisplay formula={kf.formula} /></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+        <p style={{ ...muted, margin: '0.8rem 0 0' }}>
+          最尤推定法（尤度関数を最大にする母数の値を推定値とし、対数尤度の微分を0とおいて解く方法）は、2級の出題範囲表には載っていません。
+        </p>
+      </Section>
     </div>
   );
 };
-
-export const ExamGuide: React.FC = () => (
-  <div>
-    <div style={{ marginBottom: '1.5rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-        <Target size={20} color="var(--primary)" />
-        <h2 style={{ margin: 0, fontSize: '1.1rem' }}>試験ガイド</h2>
-      </div>
-      <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>
-        統計検定2級の試験概要・学習戦略・推奨リソースをまとめています。
-      </p>
-    </div>
-
-    {/* 試験の概要 */}
-    <Section title="試験の概要">
-      <Row label="実施方式" value="CBT（Computer Based Testing）— 全国のテストセンターで通年受験可" />
-      <Row label="出題形式" value="4〜5肢選択（選択肢を選ぶか、正解の番号を入力する）" />
-      <Row label="問題数 / 試験時間" value="約35問 / 90分（1問あたり約2.5分）" />
-      <Row label="合格基準" value="100点満点中 60点以上" />
-      <Row label="受験料" value="一般 7,000円 / 学割 5,000円（税込、2026年12月時点）" />
-      <Row label="電卓" value="持ち込み可（四則演算・百分率・平方根が計算できる一般電卓か事務用電卓を1台まで。関数電卓は不可）" />
-      <Row label="再受験" value="前回の受験から7日（168時間）以上あければ可" />
-      <div style={{ marginTop: '0.75rem', padding: '0.6rem 0.8rem', background: '#f0fdf4', borderRadius: 8, fontSize: '0.8rem', color: '#166534' }}>
-        <Lightbulb size={13} style={{ marginRight: 4, verticalAlign: 'middle' }} />
-        2級は「統計的な考え方を使いこなせる」レベルを問う試験。公式・計算手順を丸暗記するより、<strong>なぜその式が成り立つのかを理解</strong>することが合格への近道です。
-      </div>
-      <div style={{ marginTop: '0.6rem', fontSize: '0.75rem', color: '#94a3b8' }}>
-        ※ 受験料・試験形式は変更される場合があります。最新情報は<a href="https://www.toukei-kentei.jp/grade/grade2/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>統計検定公式サイトの2級の頁</a>でご確認ください。
-      </div>
-    </Section>
-
-    {/* 学習時間の目安 */}
-    <Section title="必要な学習時間の目安">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.75rem' }}>
-        {[
-          { bg: '#fef2f2', border: '#fecaca', label: '統計学が初めて（文系）', time: '80〜150時間', period: '2〜5ヶ月', note: '高校数学の基礎から出発。シグマ記号・確率の復習も含む' },
-          { bg: '#f0fdf4', border: '#bbf7d0', label: '数学・理系の素養あり', time: '30〜60時間', period: '2週間〜1ヶ月', note: '微積分・確率の基礎があれば統計特有の理論習得に集中できる' },
-        ].map(c => (
-          <div key={c.label} style={{ background: c.bg, border: `1px solid ${c.border}`, borderRadius: 10, padding: '0.75rem' }}>
-            <div style={{ fontSize: '0.72rem', color: '#64748b', marginBottom: '0.25rem' }}>{c.note}</div>
-            <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.1rem' }}>{c.label}</div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--primary)' }}>{c.time}</div>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{c.period}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{ marginTop: '0.75rem', fontSize: '0.78rem', color: '#64748b' }}>
-        ※ 2級は大学教養レベルの統計学が試験範囲。高校数学（数ⅡB）の確率・統計・微分の基礎を固めてから取り組むとスムーズです。
-      </div>
-    </Section>
-
-    {/* 4段階学習フェーズ */}
-    <Section title="4段階の学習フェーズ">
-      <PhaseCard
-        phase="1"
-        title="概念の浸透フェーズ"
-        period="1〜2週目"
-        body="入門書や動画で「標準偏差・正規分布・仮説検定が何の役に立つのか」というイメージを形成する。この段階では厳密な証明は後回しにし、全体の流れを掴むことに注力。"
-      />
-      <PhaseCard
-        phase="2"
-        title="理論の体系化フェーズ"
-        period="3〜5週目"
-        body="「統計WEB」などで2級の全範囲を精読する。特に「標本分布」と「推定・検定」は2級の核心。数式を理解しながら読み進め、重要公式をノートに整理する。"
-      />
-      <PhaseCard
-        phase="3"
-        title="過去問演習・弱点抽出フェーズ"
-        period="6〜8週目"
-        body="公式問題集を時間を計って解く。間違えた問題は「なぜその公式を使うのか・なぜ他の選択肢は誤りなのか」を説明できるまで復習する。"
-      />
-      <PhaseCard
-        phase="4"
-        title="CBT特化対策・総仕上げフェーズ"
-        period="直前2週間"
-        body="電卓の平方根やメモリ機能の操作を練習。チートシートで公式を最終確認し、CBTの画面操作（見直しフラグ機能など）に慣れる。"
-      />
-    </Section>
-
-    {/* 推奨書籍 */}
-    <Section title="推奨書籍">
-      <BookItem title="統計学入門（東京大学出版会）" stars={5} tag="必須" desc="通称「赤本」。2級の試験範囲をほぼ網羅。丁寧な導出で理解が深まる定番テキスト。辞書的に使うのも◎。" />
-      <BookItem title="統計検定2級 公式問題集（CBT対応版）" stars={5} tag="必須" desc="過去問を解いて出題パターンを把握。直近3〜5年分を3周が目安。解説が簡素な問題はテキストで補完。" />
-      <BookItem title="完全独習 統計学入門" stars={4} tag="入門" desc="統計学の直感的理解に優れた入門書。数学への抵抗感がある初学者が赤本に入る前の足がかりに最適。" />
-      <BookItem title="マンガでわかる統計学" stars={4} tag="入門" desc="概念の視覚的理解に最適。図解中心で確率・検定の全体像を素早く掴みたいときに有効。" />
-      <BookItem title="統計学が最強の学問である" stars={3} tag="参考" desc="統計学の全体像・活用事例を知るための読み物。モチベーション維持や背景知識の補強に。" />
-    </Section>
-
-    {/* オンラインリソース */}
-    <Section title="おすすめ無料リソース">
-      <ResourceItem name="統計WEB（BC Learning）" type="ウェブ" desc="2級の全範囲を無料で解説。Step1（基礎編）は必読。図解が豊富でわかりやすく、受験生の定番サイト。" />
-      <ResourceItem name="とけたろうチャンネル" type="YouTube" desc="統計検定2級に特化した解説動画。計算手順を丁寧に説明しており、紙と電卓を手元に置いて一緒に解くのが効果的。" />
-      <ResourceItem name="予備校のノリで学ぶ「大学の数学・物理」（ヨビノリ）" type="YouTube" desc="推定・検定の直感的理解に最適な大学数学解説チャンネル。数式の意味を丁寧に教えてくれる。" />
-      <ResourceItem name="高校数学の美しい物語" type="ウェブ" desc="確率・数列・微分など数学の基礎をわかりやすく解説。2級前の数学復習に役立つ。" />
-      <ResourceItem name="生成AI（ChatGPT / Claude）" type="AI" desc="わからない数式・概念をその場でステップバイステップで解説してもらえる。24時間使える個別指導として活用。" />
-    </Section>
-
-    {/* 重要出題分野 */}
-    <Section title="重要出題分野">
-      <FieldItem priority="最重要" title="正規分布・標準化・信頼区間" detail="z変換・t分布・信頼区間の計算。標準正規分布表の読み方も身につけたい。" />
-      <FieldItem priority="最重要" title="仮説検定" detail="t検定・カイ二乗検定の手順。p値・有意水準・第1種/第2種の誤りの意味。" />
-      <FieldItem priority="重要" title="確率分布" detail="二項分布・ポアソン分布・正規分布・t分布・カイ二乗分布・F分布の期待値・分散・形状の特徴。" />
-      <FieldItem priority="重要" title="回帰分析・分散分析" detail="最小二乗法・決定係数・回帰係数の解釈。F値の構成（群内変動・群間変動への分解）も出題される。" />
-      <FieldItem priority="重要" title="記述統計" detail="平均・分散・標準偏差・四分位数・相関係数の計算と解釈。歪度・尖度・ジニ係数も出題範囲。" />
-      <FieldItem priority="標準" title="確率の基礎・ベイズの定理" detail="加法定理・乗法定理・条件付き確率。ベイズの定理は感度・特異度の計算に使う。" />
-      <FieldItem priority="標準" title="ほかにも出題範囲に入るもの" detail="データの収集法（観察研究と実験研究、標本調査と無作為抽出、フィッシャーの3原則）、時系列（指数化・移動平均）、点推定（不偏性・一致性）、カテゴリカルデータの分析、重回帰（偏回帰係数・回帰係数の検定・ダミー変数）も公式の出題範囲表に入っています。上の重要度はこのサイトの見立てで、公式は重要度を示していません。" />
-    </Section>
-
-    {/* 実践的アドバイス */}
-    <Section title="本番に向けた実践アドバイス">
-      {[
-        { icon: '⏱', title: '1問あたり2.5分を意識する', body: '90分・約35問で1問平均2.5分。確実に解ける問題から先に解き、計算に詰まったら見直しフラグを付けて次へ進む。' },
-        { icon: '🔢', title: '電卓のメモリ機能を練習する', body: 'M+でメモリ加算、M-でメモリ減算、MRで呼び出し。分散や標準偏差の計算で各項を計算してメモリに足していくと大幅な時間節約になる。' },
-        { icon: '📊', title: '正規分布表の読み方を練習する', body: 'z = 1.96 で95%、z = 2.58 で99%など基本値は暗記。統計数値表は紙で配られ試験後に回収されるので、画面の問題と手元の表を行き来する練習をしておきます。' },
-        { icon: '💻', title: '解答の入力方法', body: '2級はすべて選択問題です。画面のラジオボタンで選択肢を1つ選ぶ問題と、正解の番号をキーボードで入力する問題があります。' },
-      ].map(a => (
-        <div key={a.title} style={{ display: 'flex', gap: '0.75rem', padding: '0.5rem 0', borderBottom: '1px solid #f1f5f9' }}>
-          <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>{a.icon}</span>
-          <div>
-            <div style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.15rem' }}>{a.title}</div>
-            <div style={{ fontSize: '0.78rem', color: '#475569', lineHeight: 1.6 }}>{a.body}</div>
-          </div>
-        </div>
-      ))}
-      <div style={{ marginTop: '0.75rem', padding: '0.6rem 0.8rem', background: '#f0fdf4', borderRadius: 8, fontSize: '0.8rem', color: '#166534', display: 'flex', gap: '0.5rem' }}>
-        <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-        <span>このサイトの学習リファレンスは、2級の試験範囲に沿って構成されています。各モジュールの理解度チェックで定着を確認しながら進めましょう。</span>
-      </div>
-    </Section>
-  </div>
-);

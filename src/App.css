@@ -1291,3 +1291,18 @@ input[type="range"] {
 
 /* 回答後に色地になった選択肢では、段落の文字もボタンの白に合わせる（2026-12-25 監督：コントラスト 2.95〜3.25 だった） */
 .quiz-options button .content-p { color: inherit; }
+
+/* ── 頁の移動（リンク）と、出典・更新日 ───────────── */
+a.mod-row, a.nav-tab { text-decoration: none; box-sizing: border-box; }
+a.mod-row { font-family: var(--font-body); }
+.page-meta { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.8rem; line-height: 1.7; color: var(--text-muted); }
+.page-meta h3 { margin: 0 0 0.35rem; font-size: 0.85rem; color: var(--text); }
+.page-meta ul { margin: 0 0 0.6rem; padding-left: 1.2rem; }
+.page-meta p { margin: 0; }
+.page-meta a, .glossary-links a { color: var(--primary); overflow-wrap: anywhere; }
+.glossary-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.9rem 0 0; font-size: 0.8rem; }
+.module-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; font-size: 0.85rem; }
+.module-nav a { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0; color: var(--primary); font-weight: 600; text-decoration: none; }
+.cs-label { text-transform: none; }
+.privacy-page ul { font-size: 0.875rem; line-height: 1.75; padding-left: 1.4rem; }
+.content-body a { color: var(--primary); }
