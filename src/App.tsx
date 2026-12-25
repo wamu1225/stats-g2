@@ -744,7 +744,7 @@ function App() {
                       <span className="mod-no alt"><Shuffle size={16} /></span>
                       <span className="mod-main">
                         <span className="mod-title">全範囲クイズ</span>
-                        <span className="module-desc">全20問。順番は毎回変わります</span>
+                        <span className="module-desc">10分野から20問。順番は毎回変わります</span>
                       </span>
                       {progress[COMPREHENSIVE_KEY] && (
                         <span className={`progress-badge ${progress[COMPREHENSIVE_KEY].score === progress[COMPREHENSIVE_KEY].total ? 'perfect' : ''}`}>
