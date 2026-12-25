@@ -1288,3 +1288,6 @@ input[type="range"] {
 
 /* トップの「初めての人は 1.1 から」 */
 .start-first { width: 100%; justify-content: center; margin-bottom: 1rem; }
+
+/* 回答後に色地になった選択肢では、段落の文字もボタンの白に合わせる（2026-12-25 監督：コントラスト 2.95〜3.25 だった） */
+.quiz-options button .content-p { color: inherit; }
