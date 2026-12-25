@@ -42,7 +42,7 @@ export function buildUsecaseHtml(base: string): string {
   ${row(['事前の情報を加えて確率を更新する', 'ベイズの定理', lk('2.2-bayes','2.2')])}
   </tbody>${wrapClose}
 
-  <p style="margin-top:8px;font-size:0.85rem;color:#888">※ 早見表は典型的な対応を示すものです。前提条件（独立性・等分散・正規性・標本の大きさなど）の確認が必要な場合があります。詳細は各モジュールをご確認ください。</p>
+  <p style="margin-top:8px;font-size:0.85rem;color:#727272">※ 早見表は典型的な対応を示すものです。前提条件（独立性・等分散・正規性・標本の大きさなど）の確認が必要な場合があります。詳細は各モジュールをご確認ください。</p>
   <p style="margin-top:16px"><a href="${base}/" style="color:#2563eb">← ホームへ戻る</a></p>
 </article>`;
 }

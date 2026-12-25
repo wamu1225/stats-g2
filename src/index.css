@@ -20,7 +20,7 @@
   --text: rgba(0, 0, 0, 0.95);
   --text-body: rgba(0, 0, 0, 0.95);
   --text-muted: #615d59;
-  --text-placeholder: #a39e98;
+  --text-placeholder: #73706b; /* 12-25 監督：2.51→4.65（文字にも使っているため） */
 
   /* Borders — whisper-weight */
   --border: rgba(0, 0, 0, 0.1);
@@ -41,7 +41,7 @@
   --radius-sm: 6px;
 
   /* Semantic */
-  --accent: #dd5b2a;
+  --accent: #c45025; /* 12-25 監督：白文字のバッジ 3.75→4.64 */
   --accent-dark: #b8461c;
   --success: #1aae39;
   --success-bg: #f0fdf4;
