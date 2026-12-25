@@ -715,6 +715,9 @@ function App() {
             </motion.div>
           ) : view === 'dashboard' ? (
             <motion.div key="dash" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <button className="btn start-first" onClick={() => updateModuleId(modules[0].id)}>
+                初めての人は {modules[0].id.split('-')[0]} から <ArrowRight size={16} />
+              </button>
               <DistributionSelector onSelect={updateModuleId} />
               <div className="search-container">
                 <div className="search-input-wrapper">

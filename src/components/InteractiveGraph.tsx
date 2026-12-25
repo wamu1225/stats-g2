@@ -13,7 +13,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { motion } from 'framer-motion';
-import { normalPDF, tPDF, chi2PDF, fPDF, tCriticalValue } from '../utils/math';
+import { normalPDF, tPDF, chi2PDF, fPDF, tCriticalValue, fCriticalValue } from '../utils/math';
 import { BarChart3 } from 'lucide-react';
 
 interface Props {
@@ -46,6 +46,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
   const [alpha, setAlpha] = useState(0.05);
 
   const tCrit = useMemo(() => tCriticalValue(df, alpha), [df, alpha]);
+  const fCrit = useMemo(() => (type === 'f' ? fCriticalValue(df1, df, 0.05) : 0), [type, df1, df]);
 
   // Data generation for charts
   const chartData = useMemo(() => {
@@ -88,7 +89,8 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       }
     } else if (type === 'f') {
       for (let x = 0.05; x <= 5; x += 0.05) {
-        data.push({ x: parseFloat(x.toFixed(2)), y: fPDF(x, df1, df) });
+        const dens = fPDF(x, df1, df);
+        data.push({ x: parseFloat(x.toFixed(2)), y: dens, reject: x >= fCrit ? dens : null });
       }
     } else if (type === 'update') {
       // Simple Bayesian Update Visualization
@@ -153,7 +155,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       return { dots, line, r2, rSample };
     }
     return data;
-  }, [type, isT, n, df, df1, degree, corr, tCrit]);
+  }, [type, isT, n, df, df1, degree, corr, tCrit, fCrit]);
 
   const renderChart = () => {
     if (type === 'overfit') {
@@ -290,9 +292,9 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
         <ComposedChart data={data} margin={{ top: 10, right: 10, left: type === 'chi2' || type === 'f' ? 10 : -20, bottom: isT ? 4 : 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           {isT ? (
-            <XAxis dataKey="x" type="number" domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]} tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
+            <XAxis dataKey="x" type="number" domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]} tick={{ fontSize: 12, fill: '#615d59' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
           ) : type === 'chi2' || type === 'f' ? (
-            <XAxis dataKey="x" type="number" domain={type === 'chi2' ? [0, 20] : [0, 5]} ticks={type === 'chi2' ? [0, 5, 10, 15, 20] : [0, 1, 2, 3, 4, 5]} tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
+            <XAxis dataKey="x" type="number" domain={type === 'chi2' ? [0, 20] : [0, 5]} ticks={type === 'chi2' ? [0, 5, 10, 15, 20] : [0, 1, 2, 3, 4, 5]} tick={{ fontSize: 12, fill: '#615d59' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
           ) : (
             <XAxis dataKey="x" hide />
           )}
@@ -305,18 +307,31 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
             </>
           ) : isT ? (
             <>
-              <Line type="monotone" dataKey="normal" stroke="#94a3b8" strokeDasharray="5 5" dot={false} name="正規分布" />
+              <Line type="monotone" dataKey="normal" stroke="#94a3b8" strokeDasharray="5 5" dot={false} name="正規分布" isAnimationActive={false} />
               {type === 't-test' && <Area type="monotone" dataKey="reject" stroke="none" fill="#ef4444" fillOpacity={0.35} isAnimationActive={false} name="棄却域" />}
-              <Line type="monotone" dataKey="y" stroke="var(--primary)" strokeWidth={2} dot={false} name="t分布" />
+              <Line type="monotone" dataKey="y" stroke="var(--primary)" strokeWidth={2} dot={false} name="t分布" isAnimationActive={false} />
               {type === 't-test' && <ReferenceLine x={1.5} stroke="#b0461a" strokeWidth={2} label={{ value: 't=1.5', position: 'insideTopRight', fontSize: 12, fill: '#b0461a' }} />}
               {type === 't-test' && <ReferenceLine x={-tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `-${tCrit.toFixed(2)}`, position: 'insideBottomLeft', fontSize: 12, fill: '#ef4444' }} />}
               {type === 't-test' && <ReferenceLine x={tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `+${tCrit.toFixed(2)}`, position: 'insideBottomRight', fontSize: 12, fill: '#ef4444' }} />}
+            </>
+          ) : type === 'f' ? (
+            <>
+              <Area type="monotone" dataKey="y" fill="var(--primary)" stroke="var(--primary)" fillOpacity={0.2} dot={false} isAnimationActive={false} />
+              <Area type="monotone" dataKey="reject" stroke="none" fill="#ef4444" fillOpacity={0.6} isAnimationActive={false} name="上側5%" />
+              {fCrit <= 5 && <ReferenceLine x={fCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `5%点 ${fCrit.toFixed(2)}`, position: 'insideTopRight', fontSize: 12, fill: '#b91c1c' }} />}
+              {df1 === 2 && df === 9 && <ReferenceLine x={5} stroke="none" label={{ value: 'F=12.0 は範囲外 →', position: 'insideRight', fontSize: 12, fill: '#b0461a' }} />}
             </>
           ) : (
             <Area type="monotone" dataKey="y" fill="var(--primary)" stroke="var(--primary)" fillOpacity={0.3} dot={false} />
           )}
         </ComposedChart>
       </ResponsiveContainer>
+      {type === 'f' && (
+        <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#615d59', marginTop: 2 }}>
+          横軸は F の値、赤は上側5%（{fCrit.toFixed(2)} より右）{fCrit > 5 ? '。境目はグラフの範囲の外です' : ''}。
+          {df1 === 2 && df === 9 && ' 分散分析表の例の F＝12.0 は、5%点 4.26 よりずっと右（グラフの外）です。'}
+        </div>
+      )}
       {type === 't-tail' && (
         <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#615d59', marginTop: 2 }}>
           実線＝t分布、点線＝標準正規分布 N(0,1)。

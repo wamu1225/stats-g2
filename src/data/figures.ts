@@ -131,13 +131,13 @@ function histogramBinsSvg(): string {
     scores.forEach((v) => counts[Math.floor(v / w)]++);
     const mx = Math.max(...counts);
     const base = top + 70;
-    const bw = 320 / n;
+    const bw = 300 / n;
     const bars = counts
-      .map((c, i) => `<rect x="${(20 + i * bw).toFixed(1)}" y="${(base - (c / mx) * 52).toFixed(1)}" width="${bw.toFixed(1)}" height="${((c / mx) * 52).toFixed(1)}" fill="${color}" fill-opacity="0.7" stroke="#fff" stroke-width="${n > 20 ? 0.5 : 1}" />`)
+      .map((c, i) => `<rect x="${(40 + i * bw).toFixed(1)}" y="${(base - (c / mx) * 52).toFixed(1)}" width="${bw.toFixed(1)}" height="${((c / mx) * 52).toFixed(1)}" fill="${color}" fill-opacity="0.7" stroke="#fff" stroke-width="${n > 20 ? 0.2 : 0.5}" />`)
       .join('');
-    return `<text x="14" y="${top + 10}" font-size="12.8" font-weight="700" fill="${INK}">${title}</text><text x="346" y="${top + 10}" text-anchor="end" font-size="12.6" fill="#615d59">${note}</text>${bars}<line x1="20" y1="${base}" x2="340" y2="${base}" stroke="${GRAY}" />`;
+    return `<text x="14" y="${top + 10}" font-size="12.8" font-weight="700" fill="${INK}">${title}</text><text x="346" y="${top + 10}" text-anchor="end" font-size="12.6" fill="#615d59">${note}</text>${bars}<line x1="40" y1="${base}" x2="340" y2="${base}" stroke="${GRAY}" /><line x1="40" y1="${base - 56}" x2="40" y2="${base}" stroke="${GRAY}" /><line x1="36" y1="${base - 52}" x2="40" y2="${base - 52}" stroke="${GRAY}" /><text x="34" y="${base - 48}" text-anchor="end" font-size="12.6" fill="#615d59">${mx}人</text><text x="34" y="${base + 4}" text-anchor="end" font-size="12.6" fill="#615d59">0</text>`;
   };
-  const ticks = [0, 50, 100].map((v) => `<text x="${20 + v * 3.2 - (v === 100 ? 6 : 0)}" y="260" text-anchor="middle" font-size="12.6" fill="#615d59">${v}</text>`).join('');
+  const ticks = [0, 50, 100].map((v) => `<text x="${40 + v * 3 - (v === 100 ? 6 : 0)}" y="260" text-anchor="middle" font-size="12.6" fill="#615d59">${v}</text>`).join('');
   return `<svg viewBox="0 0 360 266" role="img" aria-label="同じ100人の試験点数を、階級幅2点・10点・50点で描いたヒストグラム。2点だとぎざぎざで形が分からず、10点だと山の形が見え、50点だと2本だけで形が消える" class="g2-fig-svg">
     ${panel(2, 4, '階級幅 2点', 'ぎざぎざで形が見えない', GRAY)}
     ${panel(10, 90, '階級幅 10点', '山の形が見える', TEAL)}
@@ -489,7 +489,7 @@ function normalShapeSvg(): string {
     `<path d="M${path(m, sd, base2, sc2, 140, 200).join(' L')}" fill="none" stroke="${color}" stroke-width="2.2" ${dash} />`;
   return `<svg viewBox="0 0 330 312" role="img" aria-label="身長170cm・標準偏差6cmの正規分布。170±6cmに約68%、±12cmに約95%、±18cmに約99.7%。下の段は、平均を176cmへ動かすと山が右へ、標準偏差を9cmにすると山が低く広がる" class="g2-fig-svg">
     <text x="14" y="16" font-size="12" font-weight="700" fill="${INK}">身長 N(170, 6²) の面積</text>
-    ${band(146, 194, TEAL, 0.1)}${band(158, 182, TEAL, 0.2)}${band(164, 176, TEAL, 0.38)}${curve1}
+    ${band(152, 188, TEAL, 0.12)}${band(158, 182, TEAL, 0.2)}${band(164, 176, TEAL, 0.38)}${curve1}
     <line x1="14" y1="${base1}" x2="316" y2="${base1}" stroke="${GRAY}" stroke-width="1.2" />${ticks}
     <text x="165" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">68%</text>
     <text x="${X(179.2)}" y="82" text-anchor="start" font-size="11.5" font-weight="700" fill="${TEAL}">±2σで95%</text>
@@ -605,7 +605,7 @@ function memorylessSvg(): string {
   const b2 = 312;
   return `<svg viewBox="0 0 300 372" role="img" aria-label="平均2分の指数分布。2分以上待つ確率は0.368、3分以上は0.223。2分待った後に残りの面積を全体とみなすと、さらに1分以上待つ確率は0.223÷0.368＝0.607で、最初から1分以上待つ確率と同じ" class="g2-fig-svg">
     <text x="6" y="18" font-size="12.5" font-weight="700" fill="${INK}">最初の時点（λ＝1/2）</text>
-    ${area(2, 0, b1, TEAL, 0.22)}${area(3, 0, b1, ORANGE, 0.6)}
+    ${area(1, 0, b1, GRAY, 0.22)}${area(2, 0, b1, TEAL, 0.22)}${area(3, 0, b1, ORANGE, 0.6)}
     <path d="M${curve(0, 8, 0, b1)}" fill="none" stroke="${TEAL}" stroke-width="2.2" />
     <line x1="${X(1)}" y1="36" x2="${X(1)}" y2="${b1}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 3" />
     <text x="${X(1) + 5}" y="42" font-size="12" font-weight="700" fill="${INK}">1分以上：0.607</text>
@@ -641,7 +641,7 @@ function ciWidthSvg(): string {
   return `<svg viewBox="0 0 330 214" role="img" aria-label="母標準偏差10の母集団で、標本平均50のまわりの95%信頼区間。nが25なら幅7.84、100なら3.92、400なら1.96。nを4倍にすると幅は半分" class="g2-fig-svg">
     <text x="14" y="16" font-size="12" font-weight="700" fill="${INK}">95%信頼区間 ＝ x̄ ± 1.96 × σ/√n（σ＝10、x̄＝50）</text>
     ${body}
-    <line x1="${X(50)}" y1="30" x2="${X(50)}" y2="190" stroke="${GRAY}" stroke-dasharray="3 3" />
+    ${[[64, 76], [116, 128], [168, 190]].map(([a, b]) => `<line x1="${X(50)}" y1="${a}" x2="${X(50)}" y2="${b}" stroke="${GRAY}" stroke-dasharray="3 3" />`).join('')}
     <text x="${X(50)}" y="206" text-anchor="middle" font-size="12" fill="#615d59">標本平均 50</text>
     <text x="316" y="206" text-anchor="end" font-size="11.5" font-weight="700" fill="${ORANGE}">n を4倍で幅は半分</text>
   </svg>`;

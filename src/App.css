@@ -1285,3 +1285,6 @@ input[type="range"] {
     min-height: 32px;
   }
 }
+
+/* トップの「初めての人は 1.1 から」 */
+.start-first { width: 100%; justify-content: center; margin-bottom: 1rem; }

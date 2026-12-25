@@ -729,10 +729,10 @@ function interactionSvg(): string {
   };
   return svg(
     362,
-    '肥料と水やり回数の2要因の図。上は2本の線が平行で、水やりを増やした効果はどちらの肥料でも同じ（交互作用なし）。下は線が交わり、水やりを増やすと肥料Aは大きく伸びて肥料Bは少し下がる（交互作用あり）',
+    '肥料と水やり回数の2要因の図。上は2本の線が平行で、水やりを増やした効果はどちらの肥料でも同じ（交互作用なし）。下は線が平行でなく、水やりを増やすと肥料Aは大きく伸びて肥料Bは少し下がる（交互作用あり）',
     head(18, '交互作用なし：線が平行') +
       panel(30, [7, 11], [9, 13]) +
-      head(196, '交互作用あり：線が交わる', ORANGE_TEXT) +
+      head(196, '交互作用あり：線が平行でない', ORANGE_TEXT) +
       panel(212, [7, 14], [10, 9]) +
       tx(150, 358, '一方の効果が、もう一方の水準で変わる', { anchor: 'middle', color: INK, bold: true }),
   );
@@ -890,7 +890,243 @@ function aicSvg(): string {
   );
 }
 
+// ───── 点検の指摘で足した図（2026-12-25） ─────
+
+// 1.2 節2：分布の形を4つ
+function distShapesSvg(): string {
+  const panel = (x: number, y: number, title: string, hs: number[], color: string) =>
+    tx(x + 68, y, title, { anchor: 'middle', color: INK, bold: true }) +
+    hs.map((h, i) => box(x + 4 + i * (128 / hs.length), y + 70 - h, 128 / hs.length - 1.5, h, color, 0.6, false)).join('') +
+    ln(x, y + 70, x + 136, y + 70);
+  return svg(
+    188,
+    '分布の形の4つの小さなヒストグラム。右に裾が長い、左に裾が長い、左右対称、山が2つの双峰',
+    panel(6, 16, '右に裾が長い', [30, 56, 44, 30, 20, 13, 9, 6, 4], TEAL) +
+      panel(158, 16, '左に裾が長い', [4, 6, 9, 13, 20, 30, 44, 56, 30], TEAL) +
+      panel(6, 110, '左右対称（ベル型）', [5, 12, 27, 46, 56, 46, 27, 12, 5], TEAL) +
+      panel(158, 110, '双峰（山が2つ）', [14, 40, 52, 26, 10, 24, 48, 38, 12], ORANGE),
+  );
+}
+
+// 1.2 節3：x̄ と ȳ の線で4区画に分け、ずれの積の符号を色で示す
+const COV_POINTS: [number, number][] = [[1, 2], [2, 3], [3, 2], [3, 4], [4, 7], [5, 4], [5, 6], [6, 5], [7, 8], [8, 6], [8, 9], [9, 8]];
+function covSignSvg(): string {
+  const mx = COV_POINTS.reduce((a, p) => a + p[0], 0) / COV_POINTS.length;
+  const my = COV_POINTS.reduce((a, p) => a + p[1], 0) / COV_POINTS.length;
+  const X = (v: number) => 30 + v * 26;
+  const Y = (v: number) => 268 - v * 24;
+  const quad = (x1: number, x2: number, y1: number, y2: number, c: string) => box(X(x1), Y(y2), X(x2) - X(x1), Y(y1) - Y(y2), c, 0.12, false);
+  return svg(
+    318,
+    '12個の点の散布図を、xの平均とyの平均の2本の線で4区画に分けた図。右上と左下はずれの積が正、左上と右下は負。点の多くが右上と左下にあるので共分散は正になる',
+    quad(mx, 10, my, 10, TEAL) + quad(0, mx, 0, my, TEAL) + quad(0, mx, my, 10, ORANGE) + quad(mx, 10, 0, my, ORANGE) +
+      ln(30, 268, 292, 268) + ln(30, 22, 30, 268) +
+      ln(X(mx), 22, X(mx), 268, INK, 1.4, '4 3') + ln(30, Y(my), 290, Y(my), INK, 1.4, '4 3') +
+      COV_POINTS.map(([x, y]) => dot(X(x), Y(y), 4.5, (x - mx) * (y - my) > 0 ? TEAL : ORANGE)).join('') +
+      tx(286, 40, '積は＋', { anchor: 'end', color: TEAL, bold: true, size: 13 }) +
+      tx(36, 40, '積は−', { color: ORANGE_TEXT, bold: true, size: 13 }) +
+      tx(36, 260, '積は＋', { color: TEAL, bold: true, size: 13 }) +
+      tx(286, 260, '積は−', { anchor: 'end', color: ORANGE_TEXT, bold: true, size: 13 }) +
+      tx(X(mx), 284, 'x の平均', { anchor: 'middle', color: INK }) +
+      tx(36, Y(my) + 16, 'y の平均', { color: INK }) +
+      tx(292, 300, 'x', { anchor: 'end' }) + tx(12, 26, 'y') +
+      tx(150, 314, '右上がりなら「＋」の区画の点が多い', { anchor: 'middle', color: INK, bold: true }),
+  );
+}
+
+// 4.1 節2：95%信頼区間を20回作る（σ＝10、n＝100、母平均50）
+function ciTwentySvg(): string {
+  const mu = 50;
+  const half = 1.96 * (10 / Math.sqrt(100));
+  const r = rng(8);
+  const means = Array.from({ length: 20 }, () => mu + (10 / Math.sqrt(100)) * gauss(r));
+  const X = (v: number) => 150 + (v - mu) * 36;
+  const rows = means
+    .map((m, i) => {
+      const y = 46 + i * 11.5;
+      const miss = Math.abs(m - mu) > half;
+      return ln(X(m - half), y, X(m + half), y, miss ? ORANGE : TEAL, miss ? 3.6 : 2.2) + dot(X(m), y, miss ? 3.6 : 2.6, miss ? ORANGE : TEAL);
+    })
+    .join('');
+  return svg(
+    324,
+    '母平均50の母集団から標本を20回取り、そのたびに95%信頼区間を作った図。19本は母平均の線をまたぎ、1本だけが外れている',
+    head(18, '同じ方法で区間を20回作る') +
+      rows +
+      ln(X(mu), 32, X(mu), 276, INK, 1.4, '4 3') +
+      ln(14, 276, 286, 276) +
+      [47, 48, 49, 50, 51, 52, 53].map((v) => ln(X(v), 276, X(v), 280) + tx(X(v), 293, String(v), { anchor: 'middle' })).join('') +
+      tx(150, 316, '橙の1本だけが母平均50を含まない', { anchor: 'middle', color: ORANGE_TEXT, bold: true }),
+  );
+}
+// 4.1 節3：標準正規分布と自由度4の t 分布
+function tVsNormalSvg(): string {
+  const X = (v: number) => 150 + v * 32;
+  const base = 188;
+  const Y = (d: number) => base - d * 360;
+  const t4 = (v: number) => tpdf(v, 4);
+  const z = (v: number) => npdf(v, 0, 1);
+  return svg(
+    272,
+    '標準正規分布と自由度4のt分布を重ねた図。t分布は裾が厚く、両側5%の境目は正規分布が±1.96、自由度4のt分布が±2.78',
+    head(18, '裾の厚さと、両側5%の境目') +
+      path(`M${pts(z, -4.3, 4.3, X, Y, 140)}`, INK, 1.6) +
+      path(`M${pts(t4, -4.3, 4.3, X, Y, 140)}`, TEAL, 2.4) +
+      ln(10, base, 290, base) +
+      [-1.96, 1.96].map((v) => ln(X(v), 74, X(v), base + 4, INK, 1.4, '4 3')).join('') +
+      [-2.776, 2.776].map((v) => ln(X(v), 110, X(v), base + 4, TEAL, 2, '6 3')).join('') +
+      tx(X(1.96) - 3, base + 18, '1.96', { anchor: 'middle', color: INK, bold: true }) +
+      tx(X(-1.96) + 3, base + 18, '−1.96', { anchor: 'middle', color: INK, bold: true }) +
+      tx(X(2.776) + 4, base + 18, '2.78', { color: TEAL, bold: true }) +
+      tx(X(-2.776) - 4, base + 18, '−2.78', { anchor: 'end', color: TEAL, bold: true }) +
+      ln(14, 236, 38, 236, INK, 1.6) + tx(44, 240, '標準正規分布（境目 ±1.96）', { color: INK }) +
+      ln(14, 258, 38, 258, TEAL, 2.4) + tx(44, 262, 't分布 自由度4（境目 ±2.78）', { color: TEAL, bold: true }),
+  );
+}
+
+// 4.2 節4：両側検定と片側検定の棄却域
+function oneTwoSidedSvg(): string {
+  const X = (v: number) => 150 + v * 34;
+  const f = (v: number) => npdf(v, 0, 1);
+  const panel = (base: number, two: boolean) => {
+    const Y = (d: number) => base - d * 190;
+    const c = two ? 1.96 : 1.645;
+    return (
+      (two ? areaPath(f, -4, -c, X, Y, ORANGE, 0.75) : '') +
+      areaPath(f, c, 4, X, Y, ORANGE, 0.75) +
+      path(`M${pts(f, -4, 4, X, Y, 120)}`, INK, 1.6) +
+      ln(10, base, 290, base) +
+      (two ? [-c, c] : [c]).map((v) => ln(X(v), base - 34, X(v), base + 4, ORANGE, 1.6, '4 3') + tx(X(v), base + 18, v > 0 ? String(v) : `−${-v}`, { anchor: 'middle', color: ORANGE_TEXT, bold: true })).join('') +
+      tx(X(0), base + 18, '0', { anchor: 'middle' }) +
+      tx(294, base - 40, two ? '右に2.5%' : '右に5%', { anchor: 'end', color: ORANGE_TEXT, bold: true }) +
+      (two ? tx(6, base - 40, '左に2.5%', { color: ORANGE_TEXT, bold: true }) : '')
+    );
+  };
+  return svg(
+    268,
+    '有意水準5%の棄却域。両側検定はプラスマイナス1.96の外側に2.5%ずつ、右片側検定は1.645より右に5%',
+    head(18, '両側検定（H₁：等しくない）') + panel(112, true) + head(154, '右片側検定（H₁：大きい）') + panel(246, false),
+  );
+}
+
+// 4.4 節1：x̄₁、x̄₂、差の分布を同じ横軸で
+function diffDistSvg(): string {
+  const X = (v: number) => 14 + (v + 0.5) * 16.6;
+  const panel = (base: number, m: number, sd: number, color: string) => {
+    const Y = (d: number) => base - d * 150;
+    const f = (v: number) => npdf(v, m, sd);
+    return areaPath(f, -0.5, 16, X, Y, color, 0.2) + path(`M${pts(f, -0.5, 16, X, Y, 160)}`, color, 2) + ln(10, base, 290, base) + ln(X(m), base - 150 * f(m), X(m), base, color, 1.2, '3 3');
+  };
+  return svg(
+    320,
+    '標本平均1の分布は中心12、標本平均2の分布は中心8で、どちらも標準誤差1。差の分布は中心4で、標準誤差は約1.41になり、2つより低く広い',
+    head(18, 'x̄₁ の分布（中心12、SE＝1）', TEAL) + panel(94, 12, 1, TEAL) +
+      head(118, 'x̄₂ の分布（中心8、SE＝1）', ORANGE_TEXT) + panel(194, 8, 1, ORANGE) +
+      head(218, '差 x̄₁−x̄₂ の分布（中心4、SE≈1.41）') + panel(294, 4, Math.SQRT2, INK) +
+      [0, 4, 8, 12, 16].map((v) => tx(X(v), 311, String(v), { anchor: 'middle' })).join(''),
+  );
+}
+
+// 5.1：残差プロットの良い例と悪い例
+function residualPlotsSvg(): string {
+  const r = rng(51);
+  const n = 36;
+  const xs = Array.from({ length: n }, (_, i) => 0.3 + (9.4 * i) / (n - 1));
+  const good = xs.map(() => 0.8 * gauss(r));
+  const curved = xs.map((x) => 0.13 * (x - 5) ** 2 - 1.1 + 0.25 * gauss(r));
+  const funnel = xs.map((x) => (0.08 + 0.17 * x) * gauss(r));
+  const panel = (top: number, title: string, es: number[], color: string) => {
+    const mid = top + 52;
+    return (
+      head(top + 4, title, color === TEAL ? TEAL : ORANGE_TEXT) +
+      ln(30, top + 12, 30, top + 92) +
+      ln(30, mid, 290, mid, INK, 1.2, '4 3') +
+      tx(24, mid + 4, '0', { anchor: 'end' }) +
+      es.map((e, i) => dot(36 + xs[i] * 26, Math.max(top + 14, Math.min(top + 92, mid - e * 17)), 3, color, 0.85)).join('')
+    );
+  };
+  return svg(
+    336,
+    '横軸が予測値、縦軸が残差の図3枚。良い例は0のまわりに偏りなく散らばる。U字型は曲がりがあり線形性が疑われる。ファンネル型は右ほど広がり等分散性が疑われる',
+    panel(12, '良い：0のまわりに無作為', good, TEAL) +
+      panel(116, 'U字型：線形性が疑わしい', curved, ORANGE) +
+      panel(220, '広がる形：等分散性が疑わしい', funnel, ORANGE) +
+      tx(290, 332, '横軸＝予測値、縦軸＝残差', { anchor: 'end' }),
+  );
+}
+
+// 5.1：回帰の出力表（5人の例）
+function regCoefTable(): string {
+  const cell = (tag: string, t: string, i: number) => `<${tag} style="padding:6px 5px;border-bottom:${tag === 'th' ? `2px solid ${TEAL}` : '1px solid #e8e7e5'};font-size:13px;text-align:${i === 0 ? 'left' : 'right'};white-space:nowrap">${t}</${tag}>`;
+  const row = (tag: string, cs: string[]) => `<tr>${cs.map((c, i) => cell(tag, c, i)).join('')}</tr>`;
+  return `<div style="overflow-x:auto"><table style="border-collapse:collapse;margin:0 auto;color:${INK}"><thead>${row('th', ['', '係数', '標準誤差', 't値', 'p値'])}</thead><tbody>${row('td', ['切片', '45.6', '1.149', '39.7', '約0.00004'])}${row('td', ['勉強時間', '4.8', '0.346', '13.9', '約0.0008'])}</tbody></table></div>`;
+}
+
+// 3.4 節4：ばらつきを調べるときの2つの分布
+function chiFShapesSvg(): string {
+  const lgam = (z: number): number => (z === 1 ? 0 : z === 0.5 ? Math.log(Math.sqrt(Math.PI)) : Math.log(z - 1) + lgam(z - 1));
+  const chi = (x: number) => (x <= 0 ? 0 : Math.exp(1.5 * Math.log(x) - x / 2 - 2.5 * Math.log(2) - lgam(2.5)));
+  const fd = (x: number) => (x <= 0 ? 0 : Math.exp(lgam(7.5) - lgam(2.5) - lgam(5) + 2.5 * Math.log(0.5) + 1.5 * Math.log(x) - 7.5 * Math.log(1 + 0.5 * x)));
+  const panel = (base: number, f: (x: number) => number, max: number, k: number, ticks: number[], color: string) => {
+    const X = (v: number) => 20 + (v / max) * 264;
+    const Y = (d: number) => base - d * k;
+    return areaPath(f, 0, max, X, Y, color, 0.18) + path(`M${pts(f, 0, max, X, Y, 140)}`, color, 2) + ln(20, base, 288, base) + ticks.map((v) => ln(X(v), base, X(v), base + 4) + tx(X(v), base + 17, String(v), { anchor: 'middle' })).join('');
+  };
+  return svg(
+    316,
+    'ばらつきを調べるときの分布の形。上は自由度5のカイ二乗分布、下は自由度5と10のF分布。どちらも0以上の値だけをとり、右の裾が長い',
+    head(18, '1つの集団の分散は想定どおり？', TEAL) + tx(6, 36, 'カイ二乗分布（自由度5）', { color: TEAL, bold: true }) +
+      panel(130, chi, 16, 520, [0, 5, 10, 15], TEAL) +
+      head(176, '2つの集団の分散は同じ？', ORANGE_TEXT) + tx(6, 194, 'F分布（自由度5と10）', { color: ORANGE_TEXT, bold: true }) +
+      panel(292, fd, 5, 110, [0, 1, 2, 3, 4, 5], ORANGE) +
+      tx(294, 250, '同じなら1の付近', { anchor: 'end' }),
+  );
+}
+
+// 5.4 節2：12個の収穫量と、群間・群内のずれ
+function anovaDotsSvg(): string {
+  const groups = [
+    { name: '肥料A', vals: [9, 10, 11, 10], mean: 10 },
+    { name: '肥料B', vals: [12, 14, 14, 16], mean: 14 },
+    { name: '肥料C', vals: [11, 12, 12, 13], mean: 12 },
+  ];
+  const Y = (v: number) => 252 - (v - 8) * 24;
+  const body = groups
+    .map((g, gi) => {
+      const x0 = 70 + gi * 80;
+      const between = g.mean === 12 ? '' : ln(x0 - 22, Y(12), x0 - 22, Y(g.mean), TEAL, 4);
+      const within = g.vals.map((v, i) => {
+        const x = x0 - 8 + i * 12;
+        return (v === g.mean ? '' : ln(x, Y(g.mean), x, Y(v), ORANGE, 2.6)) + dot(x, Y(v), 3.8, INK);
+      }).join('');
+      return between + ln(x0 - 28, Y(g.mean), x0 + 36, Y(g.mean), TEAL, 2.2) + within + tx(x0 + 6, 270, g.name, { anchor: 'middle', color: INK, bold: true }) + tx(x0 + 6, 287, `平均${g.mean}`, { anchor: 'middle', color: TEAL, bold: true });
+    })
+    .join('');
+  return svg(
+    346,
+    '肥料A、B、Cの収穫量12個の点。全体平均12の線と、群平均10、14、12の線。群平均と全体平均の差が群間、各点と群平均の差が群内のずれ',
+    head(18, '収穫量のずれを2つに分ける') +
+      ln(34, 36, 34, 254) +
+      [8, 10, 12, 14, 16].map((v) => ln(30, Y(v), 34, Y(v)) + tx(26, Y(v) + 4, String(v), { anchor: 'end' })).join('') +
+      ln(34, Y(12), 292, Y(12), INK, 1.4, '5 3') +
+      tx(292, 40, '点線＝全体平均12', { anchor: 'end', color: INK }) +
+      body +
+      ln(14, 312, 32, 312, TEAL, 4) + tx(38, 316, '群間：群平均 − 全体平均', { color: TEAL, bold: true }) +
+      ln(14, 334, 32, 334, ORANGE, 3) + tx(38, 338, '群内：各点 − 群平均', { color: ORANGE_TEXT, bold: true }),
+  );
+}
+
 export const EXAM_FIGURES: Record<string, string> = {
+  'f-dist-shapes': fig(distShapesSvg(), '裾が長く伸びている側の名前で呼びます。山が右に寄っていても、左へ裾が伸びていれば「左に裾が長い」です。'),
+  'f-cov-sign': fig(covSignSvg(), '2本の点線は x と y の平均です。右上と左下の点は (xᵢ−x̄)(yᵢ−ȳ) が正、左上と右下の点は負になります。この12点は正の区画に多く集まるので、足し合わせた共分散は正になります。'),
+  'f-ci-twenty': fig(ciTwentySvg(), '母標準偏差10、n＝100、区間は x̄±1.96 の計算例です。区間の位置は標本ごとに変わり、母平均は動きません。20回のうち何本外れるかも毎回変わり、長い目で見ると約5%です。'),
+  'f-t-vs-normal': fig(tVsNormalSvg(), '自由度4（n＝5）の例です。s を使うぶん不確かさが増えるので、95%信頼区間の係数は1.96より大きい2.78になります。'),
+  'f-one-two-sided': fig(oneTwoSidedSvg(), '同じ有意水準5%でも、片側検定は5%を片方に集めるので境目が内側（1.645）になります。対立仮説の向きは、データを見る前に決めます。'),
+  'f-diff-dist': fig(diffDistSvg(), '独立な2つの標本平均の差は、分散が足し算になります。SE は √(1²+1²)≈1.41 で、差の山は3つの中でいちばん広く低くなります（数値は説明用の例）。'),
+  'f-residual-plots': fig(residualPlotsSvg(), '作ったデータの例です。残差に形が残っていたら、直線のモデルで取りきれていないものがあります。'),
+  'f-reg-coef': fig(regCoefTable(), '勉強時間と点数の5人の例の出力表です。'),
+  'f-spread-shapes': fig(chiFShapesSvg(), 'どちらも分散（2乗の量）をもとにするので0以上の値だけをとり、右の裾が長い形になります。形は自由度で変わります。'),
+  'f-anova-points': fig(anovaDotsSvg(), '緑の太い縦線が大きく、橙の線が小さいほど、群の違いがはっきりします。肥料Cは群平均が全体平均と同じ12なので、群間のずれは0です。縦軸は収穫量です。'),
   'f-two-sample': fig(twoSampleSvg(), '2群のデータは分布が重なっているので、標本平均の差 x̄₁ − x̄₂ があっても「たまたま」かもしれません。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ₁ ≠ μ₂）を判断します。重なりが大きく差が小さいほど、有意と言いにくくなります。'),
   'f-sample-means': fig(sampleMeansSvg(), '同じ30人から選んでも、選ばれる5人が変われば平均も変わります。この平均の散らばり方が標本分布です。平均をとると高い人と低い人が打ち消し合うので、一人ひとりの身長より狭い範囲に集まります。'),
   'f-standard-error': fig(standardErrorSvg(), 'どちらも母平均を中心にした山（面積1）です。標本の大きさを4倍にすると、横幅が半分になり、高さは2倍になります（母標準偏差10の例）。'),
@@ -905,7 +1141,7 @@ export const EXAM_FIGURES: Record<string, string> = {
   'f-paired': fig(pairedSvg(), '自由度4の両側5%点は約2.78です。1人ずつの差をとると個人差（130〜170）が打ち消されて、下がったことがはっきりします。'),
   'f-prop-diff': fig(propDiffSvg(), '上は観測した支持率、下は差の信頼区間です。区間が0より右にあるので、検定の結論（差がある）と合います。信頼区間の幅には各群の比率を、検定の分母には合併した比率を使います。'),
   'f-f-test': fig(fTestSvg(), '大きい方の分散を分子にすると、左側の棄却域が右側にまとまります。そのため両側5%の検定でも、右側の面積は2.5%（橙）です。'),
-  'f-reg-line': fig(regLineSvg(), '§5 で使う5人の例です。直線は、残差（点と直線の縦のずれ）の2乗の合計がいちばん小さくなる位置に引かれます。'),
+  'f-reg-line': fig(regLineSvg(), 'このあと出力表の節で使う5人の例です。直線は、残差（点と直線の縦のずれ）の2乗の合計がいちばん小さくなる位置に引かれます。'),
   'f-r2-split': fig(r2SplitSvg(), '同じ5人の例です。直線を使わず全員を平均の60点と予測したときのずれ（全体234）のうち、直線で230.4が説明でき、残るのは3.6だけです。'),
   'f-multicollinearity': fig(multicolSvg(), '説明変数どうしがほぼ同じ動きをすると、「X₁の効き」と「X₂の効き」を分けられなくなります。片方が大きく推定されると、もう片方が小さく推定されます（30人分のデータを作った計算例）。'),
   'f-chi2-cells': fig(chi2CellsSvg(), 'どのマスも期待度数25から5だけずれているので、寄与は1.0ずつです。2乗するので、多すぎるマスも少なすぎるマスも同じだけ χ² を増やします。'),

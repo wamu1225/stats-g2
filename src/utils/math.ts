@@ -124,3 +124,26 @@ export function calculatePCA(points: { x: number; y: number }[]) {
 
   return { angle, ratio };
 }
+
+/** F分布の上側確率 P(F > x)。x より右を t = x + 1/v² − 1 の置き換えで数値積分する（裾の重い自由度1でも合う） */
+export function fUpperTailArea(x: number, df1: number, df2: number): number {
+  const steps = 4000;
+  let sum = 0;
+  for (let i = 0; i < steps; i++) {
+    const v = (i + 0.5) / steps;
+    const t = x + 1 / (v * v) - 1;
+    sum += (2 * fPDF(t, df1, df2)) / (v * v * v);
+  }
+  return sum / steps;
+}
+
+/** 上側確率が alpha になる F の値 */
+export function fCriticalValue(df1: number, df2: number, alpha: number): number {
+  let lo = 0.0001;
+  let hi = 10000;
+  for (let i = 0; i < 60; i++) {
+    const mid = Math.sqrt(lo * hi);
+    if (fUpperTailArea(mid, df1, df2) > alpha) lo = mid; else hi = mid;
+  }
+  return Math.sqrt(lo * hi);
+}
