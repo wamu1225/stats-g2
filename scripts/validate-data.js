@@ -11,7 +11,7 @@ let errors = [];
 
 // Supported interactive types (Must match InteractiveGraph.tsx)
 const validInteractiveTypes = [
-  'normal', 't', 'chi2', 'f', 'pca', 'regression', 'logistic', 'mcmc', 'gibbs', 'update', 'overfit', 'outlier', 'multico', 'skewkurt'
+  'normal', 't', 't-tail', 't-test', 'chi2', 'f', 'pca', 'regression', 'logistic', 'mcmc', 'gibbs', 'update', 'overfit', 'outlier', 'multico', 'skewkurt'
 ];
 
 const mathKeywords = [
