@@ -150,7 +150,7 @@ function histogramBinsSvg(): string {
 function spuriousSvg(): string {
   const node = (x: number, y: number, w: number, label: string, c: string) =>
     `<rect x="${x}" y="${y}" width="${w}" height="30" rx="6" fill="${c}" fill-opacity="0.13" stroke="${c}" stroke-width="1.5" /><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">${label}</text>`;
-  return `<svg viewBox="0 0 360 214" role="img" aria-label="擬相関：気温が上がるとアイス売上も水難事故も増えるので、アイス売上と水難事故に相関が出る。気温の影響をそろえると相関は0に近づく" class="g2-fig-svg">
+  return `<svg viewBox="0 0 360 214" role="img" aria-label="擬相関：気温が上がるとアイス売上も水難事故も増えるので、アイス売上と水難事故に相関が出る。相関は0.80だが、気温の影響をそろえた偏相関は0.15と小さい（本文の仮の値）" class="g2-fig-svg">
     <defs><marker id="g2sp-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${TEAL}" /></marker></defs>
     ${node(120, 8, 120, '気温（交絡変数）', TEAL)}
     <line x1="150" y1="40" x2="82" y2="96" stroke="${TEAL}" stroke-width="2" marker-end="url(#g2sp-a)" />
@@ -160,10 +160,10 @@ function spuriousSvg(): string {
     ${node(14, 100, 136, 'アイス売上', ORANGE)}
     ${node(210, 100, 136, '水難事故', ORANGE)}
     <line x1="150" y1="115" x2="210" y2="115" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="4 4" />
-    <text x="180" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="${ORANGE}">見かけの相関 r &gt; 0</text>
+    <text x="180" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="${ORANGE}">見かけの相関 r ＝ 0.80</text>
     <text x="180" y="167" text-anchor="middle" font-size="12.6" fill="#615d59">（直接の原因ではない）</text>
     <line x1="30" y1="178" x2="330" y2="178" stroke="${GRAY}" stroke-dasharray="2 3" />
-    <text x="180" y="198" text-anchor="middle" font-size="12.8" font-weight="700" fill="${INK}">気温をそろえて見る（偏相関）と ≈ 0</text>
+    <text x="180" y="198" text-anchor="middle" font-size="12.8" font-weight="700" fill="${INK}">気温をそろえて見る（偏相関）と 0.15</text>
   </svg>`;
 }
 
@@ -313,10 +313,10 @@ function factoryTreeSvg(): string {
     `<rect x="${x}" y="${y}" width="${w}" height="24" rx="4" fill="${c}" fill-opacity="${strong ? 0.28 : 0.12}" stroke="${c}" stroke-width="1.4" /><text x="${x + w / 2}" y="${y + 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">${label}</text>`;
   const edge = (x1: number, y1: number, x2: number, y2: number, lab: string, lx: number, ly: number) =>
     `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GRAY}" stroke-width="1.5" /><text x="${lx}" y="${ly}" font-size="11.5" font-weight="700" fill="#615d59">${lab}</text>`;
-  return `<svg viewBox="0 0 330 238" role="img" aria-label="1品を選ぶと、工場Aが60%・工場Bが40%。不良率はAが2%、Bが5%。不良の枝の確率は0.012と0.020で、足した0.032が全確率" class="g2-fig-svg">
+  return `<svg viewBox="0 0 330 238" role="img" aria-label="1品を選ぶと、工場B₁が60%・工場B₂が40%。不良率はB₁が2%、B₂が5%。不良の枝の確率は0.012と0.020で、足した0.032が全確率" class="g2-fig-svg">
     ${node(6, 106, 52, '1品選ぶ', INK)}
     ${edge(58, 112, 112, 60, '60%', 64, 78)}${edge(58, 130, 112, 176, '40%', 64, 162)}
-    ${node(112, 48, 62, '工場A', TEAL)}${node(112, 164, 62, '工場B', ORANGE)}
+    ${node(112, 48, 62, '工場B₁', TEAL)}${node(112, 164, 62, '工場B₂', ORANGE)}
     ${edge(174, 56, 214, 36, '2%', 184, 36)}${edge(174, 60, 214, 72, '98%', 178, 78)}
     ${edge(174, 172, 214, 152, '5%', 184, 152)}${edge(174, 176, 214, 188, '95%', 178, 194)}
     ${node(214, 24, 110, '不良 0.012', TEAL, true)}${node(214, 62, 110, '良 0.588', TEAL)}
@@ -335,13 +335,13 @@ function factoryPosteriorSvg(): string {
     <text x="${X0 + wa / 2}" y="${y + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${aLab}</text>
     <text x="${X0 + wa + (W - wa) / 2}" y="${y + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${bLab}</text>`;
   };
-  return `<svg viewBox="0 0 330 214" role="img" aria-label="全製品ではAが60%・Bが40%。不良品だけを見るとAが37.5%・Bが62.5%。不良という情報で、工場Bの確率が40%から62.5%に更新される" class="g2-fig-svg">
+  return `<svg viewBox="0 0 330 214" role="img" aria-label="全製品ではB₁が60%・B₂が40%。不良品だけを見るとB₁が37.5%・B₂が62.5%。不良という情報で、工場B₂の確率が40%から62.5%に更新される" class="g2-fig-svg">
     <text x="${X0}" y="20" font-size="12" font-weight="700" fill="${INK}">事前：全製品の内訳（結果を見る前）</text>
-    ${bar(28, 0.6, 'A 60%', 'B 40%')}
+    ${bar(28, 0.6, 'B₁ 60%', 'B₂ 40%')}
     <text x="${X0}" y="92" font-size="11.5" fill="#615d59">不良品だけを集める（0.012 と 0.020 の比）</text>
     <text x="${X0}" y="124" font-size="12" font-weight="700" fill="${INK}">事後：不良品の内訳（不良と分かった後）</text>
-    ${bar(132, 0.375, 'A 37.5%', 'B 62.5%')}
-    <text x="${X0}" y="190" font-size="12" fill="${INK}">P(B｜不良) ＝ 0.020 ÷ 0.032 ＝ <tspan font-weight="700" fill="${ORANGE}">62.5%</tspan></text>
+    ${bar(132, 0.375, 'B₁ 37.5%', 'B₂ 62.5%')}
+    <text x="${X0}" y="190" font-size="12" fill="${INK}">P(B₂｜不良) ＝ 0.020 ÷ 0.032 ＝ <tspan font-weight="700" fill="${ORANGE}">62.5%</tspan></text>
     <text x="${X0}" y="208" font-size="11.5" fill="#615d59">分母は全確率の公式で出した 0.032</text>
   </svg>`;
 }
@@ -851,7 +851,7 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-hypergeom': fig(hypergeomSvg(), '100個のうち10個が不良品。引いた品を戻さないので、1個引くたびに残りの割合が変わります。復元して引く二項分布 B(5, 0.1) なら、毎回 10/100 のままです。'),
   'f-negbin': fig(negbinSvg(), '6の目が3回出るまでの回数は、「次の6が出るまで」の幾何分布を3回つないだものです。山は12〜13回ですが、右へ長い裾があるので平均は18回になります。'),
   'f-factory-tree': fig(factoryTreeSvg(), '原因（工場）ごとに枝分かれさせ、各枝の確率を掛けます。不良に届く枝を足したものが全確率の公式の答えです。'),
-  'f-factory-posterior': fig(factoryPosteriorSvg(), '不良品だけを集めて内訳を見直すのがベイズの定理です。工場Bの生産割合は40%でも、不良品に限ると62.5%になります。'),
+  'f-factory-posterior': fig(factoryPosteriorSvg(), '不良品だけを集めて内訳を見直すのがベイズの定理です。工場B₂の生産割合は40%でも、不良品に限ると62.5%になります。'),
   'f-dice-events': fig(diceEventsSvg(), 'サイコロ1つの例。2の目は A にも B にも入るので、足すと二重に数えます。足し算から重なり1つ分を引くのが加法定理、どちらにも入らない目が余事象です。'),
   'f-cards-condition': fig(cardsConditionSvg(), '条件付き確率は「起きた後の世界」を新しい全体にして数え直したものです。当たり（スペード）も全体も1枚ずつ減るので、確率は 13/52 から 12/51 に変わります。'),
   'f-zscore': fig(zscoreLaneSvg(), '数学80点（平均60・SD10）と英語75点（平均70・SD5）。素点の目盛りは別々でも、z得点の物差しに載せると並べて比べられます。数学は平均から2SD上（z=2）、英語は1SD上（z=1）です。'),
@@ -869,7 +869,7 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-uniform': fig(uniformSvg(), '高さがどこも同じなので、確率は区間の幅だけで決まります。幅10で全体の面積を1にするため、高さは 1/10 です。'),
   'f-memoryless': fig(memorylessSvg(), '下の曲線は、上の2分より先の部分を面積1になるように引き伸ばしたもので、最初の曲線と同じ形です。だから、待った時間は残りの待ち時間に影響しません。'),
   'f-ci-width': fig(ciWidthSvg(), '標本平均は同じ50でも、標本の大きさ n が25、100、400と4倍ずつ増えると、信頼区間の幅は7.84、3.92、1.96と半分ずつになります（母標準偏差10・母分散既知の場合）。'),
-  'f-spurious': fig(spuriousSvg(), '気温が両方を押し上げるので、アイスと水難事故は一緒に増えて見えます。気温をそろえると、この相関は消えます。'),
+  'f-spurious': fig(spuriousSvg(), '気温が両方を押し上げるので、アイスと水難事故は一緒に増えて見えます。気温をそろえると、この相関はほとんど消えます（数値は下の本文で使う仮の値）。'),
   'f-anova-table': fig(anovaTable([['群間', '32', '2', '16', '12.0'], ['群内', '12', '9', '1.33', '―'], ['全体', '44', '11', '―', '―']], '要因'), '3種類の肥料の収穫量（各4区画）の分散分析表。平方和と自由度は群間と群内を足すと全体に一致します。'),
   'f-reg-anova': fig(anovaTable([['回帰', '230.4', '1', '230.4', '192'], ['残差', '3.6', '3', '1.2', '―'], ['全体', '234', '4', '―', '―']], '要因'), '勉強時間と点数の5人の例の分散分析表。回帰の平均平方を残差の平均平方で割ったものが F 値です。'),
 };

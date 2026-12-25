@@ -9,10 +9,12 @@ function sampleMeansSvg(): string {
   const r = rng(34);
   const heights = Array.from({ length: 30 }, () => Math.round(170 + 6 * gauss(r)));
   const mu = heights.reduce((a, b) => a + b, 0) / 30;
+  // 抽出の乱数は別にする（10回の平均が母平均の上下に5個ずつ散る組）
+  const rp = rng(13);
   const picks = Array.from({ length: 10 }, () => {
     const idx = heights.map((_, i) => i);
     for (let i = 0; i < 5; i++) {
-      const j = i + Math.floor(r() * (30 - i));
+      const j = i + Math.floor(rp() * (30 - i));
       [idx[i], idx[j]] = [idx[j], idx[i]];
     }
     return idx.slice(0, 5);
@@ -174,6 +176,32 @@ function propCiSvg(): string {
       ln(14, 204, 290, 204) +
       [0.5, 0.6, 0.7].map((v) => ln(X(v), 204, X(v), 208) + tx(X(v), 221, v.toFixed(1), { anchor: 'middle' })).join('') +
       tx(X(0.5), 240, '過半数の境目', { anchor: 'middle', color: ORANGE_TEXT, bold: true }),
+  );
+}
+
+// ───── 4.4 2標本の検定 ─────
+
+// 節1：2つの群の分布と、標本平均の差
+function twoSampleSvg(): string {
+  const base = 126;
+  const curve = (cx: number, color: string) => {
+    const X = (v: number) => cx + v * 22;
+    const Y = (d: number) => base - d * 84;
+    const f = (v: number) => Math.exp(-(v * v) / 2);
+    return areaPath(f, -3, 3, X, Y, color, 0.12) + path(`M${pts(f, -3, 3, X, Y, 60)}`, color, 2) + ln(cx, base - 84, cx, base, color, 1.4, '3 2');
+  };
+  const a = 108;
+  const b = 192;
+  return svg(
+    192,
+    '2標本の平均の差：A群とB群の分布が重なる中で、平均の差 x̄1−x̄2 が偶然より大きいかを検定する',
+    curve(a, TEAL) + curve(b, ORANGE) + ln(20, base, 280, base) +
+      tx(a, 26, 'A群', { anchor: 'middle', color: TEAL, bold: true }) +
+      tx(b, 26, 'B群', { anchor: 'middle', color: ORANGE_TEXT, bold: true }) +
+      tx(a, base + 18, 'x̄₁', { anchor: 'middle', color: TEAL, bold: true, size: 13 }) +
+      tx(b, base + 18, 'x̄₂', { anchor: 'middle', color: ORANGE_TEXT, bold: true, size: 13 }) +
+      ln(a, 154, b, 154, INK, 1.4) + ln(a, 149, a, 159, INK, 1.4) + ln(b, 149, b, 159, INK, 1.4) +
+      tx(150, 180, '平均の差 x̄₁ − x̄₂', { anchor: 'middle', color: INK, bold: true, size: 13 }),
   );
 }
 
@@ -863,13 +891,14 @@ function aicSvg(): string {
 }
 
 export const EXAM_FIGURES: Record<string, string> = {
+  'f-two-sample': fig(twoSampleSvg(), '2群のデータは分布が重なっているので、標本平均の差 x̄₁ − x̄₂ があっても「たまたま」かもしれません。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ₁ ≠ μ₂）を判断します。重なりが大きく差が小さいほど、有意と言いにくくなります。'),
   'f-sample-means': fig(sampleMeansSvg(), '同じ30人から選んでも、選ばれる5人が変われば平均も変わります。この平均の散らばり方が標本分布です。平均をとると高い人と低い人が打ち消し合うので、一人ひとりの身長より狭い範囲に集まります。'),
   'f-standard-error': fig(standardErrorSvg(), 'どちらも母平均を中心にした山（面積1）です。標本の大きさを4倍にすると、横幅が半分になり、高さは2倍になります（母標準偏差10の例）。'),
   'f-binom-continuity': fig(normalApproxSvg(), '棒1本は幅1の区間（25なら24.5〜25.5）にあたります。「25回以下」の棒を全部含むには、曲線も25.5まで塗ります。これが連続修正です。'),
   'f-estimator-targets': fig(targetsSvg(), '不偏性は「点の集まりの中心が真の値にあるか」で、ばらつきの大きさとは別の性質です。標本を増やすとばらつきが小さくなり、真の値のまわりに集まっていくのが一致性です。'),
   'f-prop-ci': fig(propCiSvg(), '支持率60%の例です。n＝100でも区間の下限は0.504で、0.5をわずかに上回ります。n を4倍にするごとに区間の幅は半分になります（比率は0.6のままとした場合）。'),
-  'f-p-value': fig(pValueSvg(), '§3 の工場の例（n＝16、x̄＝103g、s＝8g）です。差がなくても、|t| が1.5以上になることは約15%の割合で起きます。'),
-  'f-power': fig(powerSvg(), '§3 の工場の例で、σ＝8g が分かっている場合の両側5%の検定として描いています（境目は100±1.96×σ/√n の上側。下側の棄却域に落ちる確率はごくわずかです）。n を増やすと2つの山が離れて見え、α を変えずに β が小さくなります。'),
+  'f-p-value': fig(pValueSvg(), '工場の例（n＝16、x̄＝103g、s＝8g）です。差がなくても、|t| が1.5以上になることは約15%の割合で起きます。'),
+  'f-power': fig(powerSvg(), '次の節の工場の例で、σ＝8g が分かっている場合の両側5%の検定として描いています（境目は100±1.96×σ/√n の上側。下側の棄却域に落ちる確率はごくわずかです）。n を増やすと2つの山が離れて見え、α を変えずに β が小さくなります。'),
   'f-observe-experiment': fig(observeExperimentSvg(), '喫煙者8人を含む20人を2群に分ける例です。自分で選ぶと喫煙が飲酒と一緒に偏りますが、くじなら誰がどちらに入るかが本人の性質と無関係になります。図は均等に分かれた場合で、実際の1回のくじでは多少の偏りが出ます。'),
   'f-field-design': fig(fieldDesignSvg(), '肥料はAとBの2種類です。上の割り付けは何区画あっても日当たりの差が消えません。下はどちらのブロックにもAとBが同じ数だけあるので、ブロックの差を取り除いて比べられます。'),
   'f-two-group-t': fig(twoGroupTSvg(), '差の3を、差の標準誤差1.0で割ると t＝−3 です。自由度8の両側5%点は約2.31なので、この例では平均に差があると判断します。'),

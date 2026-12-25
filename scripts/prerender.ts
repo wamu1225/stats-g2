@@ -43,25 +43,6 @@ function mulberryRnd(seed: number) {
   let s = seed;
   return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
 }
-function twosampleSvg(): string {
-  const yb = 118, ph = 74, hw = 66, aCx = 108, bCx = 208;
-  const gauss = (cx: number) => { let p = ''; for (let t = -3; t <= 3.001; t += 0.25) { const x = cx + t * (hw / 3); const y = yb - ph * Math.exp(-(t * t) / 2); p += `${x.toFixed(1)},${y.toFixed(1)} `; } return p.trim(); };
-  return `<svg viewBox="0 0 328 172" role="img" aria-label="2標本の平均の差：A群とB群の分布が重なる中で平均差が偶然より大きいかを検定する" class="g2-fig-svg">
-    <line x1="20" y1="${yb}" x2="308" y2="${yb}" stroke="#c9c3ba" stroke-width="1" />
-    <polyline points="${gauss(aCx)}" fill="#0f766e" fill-opacity="0.12" stroke="#0f766e" stroke-width="2" />
-    <polyline points="${gauss(bCx)}" fill="#dd5b2a" fill-opacity="0.12" stroke="#dd5b2a" stroke-width="2" />
-    <line x1="${aCx}" y1="${yb}" x2="${aCx}" y2="${yb - ph}" stroke="#0b5a54" stroke-width="1.4" stroke-dasharray="3 2" />
-    <line x1="${bCx}" y1="${yb}" x2="${bCx}" y2="${yb - ph}" stroke="#b8461c" stroke-width="1.4" stroke-dasharray="3 2" />
-    <text x="${aCx}" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#0b5a54">A群</text>
-    <text x="${bCx}" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#b8461c">B群</text>
-    <text x="${aCx}" y="${yb + 13}" text-anchor="middle" font-size="12" fill="#0b5a54">x̄_A</text>
-    <text x="${bCx}" y="${yb + 13}" text-anchor="middle" font-size="12" fill="#b8461c">x̄_B</text>
-    <line x1="${aCx}" y1="${yb + 24}" x2="${bCx}" y2="${yb + 24}" stroke="#33302c" stroke-width="1" />
-    <line x1="${aCx}" y1="${yb + 20}" x2="${aCx}" y2="${yb + 28}" stroke="#33302c" stroke-width="1" />
-    <line x1="${bCx}" y1="${yb + 20}" x2="${bCx}" y2="${yb + 28}" stroke="#33302c" stroke-width="1" />
-    <text x="${(aCx + bCx) / 2}" y="${yb + 38}" text-anchor="middle" font-size="12" font-weight="700" fill="#33302c">平均の差 x̄_B − x̄_A</text>
-  </svg>`;
-}
 function samplingSvg(): string {
   const panels = [{ title: '単純無作為', cx: 8 }, { title: '層化', cx: 116 }, { title: 'クラスター', cx: 224 }];
   const pw = 96, py = 24, ph = 96;
@@ -135,7 +116,6 @@ function zscoreSvg(): string {
   </svg>`;
 }
 const FIGURES: Record<string, string> = {
-  'twosample': `<figure class="g2-figure">${twosampleSvg()}<figcaption class="g2-fig-cap">2群のデータは分布が重なっているため、平均の差 x̄_B − x̄_A が見かけ上あっても「たまたま」かもしれない。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ_A ≠ μ_B）を判断する。重なりが大きく差が小さいほど、有意と言いにくくなる。</figcaption></figure>`,
   'sampling': `<figure class="g2-figure">${samplingSvg()}<figcaption class="g2-fig-cap"><strong>単純無作為抽出</strong>は母集団全体から等確率でばらばらに選ぶ。<strong>層化抽出</strong>は母集団を似た者どうしの層（例：年代）に分け、各層から選ぶことで偏りを抑える。<strong>クラスター抽出</strong>は母集団を集団（例：学校・地区）に分け、選ばれた集団を丸ごと調べる（コストは低いが精度は下がりやすい）。</figcaption></figure>`,
   'timeseries': `<figure class="g2-figure">${timeseriesSvgG2()}<figcaption class="g2-fig-cap">生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。周期12の季節の波をもつ月次データの作り物の例です。項数12の中心化移動平均（ティール）を取ると、季節の波とノイズがならされて、右肩上がりのトレンドが見えます。両端の6点ずつは前後のデータがそろわないので、線がありません。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。</figcaption></figure>`,
   'zscore': `<figure class="g2-figure">${zscoreSvg()}<figcaption class="g2-fig-cap">平均も散らばりも違う数学（平均60・SD10）と英語（平均70・SD5）は、素点のままでは比べられない。各得点を z ＝ (得点 − 平均) ÷ SD に変換すると、どちらも「平均0・SD1」の共通の物差しに載る。数学80点は平均から2SD上（z=2）、英語75点は1SD上（z=1）なので、相対的には数学の方が上だとわかる。</figcaption></figure>`,
@@ -144,7 +124,8 @@ const FIGURES: Record<string, string> = {
 // 動く図（[[interactive:*]]）は、スクリプトの動かない環境や検索エンジン向けに、何が見える図かを短い文で置き換える。
 const INTERACTIVE_NOTE: Record<string, string> = {
   normal: '【動く図（ブラウザ版で表示）】標本サイズ n のスライダーで、標本平均を標準化した分布が標準正規分布 N(0,1) に近づく様子を見る図です。',
-  t: '【動く図（ブラウザ版で表示）】自由度のスライダーで、t分布の裾の厚さと両側5%の臨界値が変わる図です。臨界値は自由度1で12.71、5で2.571、15で2.131、30で2.042、自由度が大きくなると標準正規分布の1.96に近づきます。',
+  't-tail': '【動く図（ブラウザ版で表示）】自由度のスライダーで、t分布の裾の厚さが変わる図です。自由度が大きくなるほど標準正規分布に重なります。',
+  't-test': '【動く図（ブラウザ版で表示）】自由度15のt分布に、工場の例の t＝1.5 と両側5%の臨界値 ±2.131 を重ねた図です。自由度と有意水準を変えられます。',
   regression: '【動く図（ブラウザ版で表示）】相関の強さのスライダーで、30点の散布図と最小二乗直線が変わり、その30点から計算した標本の r と R²（単回帰では r の2乗）が表示される図です。',
   chi2: '【動く図（ブラウザ版で表示）】自由度のスライダーで、カイ二乗分布の形が変わる図です。自由度が小さいと山が左に寄って右の裾が長く、大きくなるほど山が右へ移って左右対称に近づきます。',
   f: '【動く図（ブラウザ版で表示）】分子と分母の自由度のスライダーで、F分布の形が変わる図です。右の裾が長い非対称な分布で、自由度が大きくなるほど1のまわりに集まります。',

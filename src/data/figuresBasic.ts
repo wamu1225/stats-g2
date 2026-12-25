@@ -105,12 +105,23 @@ function correlation(): string {
     out += tx(p.cx + W / 2, p.cy - 7, p.r, { anchor: 'middle', color: '#0f766e', bold: true });
     out += ln(p.cx, p.cy, p.cx, p.cy + H, '#c9c3ba', 1) + ln(p.cx, p.cy + H, p.cx + W, p.cy + H, '#c9c3ba', 1);
     const n = 15;
+    // 「相関なし」は、乱数の点から x で説明できる分を引いて r を 0 にする
+    let zero: number[][] = [];
+    if (p.kind === 'zero') {
+      const raw = Array.from({ length: n }, () => [0.05 + 0.9 * rnd(), rnd()]);
+      const mx = raw.reduce((a, q) => a + q[0], 0) / n;
+      const my = raw.reduce((a, q) => a + q[1], 0) / n;
+      const b = raw.reduce((a, q) => a + (q[0] - mx) * (q[1] - my), 0) / raw.reduce((a, q) => a + (q[0] - mx) ** 2, 0);
+      const res = raw.map((q) => q[1] - my - b * (q[0] - mx));
+      const k = 0.45 / Math.max(...res.map(Math.abs));
+      zero = raw.map((q, i) => [q[0], 0.5 + res[i] * k]);
+    }
     for (let i = 0; i < n; i++) {
       const t = i / (n - 1);
       let x = t, y = 0;
-      if (p.kind === 'pos') { y = t + (rnd() - 0.5) * 0.3; }
-      else if (p.kind === 'neg') { y = 1 - t + (rnd() - 0.5) * 0.3; }
-      else if (p.kind === 'zero') { x = rnd(); y = rnd(); }
+      if (p.kind === 'pos') { y = t + (rnd() - 0.5) * 0.65; }
+      else if (p.kind === 'neg') { y = 1 - t + (rnd() - 0.5) * 0.65; }
+      else if (p.kind === 'zero') { [x, y] = zero[i]; }
       else { y = 4 * (t - 0.5) * (t - 0.5) + (rnd() - 0.5) * 0.14; }
       x = Math.max(0.02, Math.min(0.98, x));
       y = Math.max(0.03, Math.min(0.97, y));

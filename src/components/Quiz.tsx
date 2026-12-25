@@ -44,7 +44,7 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
   const isCompact = question.options.every(opt => opt.length < 15);
 
   return (
-    <div className="card" style={{ border: '1px solid #e2e8f0' }}>
+    <div className="card quiz-card" style={{ border: '1px solid #e2e8f0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.1rem' }}>理解度チェック</h3>

@@ -92,6 +92,11 @@ body {
   white-space: nowrap;
 }
 
+/* クイズの問題文・解説の長い式は、＝や＋の位置で折り返す（折り返さないと画面の右で切れる） */
+.quiz-card .katex-inline {
+  white-space: normal;
+}
+
 strong .katex {
   font-weight: bold !important;
 }

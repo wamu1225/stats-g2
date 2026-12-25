@@ -175,7 +175,7 @@ function App() {
 
   const parseInlineContent = useCallback((text: string): React.ReactNode => {
     function parseInline(t: string): React.ReactNode {
-      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[term:.*?\]\][\s\S]*?\[\[\/term\]\]|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[boxplot\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[lorenz\]\]|\[\[correlation\]\]|\[\[zscore\]\]|\[\[venn\]\]|\[\[binomial\]\]|\[\[timeseries\]\]|\[\[twosample\]\]|\[\[sampling\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
+      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[term:.*?\]\][\s\S]*?\[\[\/term\]\]|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[boxplot\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[lorenz\]\]|\[\[correlation\]\]|\[\[zscore\]\]|\[\[venn\]\]|\[\[binomial\]\]|\[\[timeseries\]\]|\[\[sampling\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
       const parts = t.split(regex);
       return (
         <>
@@ -231,33 +231,6 @@ function App() {
               </div>
             );
             if (/^\[\[[a-z0-9-]+\]\]$/.test(part) && figureHtml(part)) return <div key={key} dangerouslySetInnerHTML={{ __html: figureHtml(part) }} />;
-            if (part === '[[twosample]]') {
-              const yb = 118, ph = 74, hw = 66;
-              const aCx = 108, bCx = 208;
-              const gauss = (cx: number) => { let p = ''; for (let t = -3; t <= 3.001; t += 0.25) { const x = cx + t * (hw / 3); const y = yb - ph * Math.exp(-(t * t) / 2); p += `${x.toFixed(1)},${y.toFixed(1)} `; } return p.trim(); };
-              return (
-                <figure key={key} className="g2-figure">
-                  <svg viewBox="0 0 328 172" role="img" aria-label="2標本の平均の差：A群とB群の分布が重なる中で平均差が偶然より大きいかを検定する" className="g2-fig-svg">
-                    <line x1={20} y1={yb} x2={308} y2={yb} stroke="#c9c3ba" strokeWidth={1} />
-                    <polyline points={gauss(aCx)} fill="#0f766e" fillOpacity={0.12} stroke="#0f766e" strokeWidth={2} />
-                    <polyline points={gauss(bCx)} fill="#dd5b2a" fillOpacity={0.12} stroke="#dd5b2a" strokeWidth={2} />
-                    <line x1={aCx} y1={yb} x2={aCx} y2={yb - ph} stroke="#0b5a54" strokeWidth={1.4} strokeDasharray="3 2" />
-                    <line x1={bCx} y1={yb} x2={bCx} y2={yb - ph} stroke="#b8461c" strokeWidth={1.4} strokeDasharray="3 2" />
-                    <text x={aCx} y={28} textAnchor="middle" fontSize={12} fontWeight={700} fill="#0b5a54">A群</text>
-                    <text x={bCx} y={28} textAnchor="middle" fontSize={12} fontWeight={700} fill="#b8461c">B群</text>
-                    <text x={aCx} y={yb + 13} textAnchor="middle" fontSize={12} fill="#0b5a54">x̄_A</text>
-                    <text x={bCx} y={yb + 13} textAnchor="middle" fontSize={12} fill="#b8461c">x̄_B</text>
-                    <line x1={aCx} y1={yb + 24} x2={bCx} y2={yb + 24} stroke="#33302c" strokeWidth={1} />
-                    <line x1={aCx} y1={yb + 20} x2={aCx} y2={yb + 28} stroke="#33302c" strokeWidth={1} />
-                    <line x1={bCx} y1={yb + 20} x2={bCx} y2={yb + 28} stroke="#33302c" strokeWidth={1} />
-                    <text x={(aCx + bCx) / 2} y={yb + 38} textAnchor="middle" fontSize={12} fontWeight={700} fill="#33302c">平均の差 x̄_B − x̄_A</text>
-                  </svg>
-                  <figcaption className="g2-fig-cap">
-                    2群のデータは分布が重なっているため、平均の差 x̄_B − x̄_A が見かけ上あっても「たまたま」かもしれない。2標本の検定は、この差が<strong>標本のばらつき（標準誤差）から予想される揺らぎより大きいか</strong>を調べ、母平均に本当に差があるか（μ_A ≠ μ_B）を判断する。重なりが大きく差が小さいほど、有意と言いにくくなる。
-                  </figcaption>
-                </figure>
-              );
-            }
             if (part === '[[sampling]]') {
               const panels = [
                 { title: '単純無作為', cx: 8 },
@@ -396,7 +369,7 @@ function App() {
             if (part.startsWith('[[interactive:')) {
               const typeMatch = part.match(/\[\[interactive:(.*?)\]\]/);
               if (typeMatch) {
-                const type = typeMatch[1] as 'normal' | 't' | 'chi2' | 'f' | 'pca' | 'regression' | 'logistic' | 'mcmc' | 'gibbs' | 'update' | 'overfit' | 'outlier' | 'multico';
+                const type = typeMatch[1] as 'normal' | 't-tail' | 't-test' | 'chi2' | 'f' | 'pca' | 'regression' | 'logistic' | 'mcmc' | 'gibbs' | 'update' | 'overfit' | 'outlier' | 'multico';
                 return <InteractiveGraph key={key} type={type} renderContent={parseInline} />;
               }
             }
@@ -471,7 +444,7 @@ function App() {
         } else {
           result.push(
             <h4 key={key} className={`callout-head ch-${marker.cls}`}>
-              <Icon size={16} /> {parseInlineContent(rest)}
+              <Icon size={16} /> <span>{parseInlineContent(rest)}</span>
             </h4>
           );
         }
@@ -652,7 +625,7 @@ function App() {
                 </div>
               ) : rqQuestions.length > 0 ? (
                 /* Quiz screen */
-                <div className="card" style={{ border: '1px solid #e2e8f0' }}>
+                <div className="card quiz-card" style={{ border: '1px solid #e2e8f0' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                     <div>
                       <h3 style={{ margin: 0, fontSize: '1.1rem' }}>全範囲クイズ</h3>

@@ -17,13 +17,14 @@ import { normalPDF, tPDF, chi2PDF, fPDF, tCriticalValue } from '../utils/math';
 import { BarChart3 } from 'lucide-react';
 
 interface Props {
-  type: 'normal' | 't' | 'chi2' | 'f' | 'pca' | 'regression' | 'logistic' | 'mcmc' | 'gibbs' | 'update' | 'overfit' | 'outlier' | 'multico' | 'skewkurt';
+  type: 'normal' | 't-tail' | 't-test' | 'chi2' | 'f' | 'pca' | 'regression' | 'logistic' | 'mcmc' | 'gibbs' | 'update' | 'overfit' | 'outlier' | 'multico' | 'skewkurt';
   renderContent?: (text: string) => React.ReactNode;
 }
 
 const typeToTitle: Record<string, string> = {
   normal: '中心極限定理：正規分布への収束',
-  t: 't分布：サンプルサイズと裾の厚さ',
+  't-tail': 't分布：自由度と裾の厚さ',
+  't-test': 't分布：工場の例（自由度15、t＝1.5）',
   chi2: 'χ²分布：自由度による形状の変化',
   f: 'F分布：2つの分散の比較',
   pca: '主成分分析：情報の集約',
@@ -37,7 +38,8 @@ const typeToTitle: Record<string, string> = {
 export const InteractiveGraph: React.FC<Props> = ({ type }) => {
   const title = typeToTitle[type] || '統計シミュレーター';
   const [n, setN] = useState(5);
-  const [df, setDf] = useState(type === 'f' ? 9 : 5);
+  const [df, setDf] = useState(type === 'f' ? 9 : type === 't-test' ? 15 : 5);
+  const isT = type === 't-tail' || type === 't-test';
   const [df1, setDf1] = useState(2);
   const [degree, setDegree] = useState(1);
   const [corr, setCorr] = useState(0.9);
@@ -74,7 +76,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
         const density = gammaPDF(s, n) * sqrtN;
         data.push({ x: z.toFixed(2), y: Math.max(0, density), ref: normalPDF(z, 0, 1) });
       }
-    } else if (type === 't') {
+    } else if (isT) {
       for (let x = -4; x <= 4; x += 0.1) {
         const xr = parseFloat(x.toFixed(1));
         const dens = tPDF(xr, df);
@@ -151,7 +153,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       return { dots, line, r2, rSample };
     }
     return data;
-  }, [type, n, df, df1, degree, corr, tCrit]);
+  }, [type, isT, n, df, df1, degree, corr, tCrit]);
 
   const renderChart = () => {
     if (type === 'overfit') {
@@ -285,9 +287,9 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
     return (
       <div>
       <ResponsiveContainer width="100%" height={200}>
-        <ComposedChart data={data} margin={{ top: 10, right: 10, left: type === 'chi2' || type === 'f' ? 10 : -20, bottom: type === 't' ? 4 : 0 }}>
+        <ComposedChart data={data} margin={{ top: 10, right: 10, left: type === 'chi2' || type === 'f' ? 10 : -20, bottom: isT ? 4 : 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
-          {type === 't' ? (
+          {isT ? (
             <XAxis dataKey="x" type="number" domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]} tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
           ) : type === 'chi2' || type === 'f' ? (
             <XAxis dataKey="x" type="number" domain={type === 'chi2' ? [0, 20] : [0, 5]} ticks={type === 'chi2' ? [0, 5, 10, 15, 20] : [0, 1, 2, 3, 4, 5]} tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
@@ -301,21 +303,27 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
               <Line type="monotone" dataKey="prior" stroke="#94a3b8" strokeDasharray="5 5" dot={false} name="事前分布" />
               <Area type="monotone" dataKey="posterior" fill="var(--primary)" stroke="var(--primary)" fillOpacity={0.3} name="事後分布" />
             </>
-          ) : type === 't' ? (
+          ) : isT ? (
             <>
               <Line type="monotone" dataKey="normal" stroke="#94a3b8" strokeDasharray="5 5" dot={false} name="正規分布" />
-              <Area type="monotone" dataKey="reject" stroke="none" fill="#ef4444" fillOpacity={0.35} isAnimationActive={false} name="棄却域" />
+              {type === 't-test' && <Area type="monotone" dataKey="reject" stroke="none" fill="#ef4444" fillOpacity={0.35} isAnimationActive={false} name="棄却域" />}
               <Line type="monotone" dataKey="y" stroke="var(--primary)" strokeWidth={2} dot={false} name="t分布" />
-              <ReferenceLine x={-tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `-${tCrit.toFixed(2)}`, position: 'insideBottomLeft', fontSize: 10, fill: '#ef4444' }} />
-              <ReferenceLine x={tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `+${tCrit.toFixed(2)}`, position: 'insideBottomRight', fontSize: 10, fill: '#ef4444' }} />
+              {type === 't-test' && <ReferenceLine x={1.5} stroke="#b0461a" strokeWidth={2} label={{ value: 't=1.5', position: 'insideTopRight', fontSize: 12, fill: '#b0461a' }} />}
+              {type === 't-test' && <ReferenceLine x={-tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `-${tCrit.toFixed(2)}`, position: 'insideBottomLeft', fontSize: 12, fill: '#ef4444' }} />}
+              {type === 't-test' && <ReferenceLine x={tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `+${tCrit.toFixed(2)}`, position: 'insideBottomRight', fontSize: 12, fill: '#ef4444' }} />}
             </>
           ) : (
             <Area type="monotone" dataKey="y" fill="var(--primary)" stroke="var(--primary)" fillOpacity={0.3} dot={false} />
           )}
         </ComposedChart>
       </ResponsiveContainer>
-      {type === 't' && (
-        <div style={{ textAlign: 'center', fontSize: '0.68rem', color: '#94a3b8', marginTop: 2 }}>
+      {type === 't-tail' && (
+        <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#615d59', marginTop: 2 }}>
+          実線＝t分布、点線＝標準正規分布 N(0,1)。
+        </div>
+      )}
+      {type === 't-test' && (
+        <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#615d59', marginTop: 2 }}>
           赤＝棄却域（両側 α={(alpha * 100).toFixed(0)}%）。臨界値 ±{tCrit.toFixed(2)} の外側に統計量が出れば有意。
         </div>
       )}
@@ -345,13 +353,13 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
             <input type="range" min="1" max="10" step="1" value={df1} aria-label="分子の自由度" onChange={e => setDf1(parseInt(e.target.value))} />
           </div>
         )}
-        {(type === 't' || type === 'chi2' || type === 'f') && (
+        {(isT || type === 'chi2' || type === 'f') && (
           <div className="slider-container">
             <div className="slider-label"><span>{type === 'f' ? '分母の自由度' : '自由度 (df)'}</span> <span>{df}</span></div>
             <input type="range" min="1" max="50" step="1" value={df} onChange={e => setDf(parseInt(e.target.value))} />
           </div>
         )}
-        {type === 't' && (
+        {type === 't-test' && (
           <div className="slider-container">
             <div className="slider-label"><span>有意水準 (α・両側)</span></div>
             <div className="btn-group">
