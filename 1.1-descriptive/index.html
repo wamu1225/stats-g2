@@ -26,33 +26,18 @@
     </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9102538151148380"
      crossorigin="anonymous"></script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-g2/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-g2' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-cJnjcEtR.js"></script>
+    <script type="module" crossorigin src="../assets/index-CFXAwdgf.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-CEOToPBk.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CbyNQIEX.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-TqeeD2wr.css">
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-g2/"},{"@type":"ListItem","position":2,"name":"データの記述","item":"https://study-apps.com/stats-g2/"},{"@type":"ListItem","position":3,"name":"データの整理と要約","item":"https://study-apps.com/stats-g2/1.1-descriptive/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"データの整理と要約","description":"平均と中央値、不偏分散、四分位数の求め方を、世帯の所得の実際のデータまで使って計算します。","url":"https://study-apps.com/stats-g2/1.1-descriptive/","inLanguage":"ja","learningResourceType":"Article","dateModified":"2026-12-26","provider":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定の学習サイト（3級・2級・準1級）の一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← 学習リファレンス ホーム</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">データの整理と要約</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">平均と中央値、不偏分散、四分位数の求め方を、世帯の所得の実際のデータまで使って計算します。</p>
@@ -137,15 +122,18 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
   <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q1. データ {2, 4, 4, 6, 14} の中央値はどれか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 4</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>4</li><li>7</li><li>5</li><li>6</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は1番。</strong>昇順に並べると 2, 4, 4, 6, 14。5個なので真ん中（3番目）の値 4 が中央値です。</p></details>
 </div>
 <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q2. データ {1, 2, 3, 4, 100} において、外れ値の影響を最も受けにくい代表値はどれか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 中央値</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>平均値</li><li>分散</li><li>中央値</li><li>最頻値</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は3番。</strong>中央値は順位に基づくため、外れ値（100）の影響をほとんど受けません。平均値は大きく引き上げられてしまいます。この例はどの値も1回ずつなので、最頻値は定まりません。</p></details>
 </div>
 <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. すべてのデータに定数 c を加えたとき、分散はどうなるか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 変わらない</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>変わらない</li><li>cだけ大きくなる</li><li>c倍になる</li><li>c²倍になる</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は1番。</strong>分散は、偏差 <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>ˉ</mo></mover><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(x_i - \bar{x})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span> の2乗の和を <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span> で割ったものです。全データに同じ定数を加えると平均も同じだけ動くため偏差が変わらず、分散は不変です。</p></details>
 </div>
   <p style="margin-top:12px;font-size:0.9rem;color:#555">残りの7問は、画面のクイズで解けます。</p>
 </section>
@@ -153,7 +141,11 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
      <a href="/stats-g2/1.2-visualization/" style="color:#2563eb">次：データの可視化</a>
     <a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:20px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <footer style="font-size:0.8rem;color:#615d59;margin-top:24px;border-top:1px solid #ddd;padding-top:12px">
+    <p style="margin:0 0 8px">統計検定2級の範囲を解説する個人の学習サイトです。試験を実施する統計質保証推進協会や、日本統計学会の公式サイトではありません。申し込みや試験の決まりは、公式サイトで確かめてください。</p>
+    <p style="margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 16px"><a href="/stats-g2/about/" style="color:#2563eb">サイトについて</a> <a href="/stats-g2/privacy/" style="color:#2563eb">プライバシーポリシー</a> <a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a> <a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
+    <p style="margin:0;display:flex;flex-wrap:wrap;gap:4px 16px"><a href="https://study-apps.com/stats-g3/" style="color:#2563eb">統計検定 3級</a> <a href="https://study-apps.com/stats-pre1/" style="color:#2563eb">統計検定 準1級</a> <a href="https://study-apps.com/" style="color:#2563eb">3つの級の一覧</a></p>
+  </footer>
 </article></div>
   </body>
 </html>

@@ -26,33 +26,18 @@
     </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9102538151148380"
      crossorigin="anonymous"></script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-g2/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-g2' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-cJnjcEtR.js"></script>
+    <script type="module" crossorigin src="../assets/index-CFXAwdgf.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-CEOToPBk.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CbyNQIEX.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-TqeeD2wr.css">
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-g2/"},{"@type":"ListItem","position":2,"name":"実践と活用","item":"https://study-apps.com/stats-g2/"},{"@type":"ListItem","position":3,"name":"データの種類と公的統計","item":"https://study-apps.com/stats-g2/6.1-data-sources/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"データの種類と公的統計","description":"尺度の4水準と変数の分類を説明し、労働力調査の数字から失業率、就業率、標準誤差を計算します。","url":"https://study-apps.com/stats-g2/6.1-data-sources/","inLanguage":"ja","learningResourceType":"Article","dateModified":"2026-12-26","provider":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定の学習サイト（3級・2級・準1級）の一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← 学習リファレンス ホーム</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">データの種類と公的統計</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">尺度の4水準と変数の分類を説明し、労働力調査の数字から失業率、就業率、標準誤差を計算します。</p>
@@ -65,7 +50,7 @@
 <p>量的/質的という大分類のさらに細かい分類として、スティーブンス（S.S.Stevens）が提唱した<strong>尺度の4水準</strong>があります。水準が上がるほど使える統計操作が増えていきます。</p>
 <p>水準が低い順に4つを見ていきます。</p>
 <ul style="padding-left:20px"><li><strong>名義尺度</strong>：分類・識別のためのラベルに過ぎません（血液型A/B/O/AB、都道府県コード）。大小比較も差の計算も意味を持ちません。</li><li><strong>順序尺度</strong>：順序関係に意味があります（満足度1〜5、順位）。ただし「1と3の差 = 3と5の差」とは言えません。</li><li><strong>間隔尺度</strong>：差が等間隔で意味を持ちます（西暦年、摂氏温度）。ただし「30℃は15℃の2倍の暑さ」とは言えません。0℃が「温度がゼロ」を意味しないからです。</li><li><strong>比例尺度（比率尺度）</strong>：絶対ゼロを持ち、差だけでなく比にも意味があります（身長・体重・絶対温度K）。「180cmは90cmの2倍の身長」と言えます。</li></ul>
-<figure class="g2-figure"><svg viewBox="0 0 316 214" role="img" aria-label="尺度の4水準：名義尺度は分類だけ、順序尺度は大小も、間隔尺度は差も、比例尺度は比も計算できる。上の水準は下の水準の操作をすべて含む" class="g2-fig-svg"><text x="6" y="21" font-size="12.5" font-weight="800" fill="#33302c">名義尺度</text><text x="68" y="21" font-size="11" fill="#615d59">例：血液型・都道府県</text><rect x="6" y="28" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e" stroke-width="1.2" /><text x="43" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">分類する</text><text x="6" y="73" font-size="12.5" font-weight="800" fill="#33302c">順序尺度</text><text x="68" y="73" font-size="11" fill="#615d59">例：満足度・順位</text><rect x="6" y="80" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e" stroke-width="1.2" /><text x="43" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">分類する</text><rect x="82" y="80" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.42" stroke="#0f766e" stroke-width="1.2" /><text x="119" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">大小を比べる</text><text x="6" y="125" font-size="12.5" font-weight="800" fill="#33302c">間隔尺度</text><text x="68" y="125" font-size="11" fill="#615d59">例：摂氏温度・西暦</text><rect x="6" y="132" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e" stroke-width="1.2" /><text x="43" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">分類する</text><rect x="82" y="132" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.42" stroke="#0f766e" stroke-width="1.2" /><text x="119" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">大小を比べる</text><rect x="158" y="132" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.64" stroke="#0f766e" stroke-width="1.2" /><text x="195" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">差を計算</text><text x="6" y="177" font-size="12.5" font-weight="800" fill="#33302c">比例尺度</text><text x="68" y="177" font-size="11" fill="#615d59">例：身長・体重</text><rect x="6" y="184" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e" stroke-width="1.2" /><text x="43" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">分類する</text><rect x="82" y="184" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.42" stroke="#0f766e" stroke-width="1.2" /><text x="119" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">大小を比べる</text><rect x="158" y="184" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.64" stroke="#0f766e" stroke-width="1.2" /><text x="195" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">差を計算</text><rect x="234" y="184" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.86" stroke="#0f766e" stroke-width="1.2" /><text x="271" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">比を計算</text></svg><figcaption class="g2-fig-cap">帯の1区画が1つの計算です。下の水準でできることは、上の水準でもすべてできます。「180cmは90cmの2倍」と言えるのは、比まで計算できる比例尺度だけです。</figcaption></figure>
+<figure class="g2-figure"><svg viewBox="0 0 316 214" role="img" aria-label="尺度の4水準：名義尺度は分類だけ、順序尺度は大小も、間隔尺度は差も、比例尺度は比も計算できる。上の水準は下の水準の操作をすべて含む" class="g2-fig-svg"><text x="6" y="21" font-size="12.5" font-weight="800" fill="#33302c">名義尺度</text><text x="68" y="21" font-size="11" fill="#615d59">例：血液型・都道府県</text><rect x="6" y="28" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e" stroke-width="1.2" /><text x="43" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">分類する</text><text x="6" y="73" font-size="12.5" font-weight="800" fill="#33302c">順序尺度</text><text x="68" y="73" font-size="11" fill="#615d59">例：満足度・順位</text><rect x="6" y="80" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e" stroke-width="1.2" /><text x="43" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">分類する</text><rect x="82" y="80" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.42" stroke="#0f766e" stroke-width="1.2" /><text x="119" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">大小を比べる</text><text x="6" y="125" font-size="12.5" font-weight="800" fill="#33302c">間隔尺度</text><text x="68" y="125" font-size="11" fill="#615d59">例：摂氏温度・西暦</text><rect x="6" y="132" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e" stroke-width="1.2" /><text x="43" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">分類する</text><rect x="82" y="132" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.42" stroke="#0f766e" stroke-width="1.2" /><text x="119" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">大小を比べる</text><rect x="158" y="132" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.64" stroke="#0f766e" stroke-width="1.2" /><text x="195" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">差を計算</text><text x="6" y="177" font-size="12.5" font-weight="800" fill="#33302c">比例尺度</text><text x="68" y="177" font-size="11" fill="#615d59">例：身長・体重</text><rect x="6" y="184" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e" stroke-width="1.2" /><text x="43" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">分類する</text><rect x="82" y="184" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.42" stroke="#0f766e" stroke-width="1.2" /><text x="119" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5a54">大小を比べる</text><rect x="158" y="184" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.64" stroke="#0f766e" stroke-width="1.2" /><text x="195" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">差を計算</text><rect x="234" y="184" width="74" height="24" rx="4" fill="#0f766e" fill-opacity="0.86" stroke="#0f766e" stroke-width="1.2" /><text x="271" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#33302c">比を計算</text></svg><figcaption class="g2-fig-cap">帯の1区画が1つの計算です。下の水準でできることは、上の水準でもすべてできます。「180cmは90cmの2倍」と言えるのは、比まで計算できる比例尺度だけです。</figcaption></figure>
 <p>上位の水準では、下位の水準でできる操作もすべてできます。比例尺度なら、大小の比較も、差の計算も、比の計算もできます。</p>
 <h2 style="font-size:1.25rem;margin:32px 0 10px">3. 公的統計：実データを活用する</h2>
 <p>日本の代表的な公的統計には次のものがあります。</p>
@@ -98,15 +83,18 @@ h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span
   <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
   <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q1. 「摂氏温度（℃）」が属する尺度水準はどれか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 間隔尺度</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>順序尺度</li><li>比例尺度</li><li>間隔尺度</li><li>名義尺度</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は3番。</strong>摂氏温度は差（10℃の差）に意味があります（間隔尺度）。ただし0℃は「温度がゼロ」を意味しないため比率（比例尺度）には適しません。絶対零度を基準とするケルビン（K）が比例尺度です。</p></details>
 </div>
 <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q2. 順序尺度と間隔尺度の違いとして正しいのはどれか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 順序尺度は等間隔が保証されないが間隔尺度は等間隔</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>順序尺度は量的変数だが間隔尺度は質的変数</li><li>順序尺度は数値で表せないが間隔尺度は表せる</li><li>順序尺度は等間隔が保証されないが間隔尺度は等間隔</li><li>順序尺度は比率が意味を持つが間隔尺度は持たない</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は3番。</strong>順序尺度は大小関係のみ（例：1位・2位・3位。差は意味をなさない）。間隔尺度は差が等間隔（例：10℃と20℃の差 = 20℃と30℃の差）。</p></details>
 </div>
 <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. 質的変数（カテゴリカル変数）に適さない統計操作はどれか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 平均値の計算</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>クロス集計表の作成</li><li>最頻値の計算</li><li>平均値の計算</li><li>度数の集計</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は3番。</strong>平均値の計算は量的変数（数値に意味がある変数）にのみ適用できます。血液型（A/B/O/AB）の「平均血液型」は意味がありません。</p></details>
 </div>
   <p style="margin-top:12px;font-size:0.9rem;color:#555">残りの7問は、画面のクイズで解けます。</p>
 </section>
@@ -114,7 +102,11 @@ h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span
     <a href="/stats-g2/5.4-anova/" style="color:#2563eb">前：分散分析と実験計画</a> <a href="/stats-g2/6.2-software/" style="color:#2563eb">次：統計ソフトウェアの活用</a>
     <a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:20px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <footer style="font-size:0.8rem;color:#615d59;margin-top:24px;border-top:1px solid #ddd;padding-top:12px">
+    <p style="margin:0 0 8px">統計検定2級の範囲を解説する個人の学習サイトです。試験を実施する統計質保証推進協会や、日本統計学会の公式サイトではありません。申し込みや試験の決まりは、公式サイトで確かめてください。</p>
+    <p style="margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 16px"><a href="/stats-g2/about/" style="color:#2563eb">サイトについて</a> <a href="/stats-g2/privacy/" style="color:#2563eb">プライバシーポリシー</a> <a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a> <a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
+    <p style="margin:0;display:flex;flex-wrap:wrap;gap:4px 16px"><a href="https://study-apps.com/stats-g3/" style="color:#2563eb">統計検定 3級</a> <a href="https://study-apps.com/stats-pre1/" style="color:#2563eb">統計検定 準1級</a> <a href="https://study-apps.com/" style="color:#2563eb">3つの級の一覧</a></p>
+  </footer>
 </article></div>
   </body>
 </html>

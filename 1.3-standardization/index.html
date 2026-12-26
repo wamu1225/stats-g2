@@ -26,33 +26,18 @@
     </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9102538151148380"
      crossorigin="anonymous"></script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-g2/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-g2' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-cJnjcEtR.js"></script>
+    <script type="module" crossorigin src="../assets/index-CFXAwdgf.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-CEOToPBk.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CbyNQIEX.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-TqeeD2wr.css">
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-g2/"},{"@type":"ListItem","position":2,"name":"データの記述","item":"https://study-apps.com/stats-g2/"},{"@type":"ListItem","position":3,"name":"データの活用：標準化と変動係数","item":"https://study-apps.com/stats-g2/1.3-standardization/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"データの活用：標準化と変動係数","description":"z得点、偏差値、変動係数、指数の使い分けと、消費者物価指数の総合を費目別の指数から計算する方法を扱います。","url":"https://study-apps.com/stats-g2/1.3-standardization/","inLanguage":"ja","learningResourceType":"Article","dateModified":"2026-12-26","provider":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定の学習サイト（3級・2級・準1級）の一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← 学習リファレンス ホーム</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">データの活用：標準化と変動係数</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">z得点、偏差値、変動係数、指数の使い分けと、消費者物価指数の総合を費目別の指数から計算する方法を扱います。</p>
@@ -142,15 +127,18 @@
   <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
   <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q1. あるクラスの数学テスト（平均60点、標準偏差10点）で80点を取った学生のz得点はどれか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 2.0</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>1.5</li><li>1.0</li><li>2.0</li><li>2.5</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は3番。</strong>z = (80 − 60) / 10 = 2.0 です。この学生の点数は平均より2標準偏差分高い位置にあります。</p></details>
 </div>
 <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q2. z得点（標準化スコア）の性質として正しいのはどれか。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 平均が0、標準偏差が1になる</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>必ず0以上の値をとる</li><li>平均が0、標準偏差が1になる</li><li>元のデータの単位と同じ単位を持つ</li><li>最大値が1になる</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は2番。</strong>標準化変換 <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mover accent="true"><mi>x</mi><mo>ˉ</mo></mover><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">z = (x-\bar{x})/s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal">s</span></span></span></span></span> を行うと、変換後のデータの平均は0、標準偏差は1になります。値は正にも負にもなりえます。</p></details>
 </div>
 <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. 変動係数（CV）が有用なのはどのような場面か。</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 平均の異なる2グループの散らばりを比較する場面</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem"><li>1変数の外れ値を検出する場面</li><li>カテゴリカルデータを要約する場面</li><li>平均の異なる2グループの散らばりを比較する場面</li><li>時系列データのトレンドを把握する場面</li></ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は3番。</strong>変動係数 CV = s/x̄ は無次元の指標で、単位や平均の規模が異なるデータ間の散らばりを相対的に比較できます。</p></details>
 </div>
   <p style="margin-top:12px;font-size:0.9rem;color:#555">残りの7問は、画面のクイズで解けます。</p>
 </section>
@@ -158,7 +146,11 @@
     <a href="/stats-g2/1.2-visualization/" style="color:#2563eb">前：データの可視化</a> <a href="/stats-g2/2.1-probability/" style="color:#2563eb">次：確率の基礎</a>
     <a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:20px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <footer style="font-size:0.8rem;color:#615d59;margin-top:24px;border-top:1px solid #ddd;padding-top:12px">
+    <p style="margin:0 0 8px">統計検定2級の範囲を解説する個人の学習サイトです。試験を実施する統計質保証推進協会や、日本統計学会の公式サイトではありません。申し込みや試験の決まりは、公式サイトで確かめてください。</p>
+    <p style="margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 16px"><a href="/stats-g2/about/" style="color:#2563eb">サイトについて</a> <a href="/stats-g2/privacy/" style="color:#2563eb">プライバシーポリシー</a> <a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a> <a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
+    <p style="margin:0;display:flex;flex-wrap:wrap;gap:4px 16px"><a href="https://study-apps.com/stats-g3/" style="color:#2563eb">統計検定 3級</a> <a href="https://study-apps.com/stats-pre1/" style="color:#2563eb">統計検定 準1級</a> <a href="https://study-apps.com/" style="color:#2563eb">3つの級の一覧</a></p>
+  </footer>
 </article></div>
   </body>
 </html>
