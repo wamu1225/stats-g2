@@ -3,16 +3,15 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './App.css';
 import { modules, chapterNames } from './data/modules';
 import { comprehensiveQuizQuestions } from './data/comprehensiveQuiz';
-import { glossary, glossaryAreas } from './data/glossary';
 import { ABOUT_HTML, PRIVACY_HTML, PAGE_UPDATED, jpDate } from './data/pages';
 import { figureHtml } from './data/figures';
+import { metaOf, isPage, MOVED, type PageKey } from './data/meta';
 import { InteractiveGraph } from './components/InteractiveGraph';
 import { MathDisplay } from './components/MathDisplay';
 import { Quiz } from './components/Quiz';
 import { DistributionSelector } from './components/DistributionSelector';
 import { ExamGuide } from './components/ExamGuide';
-import { buildUsecaseHtml } from './data/usecaseGuide';
-import { ChevronLeft, ChevronRight, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, Shuffle, CheckCircle2, XCircle, AlertTriangle, BookOpen, ListChecks } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, Shuffle, CheckCircle2, XCircle, AlertTriangle, BookOpen, ListChecks } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 
@@ -39,7 +38,7 @@ function saveProgress(p: Progress) {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
 }
 
-type View = 'dashboard' | 'glossary' | 'randomquiz' | 'privacy' | 'about' | 'guide' | 'usecase';
+type View = 'dashboard' | PageKey;
 
 const basePath = () => (window.location.pathname.startsWith('/stats-g2/') ? '/stats-g2' : '');
 /** 頁の移動は <a href> にして、ふつうのクリックだけ画面内で切り替えます（別タブで開く操作はそのまま効きます） */
@@ -64,7 +63,7 @@ function App() {
   const [rqResults, setRqResults] = useState<{ moduleId: string; moduleTitle: string; correct: boolean }[]>([]);
   const [rqDone, setRqDone] = useState(false);
 
-  const startRandomQuiz = useCallback(() => {
+  const dealQuiz = useCallback(() => {
     // Use the dedicated comprehensive quiz question bank (shuffled)
     const qs = [...comprehensiveQuizQuestions]
       .sort(() => Math.random() - 0.5)
@@ -75,7 +74,6 @@ function App() {
     setRqIsCorrect(null);
     setRqResults([]);
     setRqDone(false);
-    setView('randomquiz');
     window.scrollTo(0, 0);
   }, []);
 
@@ -123,19 +121,31 @@ function App() {
   }, []);
 
   const switchView = useCallback((newView: View) => {
+    if (newView === 'quiz') dealQuiz();
     setActiveModuleId(null);
     setView(newView);
     const newPath = newView === 'dashboard' ? `${basePath()}/` : `${basePath()}/${newView}/`;
     window.history.pushState(null, '', newPath);
     window.scrollTo(0, 0);
-  }, []);
+  }, [dealQuiz]);
 
-  // 画面内で頁を移ったときも、タブの題を頁に合わせます
+  // 画面内で頁を移ったときも、題・説明・canonical などを静的HTMLと同じ値に合わせます
   useEffect(() => {
-    const site = '統計検定 2級 学習リファレンス';
-    const names: Partial<Record<View, string>> = { glossary: '用語集', guide: '試験ガイド', usecase: '検定・分布の使い分けガイド', about: 'サイトについて', privacy: 'プライバシーポリシー', randomquiz: '全範囲クイズ' };
-    const m = activeModuleId ? modules.find(x => x.id === activeModuleId) : null;
-    document.title = m ? `${m.title} | 統計検定 2級` : names[view] ? `${names[view]} | ${site}` : site;
+    const m = metaOf(activeModuleId ?? (view === 'dashboard' ? '' : view));
+    document.title = m.title;
+    const set = (selector: string, attr: string, value: string) => document.head.querySelector(selector)?.setAttribute(attr, value);
+    set('link[rel="canonical"]', 'href', m.url);
+    set('meta[property="og:url"]', 'content', m.url);
+    for (const sel of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) set(sel, 'content', m.title);
+    for (const sel of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) set(sel, 'content', m.description);
+    let robots = document.head.querySelector('meta[name="robots"]');
+    if (m.noindex && !robots) {
+      robots = document.createElement('meta');
+      robots.setAttribute('name', 'robots');
+      document.head.appendChild(robots);
+    }
+    if (m.noindex) robots?.setAttribute('content', 'noindex, follow');
+    else robots?.remove();
   }, [view, activeModuleId]);
 
   const handleQuizComplete = useCallback((moduleId: string, score: number, total: number) => {
@@ -151,15 +161,14 @@ function App() {
       const segments = window.location.pathname.split('/').filter(Boolean);
       const lastSegment = segments[segments.length - 1];
       
-      // 公式集は試験ガイドへまとめました。古い履歴やブックマークで来たときも同じ場所へ送ります
-      if (lastSegment === 'cheatsheet') {
-        window.location.replace(`${basePath()}/guide/#formulas`);
+      // 試験ガイドへまとめた頁です。古い履歴やブックマークで来たときも同じ場所へ送ります
+      if (lastSegment && MOVED[lastSegment]) {
+        window.location.replace(`${basePath()}/${MOVED[lastSegment]}`);
         return;
       }
-      const isCustomView = ['glossary', 'privacy', 'about', 'guide', 'usecase'].includes(lastSegment || '');
-      
-      if (isCustomView) {
-        setView(lastSegment as View);
+      if (lastSegment && isPage(lastSegment)) {
+        if (lastSegment === 'quiz') dealQuiz();
+        setView(lastSegment);
         setActiveModuleId(null);
       } else if (lastSegment && lastSegment !== 'stats-g2') {
         const found = modules.find(m => m.id === lastSegment);
@@ -167,6 +176,8 @@ function App() {
           setActiveModuleId(found.id);
           setView('dashboard');
         } else {
+          // 無い頁はトップを出し、URL もトップに合わせます
+          window.history.replaceState(null, '', `${basePath()}/`);
           setActiveModuleId(null);
           setView('dashboard');
         }
@@ -178,11 +189,11 @@ function App() {
     handlePath();
     window.addEventListener('popstate', handlePath);
     return () => window.removeEventListener('popstate', handlePath);
-  }, []);
+  }, [dealQuiz]);
 
   const parseInlineContent = useCallback((text: string): React.ReactNode => {
     function parseInline(t: string): React.ReactNode {
-      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[boxplot\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[lorenz\]\]|\[\[correlation\]\]|\[\[zscore\]\]|\[\[venn\]\]|\[\[binomial\]\]|\[\[timeseries\]\]|\[\[sampling\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
+      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[boxplot\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[lorenz\]\]|\[\[correlation\]\]|\[\[venn\]\]|\[\[binomial\]\]|\[\[timeseries\]\]|\[\[sampling\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
       const parts = t.split(regex);
       return (
         <>
@@ -233,141 +244,6 @@ function App() {
               </div>
             );
             if (/^\[\[[a-z0-9-]+\]\]$/.test(part) && figureHtml(part)) return <div key={key} dangerouslySetInnerHTML={{ __html: figureHtml(part) }} />;
-            if (part === '[[sampling]]') {
-              const panels = [
-                { title: '単純無作為', cx: 8 },
-                { title: '層化', cx: 116 },
-                { title: 'クラスター', cx: 224 },
-              ];
-              const pw = 96, py = 24, ph = 96;
-              let seed = 3;
-              const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-              const nodes: React.ReactNode[] = [];
-              panels.forEach((p) => {
-                nodes.push(<text key={p.title + 't'} x={p.cx + pw / 2} y={16} textAnchor="middle" fontSize={12} fontWeight={700} fill="#33302c">{p.title}</text>);
-                nodes.push(<rect key={p.title + 'r'} x={p.cx} y={py} width={pw} height={ph} rx={6} fill="none" stroke="#c9c3ba" strokeWidth={1} />);
-                if (p.title === '層化') {
-                  for (let b = 0; b < 3; b++) nodes.push(<rect key={p.title + 'b' + b} x={p.cx} y={py + b * (ph / 3)} width={pw} height={ph / 3} fill={b % 2 ? '#0f766e' : '#dd5b2a'} fillOpacity={0.06} />);
-                }
-                if (p.title === 'クラスター') {
-                  for (let c = 0; c < 4; c++) { const gx = p.cx + 6 + (c % 2) * (pw / 2 - 2); const gy = py + 8 + Math.floor(c / 2) * (ph / 2 - 4); if (c === 1 || c === 2) nodes.push(<rect key={p.title + 'cs' + c} x={gx - 3} y={gy - 3} width={40} height={38} rx={4} fill="#0f766e" fillOpacity={0.14} stroke="#0f766e" strokeWidth={1.2} />); }
-                }
-                for (let i = 0; i < 28; i++) {
-                  const dx = p.cx + 8 + rnd() * (pw - 16);
-                  const dy = py + 8 + rnd() * (ph - 16);
-                  let picked = false;
-                  if (p.title === '単純無作為') picked = rnd() < 0.28;
-                  else if (p.title === '層化') picked = rnd() < 0.28;
-                  else picked = dx > p.cx + 6 && dx < p.cx + 6 + 40 && dy > py + 8 && dy < py + 8 + 38 || (dx > p.cx + pw / 2 + 2 && dy > py + ph / 2 - 1);
-                  nodes.push(<circle key={p.title + 'd' + i} cx={dx.toFixed(1)} cy={dy.toFixed(1)} r={2.4} fill={picked ? '#0f766e' : '#c9c3ba'} />);
-                }
-              });
-              return (
-                <figure key={key} className="g2-figure">
-                  <svg viewBox="0 0 328 140" role="img" aria-label="標本抽出法：単純無作為・層化・クラスターの違い" className="g2-fig-svg">
-                    {nodes}
-                    <text x={164} y={134} textAnchor="middle" fontSize={12} fill="#615d59">濃い点＝標本に選ばれた個体</text>
-                  </svg>
-                  <figcaption className="g2-fig-cap">
-                    <strong>単純無作為抽出</strong>は母集団全体から等確率でばらばらに選ぶ。<strong>層化抽出</strong>は母集団を似た者どうしの層（例：年代）に分け、各層から選ぶことで偏りを抑える。<strong>クラスター抽出</strong>は母集団を集団（例：学校・地区）に分け、選ばれた集団を丸ごと調べる（コストは低いが精度は下がりやすい）。
-                  </figcaption>
-                </figure>
-              );
-            }
-            if (part === '[[timeseries]]') {
-              const N = 48, x0 = 30, y0 = 16, plotW = 288, plotH = 116;
-              let seed = 7;
-              const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-              const raw: number[] = [];
-              for (let t = 0; t < N; t++) raw.push(1 + 0.04 * t + 0.6 * Math.sin((2 * Math.PI * t) / 12) + (rnd() - 0.5) * 0.7);
-              // 項数12の中心化移動平均（両端の項は半分の重み）。前後6点がそろう t だけを使います
-              const ma: { t: number; v: number }[] = [];
-              for (let t = 6; t < N - 6; t++) { let s = (raw[t - 6] + raw[t + 6]) / 2; for (let j = -5; j <= 5; j++) s += raw[t + j]; ma.push({ t, v: s / 12 }); }
-              const all = raw.concat(ma.map(p => p.v)), mn = Math.min(...all), mx = Math.max(...all);
-              const sx = (t: number) => x0 + (t / (N - 1)) * plotW;
-              const sy = (v: number) => y0 + plotH - ((v - mn) / (mx - mn)) * plotH;
-              const rawPoly = raw.map((v, t) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-              const maPoly = ma.map(({ t, v }) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-              return (
-                <figure key={key} className="g2-figure">
-                  <svg viewBox="0 0 328 182" role="img" aria-label="時系列：ぎざぎざの生データと、なめらかな移動平均のトレンド線" className="g2-fig-svg">
-                    <line x1={x0} y1={y0 + plotH} x2={x0 + plotW} y2={y0 + plotH} stroke="#c9c3ba" strokeWidth={1} />
-                    <polyline points={rawPoly} fill="none" stroke="#b7b1a8" strokeWidth={1.3} />
-                    {raw.map((v, t) => <circle key={t} cx={sx(t)} cy={sy(v)} r={1.7} fill="#8a857e" />)}
-                    <polyline points={maPoly} fill="none" stroke="#0f766e" strokeWidth={2.8} />
-                    <line x1={x0} y1={y0 + plotH + 16} x2={x0 + 18} y2={y0 + plotH + 16} stroke="#b7b1a8" strokeWidth={1.3} />
-                    <text x={x0 + 22} y={y0 + plotH + 19} fontSize={12} fill="#615d59">生データ（ノイズ）</text>
-                    <line x1={x0 + 150} y1={y0 + plotH + 16} x2={x0 + 168} y2={y0 + plotH + 16} stroke="#0f766e" strokeWidth={2.8} />
-                    <text x={x0 + 172} y={y0 + plotH + 19} fontSize={12} fill="#0b5a54">移動平均＝トレンド</text>
-                  </svg>
-                  <figcaption className="g2-fig-cap">
-                    生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。周期12の季節の波をもつ月次データの作り物の例です。項数12の中心化移動平均（ティール）を取ると、季節の波とノイズがならされて、右肩上がりのトレンドが見えます。両端の6点ずつは前後のデータがそろわないので、線がありません。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。
-                  </figcaption>
-                </figure>
-              );
-            }
-            if (part === '[[zscore]]') {
-              // two normal curves with different mean/sd; same point maps to different z
-              const gauss = (cx: number, hw: number, yb: number, ph: number) => {
-                let pts = '';
-                for (let t = -3; t <= 3.0001; t += 0.25) {
-                  const x = cx + t * (hw / 3);
-                  const y = yb - ph * Math.exp(-(t * t) / 2);
-                  pts += `${x.toFixed(1)},${y.toFixed(1)} `;
-                }
-                return pts.trim();
-              };
-              const yb = 96, ph = 60, hw = 66;
-              const mathCx = 96, engCx = 264;
-              const markX = (cx: number, z: number) => cx + z * (hw / 3);
-              return (
-                <figure key={key} className="g2-figure">
-                  <svg viewBox="0 0 360 232" role="img" aria-label="標準化：平均と散らばりの違う数学と英語の得点を、共通のz尺度に載せて比較する" className="g2-fig-svg">
-                    {/* two distributions */}
-                    <line x1={22} y1={yb} x2={170} y2={yb} stroke="#c9c3ba" strokeWidth={1} />
-                    <line x1={190} y1={yb} x2={338} y2={yb} stroke="#c9c3ba" strokeWidth={1} />
-                    <polyline points={gauss(mathCx, hw, yb, ph)} fill="#0f766e" fillOpacity={0.08} stroke="#0f766e" strokeWidth={1.8} />
-                    <polyline points={gauss(engCx, hw, yb, ph)} fill="#dd5b2a" fillOpacity={0.08} stroke="#dd5b2a" strokeWidth={1.8} />
-                    <text x={mathCx} y={20} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#0b5a54">数学</text>
-                    <text x={mathCx} y={33} textAnchor="middle" fontSize={9} fill="#615d59">平均60・SD10</text>
-                    <text x={engCx} y={20} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#b8461c">英語</text>
-                    <text x={engCx} y={33} textAnchor="middle" fontSize={9} fill="#615d59">平均70・SD5</text>
-                    {/* mean ticks */}
-                    <text x={mathCx} y={yb + 12} textAnchor="middle" fontSize={8.5} fill="#8a857e">60</text>
-                    <text x={engCx} y={yb + 12} textAnchor="middle" fontSize={8.5} fill="#8a857e">70</text>
-                    {/* marked scores: math 80 -> z=2, eng 75 -> z=1 */}
-                    <line x1={markX(mathCx, 2)} y1={yb} x2={markX(mathCx, 2)} y2={yb - ph * Math.exp(-2)} stroke="#0b5a54" strokeWidth={1.4} strokeDasharray="3 2" />
-                    <circle cx={markX(mathCx, 2)} cy={yb} r={3.2} fill="#0f766e" />
-                    <text x={markX(mathCx, 2) + 2} y={yb - 6} textAnchor="start" fontSize={9.5} fontWeight={700} fill="#0b5a54">80点</text>
-                    <line x1={markX(engCx, 1)} y1={yb} x2={markX(engCx, 1)} y2={yb - ph * Math.exp(-0.5)} stroke="#b8461c" strokeWidth={1.4} strokeDasharray="3 2" />
-                    <circle cx={markX(engCx, 1)} cy={yb} r={3.2} fill="#dd5b2a" />
-                    <text x={markX(engCx, 1) + 2} y={yb - 6} textAnchor="start" fontSize={9.5} fontWeight={700} fill="#b8461c">75点</text>
-                    {/* arrows down to shared z-axis */}
-                    <text x={180} y={132} textAnchor="middle" fontSize={10} fill="#615d59">↓ z ＝ (得点 − 平均) ÷ SD で同じ物差しに ↓</text>
-                    {/* shared z axis */}
-                    <line x1={40} y1={170} x2={320} y2={170} stroke="#8a857e" strokeWidth={1.4} />
-                    {[-2, -1, 0, 1, 2].map((z) => {
-                      const x = 180 + z * 56;
-                      return (
-                        <g key={`zt${z}`}>
-                          <line x1={x} y1={166} x2={x} y2={174} stroke="#8a857e" strokeWidth={1} />
-                          <text x={x} y={186} textAnchor="middle" fontSize={9} fill="#8a857e">{z > 0 ? `+${z}` : z}</text>
-                        </g>
-                      );
-                    })}
-                    <text x={324} y={173} textAnchor="start" fontSize={9} fill="#8a857e">z</text>
-                    <circle cx={180 + 2 * 56} cy={170} r={4} fill="#0f766e" />
-                    <text x={180 + 2 * 56} y={158} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#0b5a54">数学 z=2</text>
-                    <circle cx={180 + 1 * 56} cy={170} r={4} fill="#dd5b2a" />
-                    <text x={180 + 1 * 56} y={158} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#b8461c">英語 z=1</text>
-                    <text x={180} y={210} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#33302c">同じ土俵なら 数学80(z=2) の方が相対的に上</text>
-                  </svg>
-                  <figcaption className="g2-fig-cap">
-                    平均も散らばりも違う数学（平均60・SD10）と英語（平均70・SD5）は、素点のままでは比べられない。各得点を z ＝ (得点 − 平均) ÷ SD に変換すると、どちらも「平均0・SD1」の共通の物差しに載る。数学80点は平均から2SD上（z=2）、英語75点は1SD上（z=1）なので、相対的には数学の方が上だとわかる。
-                  </figcaption>
-                </figure>
-              );
-            }
             if (part.startsWith('[[interactive:')) {
               const typeMatch = part.match(/\[\[interactive:(.*?)\]\]/);
               if (typeMatch) {
@@ -424,8 +300,8 @@ function App() {
     lines.forEach((line, lineIdx) => {
       const trimmedLine = line.trim();
       const key = `line-${lineIdx}`;
-      if (trimmedLine.startsWith('#### ')) { flushList(key); result.push(<h4 key={key} className="content-h4">{parseInlineContent(trimmedLine.slice(5))}</h4>); return; }
-      if (trimmedLine.startsWith('### ')) { flushList(key); result.push(<h3 key={key} className="content-h3">{parseInlineContent(trimmedLine.slice(4))}</h3>); return; }
+      if (trimmedLine.startsWith('#### ')) { flushList(key); result.push(<h3 key={key} className="content-h4">{parseInlineContent(trimmedLine.slice(5))}</h3>); return; }
+      if (trimmedLine.startsWith('### ')) { flushList(key); result.push(<h2 key={key} className="content-h3">{parseInlineContent(trimmedLine.slice(4))}</h2>); return; }
       if (trimmedLine.startsWith('## ')) { flushList(key); result.push(<h2 key={key} className="content-h2">{parseInlineContent(trimmedLine.slice(3))}</h2>); return; }
       if (trimmedLine.startsWith('---')) { flushList(key); result.push(<hr key={key} className="content-hr" />); return; }
       if (trimmedLine.startsWith('- ')) { currentList.push(<li key={`li-${lineIdx}`}>{parseInlineContent(trimmedLine.slice(2))}</li>); return; }
@@ -445,9 +321,9 @@ function App() {
           );
         } else {
           result.push(
-            <h4 key={key} className={`callout-head ch-${marker.cls}`}>
+            <h3 key={key} className={`callout-head ch-${marker.cls}`}>
               <Icon size={16} /> <span>{parseInlineContent(rest)}</span>
-            </h4>
+            </h3>
           );
         }
         return;
@@ -482,9 +358,11 @@ function App() {
 
   const completedCount = modules.filter(m => progress[m.id]).length;
   const totalModules = modules.length;
+  // 頁の題を h1 にするため、サイト名が h1 になるのはトップだけです
+  const Brand = !activeModuleId && view === 'dashboard' ? 'h1' : 'p';
 
   return (
-    <div className="container" style={{ maxWidth: activeModuleId ? '800px' : view === 'glossary' ? '1000px' : '800px' }}>
+    <div className="container" style={{ maxWidth: activeModuleId ? '800px' : '800px' }}>
       <header className="header">
         <div className="masthead" onClick={() => updateModuleId(null)}>
           <svg className="masthead-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -493,7 +371,7 @@ function App() {
             <circle cx="20" cy="9" r="1.9" fill="currentColor" />
           </svg>
           <div>
-            <h1 className="title">統計検定 <span className="title-lv">2級</span></h1>
+            <Brand className="title">統計検定 <span className="title-lv">2級</span></Brand>
             <p className="subtitle">学習リファレンス</p>
           </div>
         </div>
@@ -516,17 +394,11 @@ function App() {
             <LayoutDashboard size={18} /> ロードマップ
             {completedCount > 0 && <span className="nav-progress-badge">{completedCount}/{totalModules}</span>}
           </a>
-          <a href={`${basePath()}/glossary/`} onClick={inApp(() => switchView('glossary'))} className={`nav-tab ${view === 'glossary' ? 'active' : ''}`}>
-            <Book size={18} /> 用語集
-          </a>
-          <button onClick={startRandomQuiz} className={`nav-tab ${view === 'randomquiz' ? 'active' : ''}`}>
+          <a href={`${basePath()}/quiz/`} onClick={inApp(() => switchView('quiz'))} className={`nav-tab ${view === 'quiz' ? 'active' : ''}`}>
             <Shuffle size={18} /> 全範囲クイズ
-          </button>
-          <a href={`${basePath()}/guide/`} onClick={inApp(() => switchView('guide'))} className={`nav-tab ${view === 'guide' ? 'active' : ''}`}>
-            <Target size={18} /> 試験ガイドと公式集
           </a>
-          <a href={`${basePath()}/usecase/`} onClick={inApp(() => switchView('usecase'))} className={`nav-tab ${view === 'usecase' ? 'active' : ''}`}>
-            <Lightbulb size={18} /> 使い分けガイド
+          <a href={`${basePath()}/guide/`} onClick={inApp(() => switchView('guide'))} className={`nav-tab ${view === 'guide' ? 'active' : ''}`}>
+            <Target size={18} /> 試験ガイドと検定の選び方
           </a>
         </nav>
       )}
@@ -541,7 +413,7 @@ function App() {
                   <span className="chapter-num">{activeModule?.chapter}</span>
                   <div>
                     <span className="chapter-kicker">CHAPTER {activeModule?.chapter}</span>
-                    <h2 className="module-title">{parseContent(activeModule?.title || '')}</h2>
+                    <h1 className="module-title">{activeModule?.title}</h1>
                   </div>
                 </div>
                 <div className="content-body">{activeModule && parseContent(activeModule.content)}</div>
@@ -549,7 +421,7 @@ function App() {
                   <div className="page-meta">
                     {activeModule.sources && (
                       <>
-                        <h3>数字の出典</h3>
+                        <h2>数字の出典</h2>
                         <ul>
                           {activeModule.sources.map(s => (
                             <li key={s.url + s.use}>
@@ -586,17 +458,17 @@ function App() {
                 </div>
               )}
             </motion.div>
-          ) : view === 'randomquiz' ? (
+          ) : view === 'quiz' ? (
             <motion.div key="rq" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <button className="btn-back" onClick={() => switchView('dashboard')}><ChevronLeft size={18} /> 一覧に戻る</button>
               {rqDone ? (
                 /* Results screen */
                 <div>
                   <div className="card" style={{ textAlign: 'center' }}>
+                    <h1 style={{ margin: '0 0 0.75rem', fontSize: '1.1rem' }}>全範囲クイズの結果</h1>
                     <div style={{ fontSize: '2.5rem', fontWeight: 900, color: 'var(--primary)' }}>
                       {rqResults.filter(r => r.correct).length} <span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/ {rqResults.length} 問正解</span>
                     </div>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>全範囲クイズ完了</p>
                   </div>
                   {/* Breakdown by module */}
                   {(() => {
@@ -609,7 +481,7 @@ function App() {
                     const weak = Object.entries(byModule).filter(([, v]) => v.correct < v.total);
                     return (
                       <div className="card">
-                        <h3 style={{ margin: '0 0 1rem', fontSize: '1rem' }}>モジュール別結果</h3>
+                        <h2 style={{ margin: '0 0 1rem', fontSize: '1rem' }}>モジュール別結果</h2>
                         {Object.entries(byModule).map(([id, v]) => (
                           <div key={id} className="rq-result-row">
                             <span className={`rq-result-dot ${v.correct === v.total ? 'ok' : 'ng'}`} />
@@ -632,7 +504,7 @@ function App() {
                       </div>
                     );
                   })()}
-                  <button className="btn" onClick={startRandomQuiz} style={{ marginTop: '0.5rem' }}>
+                  <button className="btn" onClick={dealQuiz} style={{ marginTop: '0.5rem' }}>
                     <Shuffle size={16} /> もう一度
                   </button>
                 </div>
@@ -641,7 +513,7 @@ function App() {
                 <div className="card quiz-card" style={{ border: '1px solid #e2e8f0' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: '1.1rem' }}>全範囲クイズ</h3>
+                      <h1 style={{ margin: 0, fontSize: '1.1rem' }}>全範囲クイズ</h1>
                       <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>{rqQuestions[rqIdx].moduleTitle}</span>
                     </div>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -711,7 +583,7 @@ function App() {
                     acc.push(
                       <div key={`ch-${m.chapter}`} className="ch-divider">
                         <span className="ch-badge">第{m.chapter}章</span>
-                        <h3 className="ch-name">{chapterNames[m.chapter]}</h3>
+                        <h2 className="ch-name">{chapterNames[m.chapter]}</h2>
                       </div>
                     );
                   }
@@ -734,17 +606,20 @@ function App() {
                   );
                   return acc;
                 }, [])}
+                {filteredModules.length === 0 && (
+                  <p style={{ fontSize: '0.9rem', lineHeight: 1.7 }}>「{searchQuery}」を含むモジュールはありません。短い語や、別の言い方で試してください。</p>
+                )}
                 {!searchQuery && (
                   <>
                     <div className="ch-divider">
                       <span className="ch-badge alt">総仕上げ</span>
-                      <h3 className="ch-name">全範囲クイズ</h3>
+                      <h2 className="ch-name">全範囲クイズ</h2>
                     </div>
-                    <button className="mod-row" onClick={startRandomQuiz}>
+                    <a className="mod-row" href={`${basePath()}/quiz/`} onClick={inApp(() => switchView('quiz'))}>
                       <span className="mod-no alt"><Shuffle size={16} /></span>
                       <span className="mod-main">
                         <span className="mod-title">全範囲クイズ</span>
-                        <span className="module-desc">10分野から20問。順番は毎回変わります</span>
+                        <span className="module-desc">19モジュールのすべてから20問。順番は毎回変わります</span>
                       </span>
                       {progress[COMPREHENSIVE_KEY] && (
                         <span className={`progress-badge ${progress[COMPREHENSIVE_KEY].score === progress[COMPREHENSIVE_KEY].total ? 'perfect' : ''}`}>
@@ -752,7 +627,7 @@ function App() {
                         </span>
                       )}
                       <ChevronRight className="mod-chev" size={18} />
-                    </button>
+                    </a>
                   </>
                 )}
               </div>
@@ -760,7 +635,7 @@ function App() {
           ) : view === 'about' ? (
             <motion.div key="about" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="privacy-page">
-                <h2>サイトについて</h2>
+                <h1>サイトについて</h1>
                 <p className="privacy-updated">最終更新：{jpDate(PAGE_UPDATED.about)}</p>
                 <div dangerouslySetInnerHTML={{ __html: ABOUT_HTML }} />
               </div>
@@ -769,65 +644,15 @@ function App() {
             <motion.div key="guide" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <ExamGuide />
             </motion.div>
-          ) : view === 'usecase' ? (
-            <motion.div key="usecase" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <div dangerouslySetInnerHTML={{ __html: buildUsecaseHtml(window.location.pathname.startsWith('/stats-g2/') ? '/stats-g2' : '') }} />
-            </motion.div>
           ) : view === 'privacy' ? (
             <motion.div key="privacy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="privacy-page">
-                <h2>プライバシーポリシー</h2>
+                <h1>プライバシーポリシー</h1>
                 <p className="privacy-updated">最終更新：{jpDate(PAGE_UPDATED.privacy)}</p>
                 <div dangerouslySetInnerHTML={{ __html: PRIVACY_HTML }} />
               </div>
             </motion.div>
-          ) : (
-            /* Glossary view */
-            <motion.div key="glos" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 800 }}>用語集</h2>
-              <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-muted)' }}>
-                2級の<a href="https://www.toukei-kentei.jp/hubfs/files/grade_range/grade2_hani_20181214.pdf" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>出題範囲表</a>（2018年12月14日版）の項目と、その計算に使う語を合わせて{glossary.length}項目載せています。それぞれに短い計算例か、混同しやすい語との違いを書きました。更新日：{jpDate(PAGE_UPDATED.glossary)}
-              </p>
-              <div className="search-container" style={{ marginBottom: '1.5rem' }}>
-                <div className="search-input-wrapper">
-                  <SearchIcon size={18} className="search-icon" />
-                  <input type="text" placeholder="用語を検索..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="search-input" />
-                  {searchQuery && <button onClick={() => setSearchQuery('')} className="search-clear"><X size={16} /></button>}
-                </div>
-              </div>
-              {glossaryAreas.map((area, ai) => {
-                const q = searchQuery.toLowerCase();
-                const terms = glossary.filter(t => t.area === ai && (!q || t.term.toLowerCase().includes(q) || t.explanation.toLowerCase().includes(q)));
-                return terms.length > 0 && (
-                  <section key={area} style={{ marginBottom: '2rem' }}>
-                    <h3 className="content-h3">{area}</h3>
-                    <div className="glossary-grid">
-                      {terms.map(term => (
-                        <div key={term.id} id={`glossary-${term.id}`} className="card-glossary">
-                          <div className="glossary-header"><h4>{term.term}</h4></div>
-                          <div className="glossary-explanation">{parseContent(term.explanation)}</div>
-                          {term.formula && (
-                            <div className="glossary-formula" style={{ overflowX: 'auto' }}>
-                              <MathDisplay formula={term.formula} />
-                            </div>
-                          )}
-                          <p className="glossary-links">
-                            {term.modules.map(id => {
-                              const m = modules.find(x => x.id === id)!;
-                              return <a key={id} href={`${basePath()}/${id}/`} onClick={inApp(() => updateModuleId(id))}>{m.title}</a>;
-                            })}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
-              {searchQuery && !glossary.some(t => (t.term + t.explanation).toLowerCase().includes(searchQuery.toLowerCase())) && (
-                <p style={{ fontSize: '0.9rem' }}>「{searchQuery}」に当てはまる用語はありません。</p>
-              )}
-            </motion.div>
-          )}
+          ) : null}
         </AnimatePresence>
       </main>
 

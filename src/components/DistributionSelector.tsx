@@ -84,7 +84,7 @@ export const DistributionSelector: React.FC<Props> = ({ onSelect }) => {
       <div className="diag-head">
         <span className="diag-icon"><Compass size={18} /></span>
         <div>
-          <h3 className="diag-title">目的から探す</h3>
+          <h2 className="diag-title">目的から探す</h2>
           <span className="diag-kicker">逆引き診断</span>
         </div>
       </div>

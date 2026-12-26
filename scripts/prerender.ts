@@ -2,17 +2,16 @@ import * as fs from 'fs';
 import * as path from 'path';
 import katex from 'katex';
 import { modules, chapterNames } from '../src/data/modules';
-import { glossary, glossaryAreas } from '../src/data/glossary';
+import { comprehensiveQuizQuestions } from '../src/data/comprehensiveQuiz';
 import { ABOUT_HTML, PRIVACY_HTML, PAGE_UPDATED, jpDate } from '../src/data/pages';
 import { FIGURE_TABLE } from '../src/data/figures';
-import { buildUsecaseHtml } from '../src/data/usecaseGuide';
+import { BASE_URL, MOVED, PAGES, metaOf, type PageKey } from '../src/data/meta';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ExamGuide } from '../src/components/ExamGuide';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
-const BASE_URL = 'https://study-apps.com/stats-g2';
 
 // KaTeXでサーバーサイド描画（2026-08-04・O-2-6再監査：本サイトだけ$...$を削除する旧実装が残っていた）。
 // stats-pre1/stats-g3と同じオプション・クラス名を使い、ハイドレーション後との見た目の一致を狙う。
@@ -36,91 +35,6 @@ function renderInlineMath(text: string): string {
     })
     .join('');
 }
-
-// App.tsx内のJSX図（[[key]]でReact専用に描画されるSVG）を静的HTMLでも表示する（2026-07-30・O-2-6続報）。
-// 固定座標・固定数式（seeded PRNGを含め props/state非依存）のもののみ複製。
-// [[interactive:TYPE]]（真の動的スライダー）は対象外のまま（下のFIGURESに無いキーは従来どおり除去）。
-function mulberryRnd(seed: number) {
-  let s = seed;
-  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-}
-function samplingSvg(): string {
-  const panels = [{ title: '単純無作為', cx: 8 }, { title: '層化', cx: 116 }, { title: 'クラスター', cx: 224 }];
-  const pw = 96, py = 24, ph = 96;
-  const rnd = mulberryRnd(3);
-  let out = '';
-  panels.forEach((p) => {
-    out += `<text x="${p.cx + pw / 2}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#33302c">${p.title}</text>`;
-    out += `<rect x="${p.cx}" y="${py}" width="${pw}" height="${ph}" rx="6" fill="none" stroke="#c9c3ba" stroke-width="1" />`;
-    if (p.title === '層化') { for (let b = 0; b < 3; b++) out += `<rect x="${p.cx}" y="${py + b * (ph / 3)}" width="${pw}" height="${ph / 3}" fill="${b % 2 ? '#0f766e' : '#dd5b2a'}" fill-opacity="0.06" />`; }
-    if (p.title === 'クラスター') {
-      for (let c = 0; c < 4; c++) { const gx = p.cx + 6 + (c % 2) * (pw / 2 - 2); const gy = py + 8 + Math.floor(c / 2) * (ph / 2 - 4); if (c === 1 || c === 2) out += `<rect x="${gx - 3}" y="${gy - 3}" width="40" height="38" rx="4" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="1.2" />`; }
-    }
-    for (let i = 0; i < 28; i++) {
-      const dx = p.cx + 8 + rnd() * (pw - 16);
-      const dy = py + 8 + rnd() * (ph - 16);
-      let picked = false;
-      if (p.title === '単純無作為') picked = rnd() < 0.28;
-      else if (p.title === '層化') picked = rnd() < 0.28;
-      else picked = (dx > p.cx + 6 && dx < p.cx + 6 + 40 && dy > py + 8 && dy < py + 8 + 38) || (dx > p.cx + pw / 2 + 2 && dy > py + ph / 2 - 1);
-      out += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="2.4" fill="${picked ? '#0f766e' : '#c9c3ba'}" />`;
-    }
-  });
-  return `<svg viewBox="0 0 328 140" role="img" aria-label="標本抽出法：単純無作為・層化・クラスターの違い" class="g2-fig-svg">${out}<text x="164" y="134" text-anchor="middle" font-size="12" fill="#615d59">濃い点＝標本に選ばれた個体</text></svg>`;
-}
-function timeseriesSvgG2(): string {
-  const N = 48, x0 = 30, y0 = 16, plotW = 288, plotH = 116;
-  const rnd = mulberryRnd(7);
-  const raw: number[] = [];
-  for (let t = 0; t < N; t++) raw.push(1 + 0.04 * t + 0.6 * Math.sin((2 * Math.PI * t) / 12) + (rnd() - 0.5) * 0.7);
-  // 項数12の中心化移動平均（両端の項は半分の重み）。前後6点がそろう t だけを使います
-  const ma: { t: number; v: number }[] = [];
-  for (let t = 6; t < N - 6; t++) { let s = (raw[t - 6] + raw[t + 6]) / 2; for (let j = -5; j <= 5; j++) s += raw[t + j]; ma.push({ t, v: s / 12 }); }
-  const all = raw.concat(ma.map(p => p.v)), mn = Math.min(...all), mx = Math.max(...all);
-  const sx = (t: number) => x0 + (t / (N - 1)) * plotW;
-  const sy = (v: number) => y0 + plotH - ((v - mn) / (mx - mn)) * plotH;
-  const rawPoly = raw.map((v, t) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-  const maPoly = ma.map(({ t, v }) => `${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-  const dots = raw.map((v, t) => `<circle cx="${sx(t)}" cy="${sy(v)}" r="1.7" fill="#8a857e" />`).join('');
-  return `<svg viewBox="0 0 328 182" role="img" aria-label="時系列：ぎざぎざの生データと、なめらかな移動平均のトレンド線" class="g2-fig-svg">
-    <line x1="${x0}" y1="${y0 + plotH}" x2="${x0 + plotW}" y2="${y0 + plotH}" stroke="#c9c3ba" stroke-width="1" />
-    <polyline points="${rawPoly}" fill="none" stroke="#b7b1a8" stroke-width="1.3" />${dots}
-    <polyline points="${maPoly}" fill="none" stroke="#0f766e" stroke-width="2.8" />
-    <line x1="${x0}" y1="${y0 + plotH + 16}" x2="${x0 + 18}" y2="${y0 + plotH + 16}" stroke="#b7b1a8" stroke-width="1.3" />
-    <text x="${x0 + 22}" y="${y0 + plotH + 19}" font-size="12" fill="#615d59">生データ（ノイズ）</text>
-    <line x1="${x0 + 150}" y1="${y0 + plotH + 16}" x2="${x0 + 168}" y2="${y0 + plotH + 16}" stroke="#0f766e" stroke-width="2.8" />
-    <text x="${x0 + 172}" y="${y0 + plotH + 19}" font-size="12" fill="#0b5a54">移動平均＝トレンド</text>
-  </svg>`;
-}
-function zscoreSvg(): string {
-  const gauss = (cx: number, hw: number, yb: number, ph: number) => { let pts = ''; for (let t = -3; t <= 3.0001; t += 0.25) { const x = cx + t * (hw / 3); const y = yb - ph * Math.exp(-(t * t) / 2); pts += `${x.toFixed(1)},${y.toFixed(1)} `; } return pts.trim(); };
-  const yb = 96, ph = 60, hw = 66, mathCx = 96, engCx = 264;
-  const markX = (cx: number, z: number) => cx + z * (hw / 3);
-  const zticks = [-2, -1, 0, 1, 2].map((z) => { const x = 180 + z * 56; return `<line x1="${x}" y1="166" x2="${x}" y2="174" stroke="#8a857e" stroke-width="1" /><text x="${x}" y="186" text-anchor="middle" font-size="9" fill="#8a857e">${z > 0 ? `+${z}` : z}</text>`; }).join('');
-  return `<svg viewBox="0 0 360 232" role="img" aria-label="標準化：平均と散らばりの違う数学と英語の得点を、共通のz尺度に載せて比較する" class="g2-fig-svg">
-    <line x1="22" y1="${yb}" x2="170" y2="${yb}" stroke="#c9c3ba" stroke-width="1" /><line x1="190" y1="${yb}" x2="338" y2="${yb}" stroke="#c9c3ba" stroke-width="1" />
-    <polyline points="${gauss(mathCx, hw, yb, ph)}" fill="#0f766e" fill-opacity="0.08" stroke="#0f766e" stroke-width="1.8" />
-    <polyline points="${gauss(engCx, hw, yb, ph)}" fill="#dd5b2a" fill-opacity="0.08" stroke="#dd5b2a" stroke-width="1.8" />
-    <text x="${mathCx}" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0b5a54">数学</text><text x="${mathCx}" y="33" text-anchor="middle" font-size="9" fill="#615d59">平均60・SD10</text>
-    <text x="${engCx}" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b8461c">英語</text><text x="${engCx}" y="33" text-anchor="middle" font-size="9" fill="#615d59">平均70・SD5</text>
-    <text x="${mathCx}" y="${yb + 12}" text-anchor="middle" font-size="8.5" fill="#8a857e">60</text><text x="${engCx}" y="${yb + 12}" text-anchor="middle" font-size="8.5" fill="#8a857e">70</text>
-    <line x1="${markX(mathCx, 2)}" y1="${yb}" x2="${markX(mathCx, 2)}" y2="${yb - ph * Math.exp(-2)}" stroke="#0b5a54" stroke-width="1.4" stroke-dasharray="3 2" />
-    <circle cx="${markX(mathCx, 2)}" cy="${yb}" r="3.2" fill="#0f766e" /><text x="${markX(mathCx, 2) + 2}" y="${yb - 6}" text-anchor="start" font-size="9.5" font-weight="700" fill="#0b5a54">80点</text>
-    <line x1="${markX(engCx, 1)}" y1="${yb}" x2="${markX(engCx, 1)}" y2="${yb - ph * Math.exp(-0.5)}" stroke="#b8461c" stroke-width="1.4" stroke-dasharray="3 2" />
-    <circle cx="${markX(engCx, 1)}" cy="${yb}" r="3.2" fill="#dd5b2a" /><text x="${markX(engCx, 1) + 2}" y="${yb - 6}" text-anchor="start" font-size="9.5" font-weight="700" fill="#b8461c">75点</text>
-    <text x="180" y="132" text-anchor="middle" font-size="10" fill="#615d59">↓ z ＝ (得点 − 平均) ÷ SD で同じ物差しに ↓</text>
-    <line x1="40" y1="170" x2="320" y2="170" stroke="#8a857e" stroke-width="1.4" />${zticks}
-    <text x="324" y="173" text-anchor="start" font-size="9" fill="#8a857e">z</text>
-    <circle cx="${180 + 2 * 56}" cy="170" r="4" fill="#0f766e" /><text x="${180 + 2 * 56}" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0b5a54">数学 z=2</text>
-    <circle cx="${180 + 1 * 56}" cy="170" r="4" fill="#dd5b2a" /><text x="${180 + 1 * 56}" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b8461c">英語 z=1</text>
-    <text x="180" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#33302c">同じ土俵なら 数学80(z=2) の方が相対的に上</text>
-  </svg>`;
-}
-const FIGURES: Record<string, string> = {
-  'sampling': `<figure class="g2-figure">${samplingSvg()}<figcaption class="g2-fig-cap"><strong>単純無作為抽出</strong>は母集団全体から等確率でばらばらに選ぶ。<strong>層化抽出</strong>は母集団を似た者どうしの層（例：年代）に分け、各層から選ぶことで偏りを抑える。<strong>クラスター抽出</strong>は母集団を集団（例：学校・地区）に分け、選ばれた集団を丸ごと調べる（コストは低いが精度は下がりやすい）。</figcaption></figure>`,
-  'timeseries': `<figure class="g2-figure">${timeseriesSvgG2()}<figcaption class="g2-fig-cap">生データ（灰）は短期のノイズで上下にぎざぎざ揺れて、長期の傾向が見えにくい。周期12の季節の波をもつ月次データの作り物の例です。項数12の中心化移動平均（ティール）を取ると、季節の波とノイズがならされて、右肩上がりのトレンドが見えます。両端の6点ずつは前後のデータがそろわないので、線がありません。窓の幅を広げるほど平滑になるが、直近の変化への反応は遅くなる。</figcaption></figure>`,
-  'zscore': `<figure class="g2-figure">${zscoreSvg()}<figcaption class="g2-fig-cap">平均も散らばりも違う数学（平均60・SD10）と英語（平均70・SD5）は、素点のままでは比べられない。各得点を z ＝ (得点 − 平均) ÷ SD に変換すると、どちらも「平均0・SD1」の共通の物差しに載る。数学80点は平均から2SD上（z=2）、英語75点は1SD上（z=1）なので、相対的には数学の方が上だとわかる。</figcaption></figure>`,
-};
 
 // 動く図（[[interactive:*]]）は、スクリプトの動かない環境や検索エンジン向けに、何が見える図かを短い文で置き換える。
 const INTERACTIVE_NOTE: Record<string, string> = {
@@ -161,7 +75,7 @@ function contentHtml(text: string): string {
     const h = t.match(/^(#{2,4})\s+(.*)$/);
     if (h) { const lv = Math.max(2, h[1].length - 1); out.push(`<h${lv} style="font-size:${lv === 2 ? '1.25' : '1.05'}rem;margin:32px 0 10px">${inlineHtml(h[2])}</h${lv}>`); continue; }
     const fig = t.match(/^\[\[([a-z0-9-]+)\]\]$/);
-    if (fig) { out.push(FIGURES[fig[1]] || FIGURE_TABLE[fig[1]] || ''); continue; }
+    if (fig) { out.push(FIGURE_TABLE[fig[1]] || ''); continue; }
     const inter = t.match(/^\[\[interactive:([a-z0-9-]+)\]\]$/);
     if (inter) { out.push(`<p style="color:#555;font-size:0.9rem">${INTERACTIVE_NOTE[inter[1]] ?? ''}</p>`); continue; }
     if (t.startsWith('⚠️')) { out.push(`<h3 style="font-size:1.05rem;margin:24px 0 8px">${inlineHtml(t.slice(2).trim())}</h3>`); continue; }
@@ -195,16 +109,15 @@ const rootStaticContent = `<div style="background:#eff6ff;border-bottom:1px soli
 ${moduleListHtml}
   </ul>
   <nav style="margin-top:32px;border-top:1px solid #ddd;padding-top:16px;display:flex;gap:16px;flex-wrap:wrap">
-    <a href="/stats-g2/glossary/" style="color:#2563eb">用語集</a>
-    <a href="/stats-g2/guide/" style="color:#2563eb">試験ガイドと公式集</a>
-    <a href="/stats-g2/usecase/" style="color:#2563eb">検定・分布の使い分けガイド</a>
+    <a href="/stats-g2/guide/" style="color:#2563eb">試験ガイドと検定の選び方</a>
+    <a href="/stats-g2/quiz/" style="color:#2563eb">全範囲クイズ</a>
     <a href="/stats-g2/about/" style="color:#2563eb">サイトについて</a>
     <a href="/stats-g2/privacy/" style="color:#2563eb;font-size:0.85rem">プライバシーポリシー</a>
   </nav>
   <p style="font-size:0.8rem;color:#888;margin-top:20px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
 </article>`;
 
-let rootIndexHtml = templateHtml.replace('<div id="root"></div>', `<div id="root">${rootStaticContent}</div>`);
+let rootIndexHtml = withMeta('', templateHtml).replace('<div id="root"></div>', `<div id="root">${rootStaticContent}</div>`);
 const homeJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -222,6 +135,25 @@ const subDirTemplateHtml = templateHtml
   .replace(/href="\.\/favicon.svg"/g, 'href="../favicon.svg"')
   .replace(/href="\.\/icons.svg"/g, 'href="../icons.svg"');
 
+/** 題・説明・canonical などを、頁ごとの値（src/data/meta.ts）に差し替える。1つでも見つからなければ止める */
+function withMeta(key: string, template: string): string {
+  const m = metaOf(key);
+  const attr = (v: string) => esc(v).replace(/"/g, '&quot;');
+  const rules: [RegExp, string][] = [
+    [/<title>[^<]*<\/title>/, `<title>${esc(m.title)}</title>`],
+    [/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${m.url}" />`],
+    [/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${m.url}" />`],
+    ...['property="og:title"', 'name="twitter:title"'].map((k): [RegExp, string] => [new RegExp(`<meta ${k} content="[^"]*" />`), `<meta ${k} content="${attr(m.title)}" />`]),
+    ...['name="description"', 'property="og:description"', 'name="twitter:description"'].map((k): [RegExp, string] => [new RegExp(`<meta ${k} content="[^"]*" />`), `<meta ${k} content="${attr(m.description)}" />`]),
+  ];
+  let html = template;
+  for (const [re, to] of rules) {
+    if (!re.test(html)) throw new Error(`index.html に ${re} が見つかりません`);
+    html = html.replace(re, () => to);
+  }
+  return m.noindex ? html.replace('</title>', '</title>\n    <meta name="robots" content="noindex, follow" />') : html;
+}
+
 let generatedCount = 0;
 
 for (const mod of modules) {
@@ -235,7 +167,6 @@ for (const mod of modules) {
   // stats-pre1/stats-g3は同種の本文（mdToHtml）に上限を設けていない＝それに合わせて撤廃。
   const seoText = contentHtml(mod.content);
   const pageUrl = `${BASE_URL}/${mod.id}/`;
-  const pageTitle = `${mod.title} | 統計検定 2級 学習リファレンス`;
 
   // クイズスニペット（最初の3問・静的HTMLにも本文として出す）
   const quizSnippet = mod.quiz.slice(0, 3).map((q, qi) => {
@@ -253,15 +184,7 @@ for (const mod of modules) {
   <p style="margin-top:12px;font-size:0.9rem;color:#555">残りの7問は、画面のクイズで解けます。</p>
 </section>`;
 
-  let modHtml = subDirTemplateHtml
-    .replace('<title>統計検定 2級 学習リファレンス</title>', `<title>${pageTitle}</title>`)
-    .replace('<meta name="description" content="統計検定2級の合格を目指す学習リファレンス。確率・確率分布・推定・検定・回帰分析をインタラクティブな図と数式で解説。" />', `<meta name="description" content="${mod.description}" />`)
-    .replace('<meta property="og:title" content="統計検定 2級 学習リファレンス" />', `<meta property="og:title" content="${pageTitle}" />`)
-    .replace('<meta property="og:description" content="確率・確率分布・推定・検定・回帰分析をインタラクティブな図と数式で解説する2級対策サイト。" />', `<meta property="og:description" content="${mod.description}" />`)
-    .replace('<meta property="og:url" content="https://study-apps.com/stats-g2/" />', `<meta property="og:url" content="${pageUrl}" />`)
-    .replace('<link rel="canonical" href="https://study-apps.com/stats-g2/" />', `<link rel="canonical" href="${pageUrl}" />`)
-    .replace('<meta name="twitter:title" content="統計検定 2級 学習リファレンス" />', `<meta name="twitter:title" content="${pageTitle}" />`)
-    .replace('<meta name="twitter:description" content="統計検定2級の合格を目指す学習リファレンス。確率・確率分布・推定・検定・回帰分析をインタラクティブな図と数式でわかりやすく解説。" />', `<meta name="twitter:description" content="${mod.description}" />`);
+  let modHtml = withMeta(mod.id, subDirTemplateHtml);
 
   const metaHtml = `<div style="margin-top:28px;border-top:1px solid #ddd;padding-top:12px;font-size:0.88rem;color:#555">${mod.sources ? `<h2 style="font-size:1rem;margin:0 0 6px">数字の出典</h2><ul style="padding-left:20px;margin:0 0 8px">${mod.sources.map((x) => `<li>${esc(x.use)}：<a href="${esc(x.url)}" style="color:#2563eb">${esc(x.name)}</a>（${esc(x.asof)}）</li>`).join('')}</ul>` : ''}<p style="margin:0">更新日：${jpDate(mod.updatedAt)}</p></div>`;
   const at = modules.indexOf(mod);
@@ -312,95 +235,61 @@ for (const mod of modules) {
   generatedCount++;
 }
 
-const titleOf = (id: string) => modules.find((m) => m.id === id)!.title;
-const glossaryTermsHtml = glossaryAreas.map((area, ai) =>
-  `<h2 style="font-size:1.25rem;margin:32px 0 12px">${area}</h2>\n${glossary.filter((t) => t.area === ai).map((t) =>
-    `<section id="glossary-${t.id}" style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
-    <h3 style="font-size:1rem;color:#1e3a5f;margin:0">${t.term}</h3>
-    <p style="margin:6px 0 0;color:#444">${inlineHtml(t.explanation)}</p>${t.formula ? `\n    <div style="margin:8px 0;overflow-x:auto">${renderMath(t.formula, false)}</div>` : ''}
-    <p style="margin:6px 0 0;font-size:0.9rem">${t.modules.map((id) => `<a href="/stats-g2/${id}/" style="color:#2563eb;margin-right:12px">${titleOf(id)}</a>`).join('')}</p>
-  </section>`).join('\n')}`
-).join('\n');
-
 // 試験ガイドは画面と同じ部品（ExamGuide）から作る。文面を2か所に持つと、片方だけ古くなるため。
-// 画面では上にサイト名の h1 があるので見出しは h2 から。静的HTMLでは1段ずつ上げて、題を h1 にする。
-const raiseHeadings = (html: string) => html.replace(/<(\/?)h([2-6])\b/g, (_m, c, n) => `<${c}h${Number(n) - 1}`);
-const examGuideHtml = raiseHeadings(renderToStaticMarkup(createElement(ExamGuide)));
+const examGuideHtml = renderToStaticMarkup(createElement(ExamGuide));
 
 const TOP_BAR = '<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div>';
 const simplePage = (title: string, updated: string, html: string) => `${TOP_BAR}<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:8px">${title}</h1>
   <p style="color:#555;font-size:0.9rem;margin-bottom:24px">最終更新：${jpDate(updated)}</p>
-${raiseHeadings(html)}
+${html}
   <p style="margin-top:32px"><a href="/stats-g2/" style="color:#2563eb">← ホームへ戻る</a></p>
 </article>`;
 
-const staticPageContents: Record<string, { title: string; description: string; bodyHtml: string }> = {
-  glossary: {
-    title: '用語集',
-    description: '統計検定2級の出題範囲の用語を、短い計算例と、混同しやすい語との違いつきで説明します。関係するモジュールへのリンクもあります。',
-    bodyHtml: `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+// 全範囲クイズの問いと答え。画面では1問ずつ順番を変えて出す（noindex、sitemap には載せない）
+const quizHtml = `${TOP_BAR}<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:20px">用語集</h1>
-  <p style="color:#555;margin-bottom:24px">2級の<a href="https://www.toukei-kentei.jp/hubfs/files/grade_range/grade2_hani_20181214.pdf" style="color:#2563eb">出題範囲表</a>（2018年12月14日版）の項目と、その計算に使う語を合わせて${glossary.length}項目載せています。それぞれに短い計算例か、混同しやすい語との違いを書きました。更新日：${jpDate(PAGE_UPDATED.glossary)}</p>
-${glossaryTermsHtml}
-</article>`
-  },
-  guide: {
-    title: '試験ガイド',
-    description: '統計検定2級の試験時間と合格基準、当日の持ち物、合格率の推移、出題範囲とモジュールの対応、全分野の公式集をまとめています。',
-    bodyHtml: `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+  <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:8px">全範囲クイズ</h1>
+  <p style="color:#555;margin-bottom:24px">19モジュールのすべてから20問を出します。</p>
+  <ol style="padding-left:24px">
+${comprehensiveQuizQuestions.map((q) => `    <li style="margin-bottom:24px">
+      <p style="margin:0 0 6px;font-weight:600">${renderInlineMath(q.question)}</p>
+      <ul style="padding-left:20px;margin:0 0 6px">${q.options.map((o) => `<li>${renderInlineMath(o)}</li>`).join('')}</ul>
+      <details><summary>答えと解説</summary><p style="margin:6px 0">${renderInlineMath(q.options[q.correctAnswer])}</p><p style="margin:6px 0">${renderInlineMath(q.explanation)}</p><p style="margin:6px 0"><a href="/stats-g2/${q.moduleId}/" style="color:#2563eb">${q.moduleTitle}</a></p></details>
+    </li>`).join('\n')}
+  </ol>
+</article>`;
+
+const staticPageContents: Record<PageKey, string> = {
+  guide: `${TOP_BAR}<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
 ${examGuideHtml}
 
   <p style="margin-top:16px"><a href="/stats-g2/" style="color:#2563eb">← ホームへ戻る</a></p>
-</article>`
-  },
-  usecase: {
-    title: '検定・分布の使い分けガイド',
-    description: '統計検定2級の範囲で、どんなデータ・問いにどの確率分布／推定・検定／回帰・分散分析を使うかを状況から逆引きできる早見表。二項・正規分布、t検定・カイ二乗検定・ANOVA・回帰の選び方を整理。',
-    bodyHtml: buildUsecaseHtml('/stats-g2')
-  },
-  about: {
-    title: 'サイトについて',
-    description: '統計検定2級 学習リファレンスについて。サイトの目的・コンテンツ構成・利用方法を説明します。',
-    bodyHtml: simplePage('サイトについて', PAGE_UPDATED.about, ABOUT_HTML)
-  },
-  privacy: {
-    title: 'プライバシーポリシー',
-    description: '統計検定2級 学習リファレンスのプライバシーポリシー。個人情報の取り扱いについて説明します。',
-    bodyHtml: simplePage('プライバシーポリシー', PAGE_UPDATED.privacy, PRIVACY_HTML)
-  }
+</article>`,
+  quiz: quizHtml,
+  about: simplePage(PAGES.about.title, PAGE_UPDATED.about, ABOUT_HTML),
+  privacy: simplePage(PAGES.privacy.title, PAGE_UPDATED.privacy, PRIVACY_HTML),
 };
 
-for (const [page, config] of Object.entries(staticPageContents)) {
+for (const [page, bodyHtml] of Object.entries(staticPageContents) as [PageKey, string][]) {
   const pageDir = path.join(DIST_DIR, page);
   if (!fs.existsSync(pageDir)) {
     fs.mkdirSync(pageDir, { recursive: true });
   }
 
-  const pageUrl = `${BASE_URL}/${page}/`;
-  const pageTitle = `${config.title} | 統計検定 2級 学習リファレンス`;
 
-  let pageHtml = subDirTemplateHtml
-    .replace('<title>統計検定 2級 学習リファレンス</title>', `<title>${pageTitle}</title>`)
-    .replace('<meta name="description" content="統計検定2級の合格を目指す学習リファレンス。確率・確率分布・推定・検定・回帰分析をインタラクティブな図と数式で解説。" />', `<meta name="description" content="${config.description}" />`)
-    .replace('<meta property="og:title" content="統計検定 2級 学習リファレンス" />', `<meta property="og:title" content="${pageTitle}" />`)
-    .replace('<meta property="og:description" content="確率・確率分布・推定・検定・回帰分析をインタラクティブな図と数式で解説する2級対策サイト。" />', `<meta property="og:description" content="${config.description}" />`)
-    .replace('<meta property="og:url" content="https://study-apps.com/stats-g2/" />', `<meta property="og:url" content="${pageUrl}" />`)
-    .replace('<link rel="canonical" href="https://study-apps.com/stats-g2/" />', `<link rel="canonical" href="${pageUrl}" />`)
-    .replace('<meta name="twitter:title" content="統計検定 2級 学習リファレンス" />', `<meta name="twitter:title" content="${pageTitle}" />`)
-    .replace('<meta name="twitter:description" content="統計検定2級の合格を目指す学習リファレンス。確率・確率分布・推定・検定・回帰分析をインタラクティブな図と数式でわかりやすく解説。" />', `<meta name="twitter:description" content="${config.description}" />`);
+  let pageHtml = withMeta(page, subDirTemplateHtml);
 
-  pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${config.bodyHtml}</div>`);
+  pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`);
 
   const pageJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: config.title,
-    description: config.description,
-    url: pageUrl,
+    name: PAGES[page].title,
+    description: PAGES[page].description,
+    url: `${BASE_URL}/${page}/`,
     inLanguage: 'ja',
     isPartOf: { '@type': 'WebSite', name: '統計検定 2級 学習リファレンス', url: `${BASE_URL}/` },
   };
@@ -417,7 +306,7 @@ const moduleUrls = modules.map(m =>
   `  <url>\n    <loc>${BASE_URL}/${m.id}/</loc>\n    <lastmod>${m.updatedAt}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`
 ).join('\n');
 
-const staticPages = ['glossary', 'guide', 'usecase', 'about', 'privacy'] as const;
+const staticPages = ['guide', 'about', 'privacy'] as const; // 全範囲クイズは noindex なので載せない
 const staticUrls = staticPages.map(p =>
   `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${PAGE_UPDATED[p]}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`
 ).join('\n');
@@ -440,7 +329,8 @@ fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml);
 const legacyRedirects: { oldId: string; newId: string; hash?: string }[] = [
   { oldId: '4.4-proportion', newId: '4.4-two-sample' },
   { oldId: '4.3-two-sample', newId: '4.4-two-sample' },
-  { oldId: 'cheatsheet', newId: 'guide', hash: '#formulas' }, // 公式集は試験ガイドへまとめた（2026-12-26）
+  // 公式集・用語集・使い分けガイドは試験ガイドへまとめた（2026-12-26）
+  ...Object.entries(MOVED).map(([oldId, to]) => ({ oldId, newId: to.split('/')[0], hash: to.split('/')[1] })),
 ];
 for (const { oldId, newId, hash = '' } of legacyRedirects) {
   const legacyDir = path.join(DIST_DIR, oldId);

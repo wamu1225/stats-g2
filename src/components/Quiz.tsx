@@ -47,7 +47,7 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
     <div className="card quiz-card" style={{ border: '1px solid #e2e8f0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.1rem' }}>理解度チェック</h3>
+          <h2 style={{ margin: 0, fontSize: '1.1rem' }}>理解度チェック</h2>
           {showModuleLabel && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>{showModuleLabel}</span>}
         </div>
         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
