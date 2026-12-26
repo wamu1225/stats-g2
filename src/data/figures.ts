@@ -9,6 +9,7 @@
 import { BASIC_FIGURES } from './figuresBasic';
 import { EXAM_FIGURES } from './figuresExam';
 import { DATA_FIGURES } from './figuresData';
+import { EXTRA_FIGURES } from './figuresExtra';
 
 const TEAL = '#0f766e';
 const ORANGE = '#dd5b2a';
@@ -136,7 +137,7 @@ function histogramBinsSvg(): string {
     const bars = counts
       .map((c, i) => `<rect x="${(40 + i * bw).toFixed(1)}" y="${(base - (c / mx) * 52).toFixed(1)}" width="${bw.toFixed(1)}" height="${((c / mx) * 52).toFixed(1)}" fill="${color}" fill-opacity="0.7" stroke="#fff" stroke-width="${n > 20 ? 0.2 : 0.5}" />`)
       .join('');
-    return `<text x="14" y="${top + 10}" font-size="12.8" font-weight="700" fill="${INK}">${title}</text><text x="346" y="${top + 10}" text-anchor="end" font-size="12.6" fill="#615d59">${note}</text>${bars}<line x1="40" y1="${base}" x2="340" y2="${base}" stroke="${GRAY}" /><line x1="40" y1="${base - 56}" x2="40" y2="${base}" stroke="${GRAY}" /><line x1="36" y1="${base - 52}" x2="40" y2="${base - 52}" stroke="${GRAY}" /><text x="34" y="${base - 48}" text-anchor="end" font-size="12.6" fill="#615d59">${mx}人</text><text x="34" y="${base + 4}" text-anchor="end" font-size="12.6" fill="#615d59">0</text>`;
+    return `<text x="46" y="${top + 8}" font-size="12.8" font-weight="700" fill="${INK}">${title}</text><text x="346" y="${top + 8}" text-anchor="end" font-size="12.6" fill="#615d59">${note}</text>${bars}<line x1="40" y1="${base}" x2="340" y2="${base}" stroke="${GRAY}" /><line x1="40" y1="${base - 56}" x2="40" y2="${base}" stroke="${GRAY}" /><line x1="36" y1="${base - 52}" x2="40" y2="${base - 52}" stroke="${GRAY}" /><text x="34" y="${base - 48}" text-anchor="end" font-size="12.6" fill="#615d59">${mx}人</text><text x="34" y="${base + 4}" text-anchor="end" font-size="12.6" fill="#615d59">0</text>`;
   };
   const ticks = [0, 50, 100].map((v) => `<text x="${40 + v * 3 - (v === 100 ? 6 : 0)}" y="260" text-anchor="middle" font-size="12.6" fill="#615d59">${v}</text>`).join('');
   return `<svg viewBox="0 0 360 266" role="img" aria-label="同じ100人の試験点数を、階級幅2点・10点・50点で描いたヒストグラム。2点だとぎざぎざで形が分からず、10点だと山の形が見え、50点だと2本だけで形が消える" class="g2-fig-svg">
@@ -843,6 +844,7 @@ export const FIGURE_TABLE: Record<string, string> = {
   ...BASIC_FIGURES,
   ...EXAM_FIGURES,
   ...DATA_FIGURES,
+  ...EXTRA_FIGURES,
   'f-vartransform': fig(vartransformSvg(), '緑が元の分布（平均60・分散100）、橙が変換後です。2つの操作は別々に描き、ずれが見えるように足す点は30点にしています（上の例の＋10点してから2倍は、平均140・分散400）。足し算は全員を同じだけずらすので広がりが変わりません。a 倍は平均も、平均からのずれも a 倍になり、分散はずれの二乗の平均なので a² 倍です。'),
   'f-cov-quadrants': fig(covQuadrantsSvg(), '4人のうち1人を等しい確率で選ぶ例。右上と左下（一緒に大きい、一緒に小さい）は積が正、左上と右下は負です。足し合わせた面積が正に残れば共分散は正になります。相関係数は 30÷√(58×44.5) ≈ 0.59 です。'),
   'f-total-variance': fig(totalVarianceSvg(), '4マスの合計が和の分散です。斜めの2マスはそれぞれの分散、残りの2マスは共分散。別々の2人なら高い点と低い点が打ち消し合うことがあるので分散は2倍、同じ点を2倍すると打ち消しがなく4倍になります。差 X−Y は共分散の2マスの符号が逆になりますが、分散の2マスは (−1)²＝1倍で正のままなので、独立なら 100＋100＝200 です。'),

@@ -51,7 +51,8 @@ function sampleMeansSvg(): string {
       head(164, '5人の平均を10回分（標本平均）') +
       stack(means, 244, (i) => (i === 0 ? ORANGE : TEAL)) +
       axis(244) +
-      ln(X(mu), 36, X(mu), 244, INK, 1.4, '4 3') +
+      ln(X(mu), 36, X(mu), 112, INK, 1.4, '4 3') +
+      ln(X(mu), 174, X(mu), 244, INK, 1.4, '4 3') +
       tx(X(mu) + 4, 56, `母平均 ${mu.toFixed(1)}`, { color: INK, bold: true }) +
       tx(294, 280, '（cm）', { anchor: 'end' }) +
       tx(150, 306, `標本平均は ${min.toFixed(1)}〜${max.toFixed(1)}cm に散らばる`, { anchor: 'middle', color: TEAL, bold: true, size: 12.5 }),
@@ -76,7 +77,8 @@ function standardErrorSvg(): string {
       head(162, 'n ＝ 100：SE ＝ 10/√100 ＝ 1', ORANGE_TEXT) +
       panel(258, 1, ORANGE) +
       tx(X(1) + 8, 270, '±1SE（±1）', { color: ORANGE_TEXT, bold: true }) +
-      ln(X(0), 30, X(0), 266, INK, 1, '3 3') +
+      ln(X(0), 30, X(0), 128, INK, 1, '3 3') +
+      ln(X(0), 172, X(0), 266, INK, 1, '3 3') +
       tx(X(0), 286, '母平均 μ', { anchor: 'middle', color: INK }),
   );
 }
@@ -455,7 +457,7 @@ function regLineSvg(): string {
   const X = (v: number) => 40 + v * 46;
   const Y = (v: number) => 236 - (v - 44) * 7;
   return svg(
-    290,
+    298,
     '勉強時間1から5時間と点数50、56、59、66、69の散布図に直線y=45.6+4.8xを引いた図。切片は45.6、1時間増えると4.8点上がる。点と直線の縦の差が誤差にあたる',
     head(18, '点数の予測値 ＝ 45.6 ＋ 4.8 × 時間') +
       ln(40, 236, 290, 236) + ln(40, 36, 40, 236) +
@@ -467,9 +469,9 @@ function regLineSvg(): string {
       HOURS.map((x, i) => ln(X(x), Y(SCORES[i]), X(x), Y(yhat(x)), ORANGE, 3) + dot(X(x), Y(SCORES[i]), 3.5, INK) + tx(X(x) - 6, Y(SCORES[i]) - 7, ['−0.4', '＋0.8', '−1.0', '＋1.2', '−0.6'][i], { anchor: 'end', color: ORANGE_TEXT, bold: true })).join('') +
       dot(X(0), Y(45.6), 4, TEAL) + tx(52, Y(45.6) + 8, '切片 45.6', { color: TEAL, bold: true }) +
       ln(X(3), Y(60), X(4), Y(60), INK, 1.4, '3 3') + ln(X(4), Y(60), X(4), Y(64.8), INK, 1.4, '3 3') +
-      tx(X(3.5), Y(60) + 16, '＋1時間', { anchor: 'middle', color: INK }) +
+      tx(X(3.5) + 9, Y(60) + 18, '＋1時間', { anchor: 'middle', color: INK }) +
       tx(X(4) + 6, Y(61.5), '＋4.8点', { color: INK, bold: true }) +
-      tx(150, 286, '橙の数字＝点と直線のずれ（残差）', { anchor: 'middle', color: ORANGE_TEXT, bold: true }),
+      tx(150, 292, '橙の数字＝点と直線のずれ（残差）', { anchor: 'middle', color: ORANGE_TEXT, bold: true }),
   );
 }
 
@@ -544,7 +546,7 @@ function multicolSvg(): string {
     tx(76, 18, '相関 0', { anchor: 'middle', color: TEAL, bold: true, size: 13 }) +
       tx(224, 18, '相関 0.95', { anchor: 'middle', color: ORANGE_TEXT, bold: true, size: 13 }) +
       tx(150, 38, '説明変数 X₁（横）と X₂（縦）', { anchor: 'middle' }) +
-      tx(150, 198, '係数の推定値 β̂₁（横）と β̂₂（縦）', { anchor: 'middle', color: INK, bold: true }) +
+      tx(150, 195, 'X₁の係数（横）と X₂の係数（縦）の推定値', { anchor: 'middle', color: INK, bold: true }) +
       tx(150, 213, '40回くり返した', { anchor: 'middle' }) +
       panel(76, run(0, 5), TEAL) +
       panel(224, run(0.95, 5), ORANGE) +
@@ -702,7 +704,9 @@ function multipleTestSvg(): string {
       ln(34, Y(0.05), 290, Y(0.05), ORANGE, 1.4, '4 3') +
       tx(290, Y(0.05) - 6, '狙いは5%', { anchor: 'end', color: ORANGE_TEXT, bold: true }) +
       path(`M${pts(f, 0, 15, X, Y, 60)}`, TEAL, 2.4) +
-      marks.map((k) => dot(X(k.m), Y(f(k.m)), 4.5, TEAL) + tx(X(k.m) - 3, Y(f(k.m)) - 9, `${Math.round(f(k.m) * 100)}%`, { anchor: 'end', color: INK, bold: true })).join('') +
+      marks.map((k) => dot(X(k.m), Y(f(k.m)), 4.5, TEAL) + (k.m === 3 || k.m === 15
+          ? tx(k.m === 15 ? 292 : X(k.m) + 6, Y(f(k.m)) + 19, `${Math.round(f(k.m) * 100)}%`, { anchor: k.m === 15 ? 'end' : 'start', color: INK, bold: true })
+          : tx(X(k.m) - 3, Y(f(k.m)) - 9, `${Math.round(f(k.m) * 100)}%`, { anchor: 'end', color: INK, bold: true }))).join('') +
       [1, 3, 6, 10, 15].map((m) => ln(X(m), Y(0), X(m), Y(0) + 4) + tx(X(m), Y(0) + 17, String(m), { anchor: 'middle' })).join('') +
       tx(290, Y(0) + 34, '検定の回数 m', { anchor: 'end' }) +
       tx(8, 256, '群の数と総当たりの回数：', { color: INK, bold: true }) +
@@ -996,7 +1000,7 @@ function oneTwoSidedSvg(): string {
       areaPath(f, c, 4, X, Y, ORANGE, 0.75) +
       path(`M${pts(f, -4, 4, X, Y, 120)}`, INK, 1.6) +
       ln(10, base, 290, base) +
-      (two ? [-c, c] : [c]).map((v) => ln(X(v), base - 34, X(v), base + 4, ORANGE, 1.6, '4 3') + tx(X(v), base + 18, v > 0 ? String(v) : `−${-v}`, { anchor: 'middle', color: ORANGE_TEXT, bold: true })).join('') +
+      (two ? [-c, c] : [c]).map((v) => ln(X(v), base - 34, X(v), base, ORANGE, 1.6, '4 3') + tx(X(v), base + 19, v > 0 ? String(v) : `−${-v}`, { anchor: 'middle', color: ORANGE_TEXT, bold: true })).join('') +
       tx(X(0), base + 18, '0', { anchor: 'middle' }) +
       tx(294, base - 40, two ? '右に2.5%' : '右に5%', { anchor: 'end', color: ORANGE_TEXT, bold: true }) +
       (two ? tx(6, base - 40, '左に2.5%', { color: ORANGE_TEXT, bold: true }) : '')

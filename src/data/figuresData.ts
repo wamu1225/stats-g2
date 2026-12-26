@@ -1,9 +1,9 @@
 // 公的統計の数字を読む図と、計算の表です。数字の出典は modules.ts の各モジュールの sources に書きます。
 // figures.ts の FIGURE_TABLE にまとめて入れます。
-import { TEAL, ORANGE, ORANGE_TEXT, INK, GRAY, tx, head, ln, dot, box, svg, fig, path, pts, npdf } from './figureKit';
+import { TEAL, ORANGE, ORANGE_TEXT, INK, GRAY, tx, head, ln, dot, box, svg, fig } from './figureKit';
 
 /** 数字の表。1列目は左寄せ、ほかは右寄せ */
-function table(heads: string[], rows: string[][], bold: number[] = []): string {
+export function table(heads: string[], rows: string[][], bold: number[] = []): string {
   const cell = (tag: 'th' | 'td', t: string, i: number, strong = false) =>
     `<${tag} style="${i === 0 && t.length <= 5 ? 'white-space:nowrap;' : ''}padding:5px 6px;border-bottom:${tag === 'th' ? `2px solid ${TEAL}` : '1px solid #e8e7e5'};font-size:13px;text-align:${i === 0 ? 'left' : 'right'}${strong ? ';font-weight:700' : ''}">${t}</${tag}>`;
   return `<div style="overflow-x:auto"><table style="border-collapse:collapse;margin:0 auto;color:${INK}"><thead><tr>${heads.map((h, i) => cell('th', h, i)).join('')}</tr></thead><tbody>${rows
@@ -55,28 +55,6 @@ function iceSvg(): string {
       pick.map((i) => tx(X(TEMP[i]) + lab[i][0], Y(ICE[i]) + lab[i][1], `${i + 1}月`, { color: ORANGE_TEXT, bold: true, anchor: i === 6 || i === 3 ? 'end' : i === 0 ? 'middle' : 'start' })).join('') +
       [0, 10, 20, 30].map((t) => tx(X(t), 212, String(t), { anchor: 'middle' })).join('') +
       tx(166, 232, '月平均気温（℃）／縦はアイス支出（円）', { anchor: 'middle' }),
-  );
-}
-
-// 3.2 17歳男子の身長の分布（千人あたり）。150〜191cm
-const HEIGHT = [0.3, 0.5, 0.4, 0.8, 1.8, 2.2, 4.0, 4.2, 6.2, 9.0, 14.2, 19.6, 21.7, 27.7, 35.1, 44.2, 51.9, 54.8, 58.8, 66.1, 71.3, 70.4, 66.6, 56.3, 56.3, 50.2, 46.0, 36.5, 28.7, 24.9, 18.3, 13.4, 11.8, 8.2, 5.0, 4.9, 3.0, 1.2, 1.5, 0.8, 0.2, 0.2];
-function heightSvg(): string {
-  const w = 6.6;
-  const x0 = 12;
-  const base = 176;
-  const X = (cm: number) => x0 + (cm - 149.5) * w;
-  const Y = (d: number) => base - d * 1000 * 1.85;
-  return svg(
-    220,
-    '17歳男子の身長の分布の棒と、平均170.6cm、標準偏差5.99cmの正規分布の曲線。ほぼ重なる',
-    head(14, '17歳男子の身長（棒）と正規分布（線）') +
-      HEIGHT.map((p, i) => box(X(149.5 + i), base - p * 1.85, w, p * 1.85, i >= 30 ? ORANGE : TEAL, i >= 30 ? 0.6 : 0.25)).join('') +
-      path(`M${pts((v) => npdf(v, 170.6, 5.99), 150, 191, X, Y, 100)}`, INK, 2) +
-      ln(x0, base, 292, base) +
-      [150, 160, 170, 180, 190].map((v) => tx(X(v), base + 16, String(v), { anchor: 'middle' })).join('') +
-      tx(X(181), 120, '180cm以上', { color: ORANGE_TEXT, bold: true }) +
-      tx(X(181), 136, '6.9%', { color: ORANGE_TEXT, bold: true }) +
-      tx(150, base + 36, '身長（cm）', { anchor: 'middle' }),
   );
 }
 
@@ -168,19 +146,6 @@ export const DATA_FIGURES: Record<string, string> = {
     ),
     '全国の年平均の指数（2020年＝100）。ウエイトは、2020年の家計の支出を10000としたときの各費目の大きさです。',
   ),
-  'f-height-real': fig(heightSvg(), '棒は2025年度の学校保健統計、線は平均170.6cm、標準偏差5.99cmの正規分布です。'),
-  'f-height-table': fig(
-    table(
-      ['範囲', '実際の割合', '正規分布'],
-      [
-        ['165〜176cm（±1標準偏差）', '69.3%', '68.3%'],
-        ['159〜182cm（±2標準偏差）', '95.4%', '95.5%'],
-        ['153〜188cm（±3標準偏差）', '99.7%', '99.7%'],
-        ['180cm以上', '6.9%', '6.9%'],
-      ],
-    ),
-    '正規分布の列は、たとえば165〜176cmなら164.5cmから176.5cmまでの面積です。',
-  ),
   'f-joint-table': fig(
     table(
       ['', 'Y＝0', 'Y＝1', 'Xの確率'],
@@ -220,7 +185,7 @@ export const DATA_FIGURES: Record<string, string> = {
     ),
     '支持率が層によって大きく違う例（説明用の数値）。層内の分散は「支持率×（1−支持率）」で、都市部なら 0.7×0.3＝0.21 です。どちらの層も、層の中の分散は全体の0.25より小さくなっています。',
   ),
-  'f-labour-band': fig(labourSvg(), '同じ人数でも、どの人口で割るかで率が変わります。四捨五入のため、内訳の合計は15歳以上人口と少しずれます。'),
+  'f-labour-band': fig(labourSvg(), '同じ人数でも、どの人口で割るかで率が変わります。3つの内訳を足すと10966万人で、15歳以上人口より7万人少なくなります。就業状態の分からない人（就業状態不詳）が2025年平均で約7万人いるためです。'),
   'f-py-reg': fig(
     code(PY_REG) + '<div style="height:8px"></div>' + code('slope=4.800\nintercept=45.600\nstderr=0.346\np=0.00081\nR2=0.9846'),
     '上がコード、下が実行結果です（SciPy 1.18.1）。',
