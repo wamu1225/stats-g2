@@ -208,20 +208,20 @@ export const ExamGuide: React.FC = () => {
         <Row label="合格基準" value="100点満点で60点以上" />
         <Row label="受験料" value="一般 7,000円、学割 5,000円（税込）" />
         <Row label="再受験" value="前回から7日（168時間）以上あける" />
-        <Row label="申し込み後" value="変更とキャンセルは不可" />
+        <Row label="受験料の支払い後" value="受験日と級の変更、キャンセルは不可" />
         <Row label="結果" value="終了直後に結果レポート、合格証は4〜6週間後" />
         <p style={{ ...muted, margin: '0.75rem 0 0' }}>
           1問に使える時間は、90分を35問で割って約2分半です。すぐ解ける問題を先に済ませると、計算の多い問題に時間を回せます。
         </p>
         <p style={{ ...muted, margin: '0.5rem 0 0' }}>
           出典：<Ext href="https://www.toukei-kentei.jp/grade/grade2/">統計検定2級（公式サイト）</Ext>、
-          <Ext href="https://cbt.odyssey-com.co.jp/toukei-kentei/kgrade2.html">オデッセイコミュニケーションズの2級の頁</Ext>。申し込みの前に、最新の条件を公式サイトで確かめてください。
+          <Ext href="https://cbt.odyssey-com.co.jp/toukei-kentei/kgrade2.html">オデッセイコミュニケーションズの2級の頁</Ext>、<Ext href="https://cbt.odyssey-com.co.jp/attention/">試験当日の持ち物と諸注意</Ext>。申し込みの前に、最新の条件を公式サイトで確かめてください。
         </p>
       </Section>
 
       <Section title="当日の持ち物と、会場で渡されるもの">
         <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.88rem', lineHeight: 1.9 }}>
-          <li>自分で用意するもの：写真付きの身分証、受験用のオデッセイID、電卓</li>
+          <li>自分で用意するもの：写真付きの身分証、オデッセイIDとパスワード（IDは受験の日までに登録しておく）、電卓</li>
           <li>学割で受験する人は、学生証も必要です。学割は申し込みのときに伝えておきます</li>
           <li>使える電卓：四則演算、百分率、平方根が計算できる一般電卓または事務用電卓を1台。関数電卓は使えません。会場での貸し出しはありません</li>
           <li>会場で配られ、終了後に回収されるもの：統計数値表、計算用紙、筆記用具</li>
