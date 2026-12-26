@@ -288,8 +288,9 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
     const data = chartData as { x: string | number; [key: string]: unknown }[];
     return (
       <div>
-      <ResponsiveContainer width="100%" height={200}>
-        <ComposedChart data={data} margin={{ top: 10, right: 10, left: type === 'chi2' || type === 'f' ? 10 : -20, bottom: isT ? 4 : 0 }}>
+      {/* 線の値は、曲線や線と重ならないように、描く範囲の上の余白に書きます */}
+      <ResponsiveContainer width="100%" height={type === 't-test' ? 228 : 212}>
+        <ComposedChart data={data} margin={{ top: type === 't-test' ? 38 : type === 'f' ? 22 : 10, right: type === 'f' ? 40 : 10, left: type === 'chi2' || type === 'f' || isT ? 10 : -20, bottom: isT ? 4 : 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           {isT ? (
             <XAxis dataKey="x" type="number" domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]} tick={{ fontSize: 12, fill: '#615d59' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
@@ -310,16 +311,15 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
               <Line type="monotone" dataKey="normal" stroke="#94a3b8" strokeDasharray="5 5" dot={false} name="正規分布" isAnimationActive={false} />
               {type === 't-test' && <Area type="monotone" dataKey="reject" stroke="none" fill="#ef4444" fillOpacity={0.35} isAnimationActive={false} name="棄却域" />}
               <Line type="monotone" dataKey="y" stroke="var(--primary)" strokeWidth={2} dot={false} name="t分布" isAnimationActive={false} />
-              {type === 't-test' && <ReferenceLine x={1.5} stroke="#b0461a" strokeWidth={2} label={{ value: 't=1.5', position: 'insideTopRight', fontSize: 12, fill: '#b0461a' }} />}
-              {type === 't-test' && <ReferenceLine x={-tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `-${tCrit.toFixed(2)}`, position: 'insideBottomLeft', fontSize: 12, fill: '#ef4444' }} />}
-              {type === 't-test' && <ReferenceLine x={tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `+${tCrit.toFixed(2)}`, position: 'insideBottomRight', fontSize: 12, fill: '#ef4444' }} />}
+              {type === 't-test' && <ReferenceLine x={1.5} stroke="#b0461a" strokeWidth={2} label={{ value: 't=1.5', position: 'top', offset: 21, fontSize: 12, fill: '#b0461a' }} />}
+              {type === 't-test' && <ReferenceLine x={-tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `−${tCrit.toFixed(2)}`, position: 'top', fontSize: 12, fill: '#b91c1c' }} />}
+              {type === 't-test' && <ReferenceLine x={tCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `+${tCrit.toFixed(2)}`, position: 'top', fontSize: 12, fill: '#b91c1c' }} />}
             </>
           ) : type === 'f' ? (
             <>
               <Area type="monotone" dataKey="y" fill="var(--primary)" stroke="var(--primary)" fillOpacity={0.2} dot={false} isAnimationActive={false} />
               <Area type="monotone" dataKey="reject" stroke="none" fill="#ef4444" fillOpacity={0.6} isAnimationActive={false} name="上側5%" />
-              {fCrit <= 5 && <ReferenceLine x={fCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `5%点 ${fCrit.toFixed(2)}`, position: 'insideTopRight', fontSize: 12, fill: '#b91c1c' }} />}
-              {df1 === 2 && df === 9 && <ReferenceLine x={5} stroke="none" label={{ value: 'F=12.0 は範囲外 →', position: 'insideRight', fontSize: 12, fill: '#b0461a' }} />}
+              {fCrit <= 5 && <ReferenceLine x={fCrit} stroke="#ef4444" strokeDasharray="4 2" label={{ value: `5%点 ${fCrit.toFixed(2)}`, position: 'top', fontSize: 12, fill: '#b91c1c' }} />}
             </>
           ) : (
             <Area type="monotone" dataKey="y" fill="var(--primary)" stroke="var(--primary)" fillOpacity={0.3} dot={false} />
