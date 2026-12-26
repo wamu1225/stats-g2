@@ -362,7 +362,7 @@ function scaleLadderSvg(): string {
         .map((op, j) => {
           const sx = x0 + j * seg;
           const fillOp = (0.2 + j * 0.22).toFixed(2);
-          const txt = j >= 2 ? '#ffffff' : '#0b5a54';
+          const txt = j >= 2 ? INK : '#0b5a54';
           return `<rect x="${sx}" y="${y + 20}" width="${seg - 2}" height="24" rx="4" fill="${TEAL}" fill-opacity="${fillOp}" stroke="${TEAL}" stroke-width="1.2" /><text x="${sx + (seg - 2) / 2}" y="${y + 36}" text-anchor="middle" font-size="11" font-weight="700" fill="${txt}">${op}</text>`;
         })
         .join('');
@@ -458,7 +458,7 @@ function normalShapeSvg(): string {
     <text x="14" y="16" font-size="12" font-weight="700" fill="${INK}">身長 N(170, 6²) の面積</text>
     ${band(152, 188, TEAL, 0.12)}${band(158, 182, TEAL, 0.2)}${band(164, 176, TEAL, 0.38)}${curve1}
     <line x1="14" y1="${base1}" x2="316" y2="${base1}" stroke="${GRAY}" stroke-width="1.2" />${ticks}
-    <text x="165" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">68%</text>
+    <text x="165" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">68%</text>
     <text x="${X(179.2)}" y="82" text-anchor="start" font-size="11.5" font-weight="700" fill="${TEAL}">±2σで95%</text>
     <text x="${X(183.8)}" y="104" text-anchor="start" font-size="11.5" fill="#615d59">±3σで99.7%</text>
     <text x="316" y="${base1 + 34}" text-anchor="end" font-size="11.5" fill="#615d59">身長（cm）</text>

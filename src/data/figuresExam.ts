@@ -501,7 +501,7 @@ function r2SplitSvg(): string {
       head(286, '二乗して5人分を足すと') +
       box(8, 296, 280, 24, TEAL, 0.55) +
       box(283.7, 296, 4.3, 24, ORANGE, 1, false) +
-      tx(16, 313, '回帰 230.4', { color: '#ffffff', bold: true }) +
+      tx(16, 313, '回帰 230.4', { color: INK, bold: true }) +
       tx(290, 338, '残差 3.6', { anchor: 'end', color: ORANGE_TEXT, bold: true }) +
       tx(8, 338, '全体 234', { color: INK, bold: true }) +
       tx(150, 362, 'R² ＝ 230.4 ÷ 234 ≈ 0.985', { anchor: 'middle', color: TEAL, bold: true, size: 13.5 }),

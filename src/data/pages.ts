@@ -37,7 +37,7 @@ export const ABOUT_HTML = `
 </section>
 <section>
   <h2>何を元に作っているか</h2>
-  <p>扱う項目は、${ext('https://www.toukei-kentei.jp/hubfs/files/grade_range/grade2_hani_20181214.pdf', '統計検定2級の出題範囲表')}に合わせています。範囲表に載っていない AIC などは、本文でそう断っています。</p>
+  <p>扱う項目は、${ext('https://www.toukei-kentei.jp/hubfs/files/grade_range/grade2_hani_20181214.pdf', '統計検定2級の出題範囲表')}に合わせています。範囲表に載っていない AIC と二元配置は、本文でそう断っています。</p>
   <p>実際のデータを使う例では、次の公的統計の値を使いました。</p>
   <ul>
     <li>厚生労働省：国民生活基礎調査、所得再分配調査、簡易生命表</li>
