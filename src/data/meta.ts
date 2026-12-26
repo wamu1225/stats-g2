@@ -24,13 +24,16 @@ export const PAGES = {
   },
   about: {
     title: 'サイトについて',
-    description: '統計検定2級 学習リファレンスについて。対象読者、コンテンツの構成、お問い合わせ先、免責事項を説明します。',
+    description: '統計検定2級 学習リファレンスについて。元にした出題範囲表と公的統計、計算の確かめ方、直したときの扱い、運営者と連絡先を説明します。',
   },
   privacy: {
     title: 'プライバシーポリシー',
-    description: '統計検定2級 学習リファレンスのプライバシーポリシー。個人情報の取り扱いについて説明します。',
+    description: '統計検定2級 学習リファレンスのプライバシーポリシー。広告とアクセス解析で使う Cookie、無効にする方法、クイズの記録の保存先を説明します。',
   },
 } as const;
+
+/** 広告のコードを入れない頁。静的HTMLから外し、画面でも行き来のときに頁を読み込み直します */
+export const AD_FREE: readonly string[] = ['quiz', 'about', 'privacy'];
 
 export type PageKey = keyof typeof PAGES;
 

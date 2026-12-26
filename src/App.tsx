@@ -3,9 +3,9 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './App.css';
 import { modules, chapterNames } from './data/modules';
 import { comprehensiveQuizQuestions } from './data/comprehensiveQuiz';
-import { ABOUT_HTML, PRIVACY_HTML, PAGE_UPDATED, jpDate } from './data/pages';
+import { ABOUT_HTML, PRIVACY_HTML, PAGE_UPDATED, FOOTER_NOTE, FOOTER_LINKS, SERIES_LINKS, jpDate } from './data/pages';
 import { figureHtml } from './data/figures';
-import { metaOf, isPage, MOVED, type PageKey } from './data/meta';
+import { metaOf, isPage, MOVED, AD_FREE, type PageKey } from './data/meta';
 import { InteractiveGraph } from './components/InteractiveGraph';
 import { MathDisplay } from './components/MathDisplay';
 import { Quiz } from './components/Quiz';
@@ -35,7 +35,7 @@ function loadProgress(): Progress {
   try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch { return {}; }
 }
 function saveProgress(p: Progress) {
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch { /* 保存できない設定のブラウザでは記録を残さない */ }
 }
 
 type View = 'dashboard' | PageKey;
@@ -46,6 +46,14 @@ const inApp = (go: () => void) => (e: React.MouseEvent) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
   e.preventDefault();
   go();
+};
+
+/** 広告のコードが無い頁とある頁の間は、頁を読み込み直して移ります（移ったなら true） */
+const reloadTo = (key: string | null) => {
+  const here = window.location.pathname.split('/').filter(Boolean).pop() ?? '';
+  if (AD_FREE.includes(here) === AD_FREE.includes(key ?? '')) return false;
+  window.location.assign(key ? `${basePath()}/${key}/` : `${basePath()}/`);
+  return true;
 };
 
 function App() {
@@ -106,6 +114,7 @@ function App() {
   };
 
   const updateModuleId = useCallback((id: string | null) => {
+    if (reloadTo(id)) return;
     const newPath = id ? `${basePath()}/${id}/` : `${basePath()}/`;
     window.history.pushState(null, '', newPath);
     
@@ -121,6 +130,7 @@ function App() {
   }, []);
 
   const switchView = useCallback((newView: View) => {
+    if (reloadTo(newView === 'dashboard' ? null : newView)) return;
     if (newView === 'quiz') dealQuiz();
     setActiveModuleId(null);
     setView(newView);
@@ -371,8 +381,7 @@ function App() {
             <circle cx="20" cy="9" r="1.9" fill="currentColor" />
           </svg>
           <div>
-            <Brand className="title">統計検定 <span className="title-lv">2級</span></Brand>
-            <p className="subtitle">学習リファレンス</p>
+            <Brand className="title">統計検定 <span className="title-lv">2級</span> <span className="subtitle">学習リファレンス</span></Brand>
           </div>
         </div>
         {!activeModuleId && view === 'dashboard' && (
@@ -657,14 +666,14 @@ function App() {
       </main>
 
       <footer className="site-footer">
-        <p className="footer-disclaimer">
-          本サイトは個人による学習支援サイトであり、統計質保証推進協会および日本統計学会の公式サイトではありません。掲載内容は個人の見解に基づくものであり、公式の情報を保証するものではありません。
-        </p>
+        <p className="footer-disclaimer">{FOOTER_NOTE}</p>
         <div className="footer-links">
           <a className="footer-link" href={`${basePath()}/about/`} onClick={inApp(() => switchView('about'))}>サイトについて</a>
           <a className="footer-link" href={`${basePath()}/privacy/`} onClick={inApp(() => switchView('privacy'))}>プライバシーポリシー</a>
-          <a className="footer-link" href="https://study-apps.com/editorial-policy/">編集方針</a>
-          <a className="footer-link" href="https://forms.gle/ccMv7oKwz6ysDHBe6" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+          {FOOTER_LINKS.map(l => <a key={l.href} className="footer-link" href={l.href}>{l.label}</a>)}
+        </div>
+        <div className="footer-links">
+          {SERIES_LINKS.map(l => <a key={l.href} className="footer-link" href={l.href}>{l.label}</a>)}
         </div>
         <p className="footer-copy">© {new Date().getFullYear()} 統計検定 2級 学習リファレンス</p>
       </footer>

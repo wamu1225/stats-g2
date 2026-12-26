@@ -3,9 +3,9 @@ import * as path from 'path';
 import katex from 'katex';
 import { modules, chapterNames } from '../src/data/modules';
 import { comprehensiveQuizQuestions } from '../src/data/comprehensiveQuiz';
-import { ABOUT_HTML, PRIVACY_HTML, PAGE_UPDATED, jpDate } from '../src/data/pages';
+import { ABOUT_HTML, PRIVACY_HTML, PAGE_UPDATED, FOOTER_NOTE, FOOTER_LINKS, SERIES_LINKS, jpDate } from '../src/data/pages';
 import { FIGURE_TABLE } from '../src/data/figures';
-import { BASE_URL, MOVED, PAGES, metaOf, type PageKey } from '../src/data/meta';
+import { AD_FREE, BASE_URL, MOVED, PAGES, metaOf, type PageKey } from '../src/data/meta';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ExamGuide } from '../src/components/ExamGuide';
@@ -31,7 +31,7 @@ function renderInlineMath(text: string): string {
     .map((t) => {
       if (t.startsWith('$$') && t.endsWith('$$') && t.length >= 4) return renderMath(t.slice(2, -2), true);
       if (t.startsWith('$') && t.endsWith('$') && t.length >= 2) return renderMath(t.slice(1, -1), false);
-      return t;
+      return esc(t);
     })
     .join('');
 }
@@ -87,6 +87,23 @@ function contentHtml(text: string): string {
   return out.join('\n');
 }
 
+const TOP_BAR = '<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定の学習サイト（3級・2級・準1級）の一覧へ</a></div>';
+
+// 頁の下の欄。画面の footer と同じ文とリンク
+const footerLink = (l: { label: string; href: string }) => `<a href="${l.href}" style="color:#2563eb">${l.label}</a>`;
+const FOOTER = `<footer style="font-size:0.8rem;color:#615d59;margin-top:24px;border-top:1px solid #ddd;padding-top:12px">
+    <p style="margin:0 0 8px">${FOOTER_NOTE}</p>
+    <p style="margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 16px">${[{ label: 'サイトについて', href: '/stats-g2/about/' }, { label: 'プライバシーポリシー', href: '/stats-g2/privacy/' }, ...FOOTER_LINKS].map(footerLink).join(' ')}</p>
+    <p style="margin:0;display:flex;flex-wrap:wrap;gap:4px 16px">${SERIES_LINKS.map(footerLink).join(' ')}</p>
+  </footer>`;
+
+// 広告のコードを取り除く（操作だけの頁と、運営の説明の頁に使う）
+const withoutAds = (html: string) => {
+  const out = html.replace(/\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/[^"]*"\s+crossorigin="anonymous"><\/script>/, '');
+  if (out === html || out.includes('googlesyndication')) throw new Error('広告のコードを外せません。index.html の書き方を確かめてください');
+  return out;
+};
+
 console.log('--- Starting Static Site Generation (SSG) Pre-rendering ---');
 
 if (!fs.existsSync(INDEX_HTML_PATH)) {
@@ -101,7 +118,7 @@ const moduleListHtml = modules.map(m =>
   `<li style="margin-bottom:12px"><a href="/stats-g2/${m.id}/" style="color:#2563eb;font-weight:600;text-decoration:none">${m.title}</a><br><span style="color:#555;font-size:0.9rem">${m.description}</span></li>`
 ).join('\n');
 
-const rootStaticContent = `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+const rootStaticContent = `${TOP_BAR}<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <h1 style="font-size:1.8rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:16px">統計検定 2級 学習リファレンス</h1>
   <p style="color:#444;margin-bottom:24px">統計検定2級の範囲を、図、最後まで解いた計算例、公的統計のデータで学べる学習サイトです。19のモジュールに、それぞれ10問の確認クイズがあります。</p>
   <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:12px">学習モジュール一覧</h2>
@@ -111,10 +128,8 @@ ${moduleListHtml}
   <nav style="margin-top:32px;border-top:1px solid #ddd;padding-top:16px;display:flex;gap:16px;flex-wrap:wrap">
     <a href="/stats-g2/guide/" style="color:#2563eb">試験ガイドと検定の選び方</a>
     <a href="/stats-g2/quiz/" style="color:#2563eb">全範囲クイズ</a>
-    <a href="/stats-g2/about/" style="color:#2563eb">サイトについて</a>
-    <a href="/stats-g2/privacy/" style="color:#2563eb;font-size:0.85rem">プライバシーポリシー</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:20px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  ${FOOTER}
 </article>`;
 
 let rootIndexHtml = withMeta('', templateHtml).replace('<div id="root"></div>', `<div id="root">${rootStaticContent}</div>`);
@@ -170,12 +185,11 @@ for (const mod of modules) {
 
   // クイズスニペット（最初の3問・静的HTMLにも本文として出す）
   const quizSnippet = mod.quiz.slice(0, 3).map((q, qi) => {
-    const correctAnswer = q.options[q.correctAnswer];
-    const qText = renderInlineMath(q.question).replace(/\*\*(.*?)\*\*/g, '$1');
-    const aText = renderInlineMath(correctAnswer).replace(/\*\*(.*?)\*\*/g, '$1');
+    const inline = (s: string) => renderInlineMath(s).replace(/\*\*(.*?)\*\*/g, '$1');
     return `<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q${qi + 1}. ${qText}</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. ${aText}</p>
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q${qi + 1}. ${inline(q.question)}</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#444;font-size:0.92rem">${q.options.map((o) => `<li>${inline(o)}</li>`).join('')}</ol>
+  <details><summary style="font-size:0.92rem">答えと解説</summary><p style="margin:6px 0 0;color:#444;font-size:0.92rem"><strong>正解は${q.correctAnswer + 1}番。</strong>${inline(q.explanation)}</p></details>
 </div>`;
   }).join('\n');
   const quizSnippetHtml = `<section style="margin-top:28px">
@@ -190,7 +204,7 @@ for (const mod of modules) {
   const at = modules.indexOf(mod);
   const near = (m: (typeof modules)[number] | undefined, l: string) => (m ? `<a href="/stats-g2/${m.id}/" style="color:#2563eb">${l}：${m.title}</a>` : '');
 
-  const seoContentHtml = `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+  const seoContentHtml = `${TOP_BAR}<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← 学習リファレンス ホーム</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">${mod.title}</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">${mod.description}</p>
@@ -201,7 +215,7 @@ for (const mod of modules) {
     ${near(modules[at - 1], '前')} ${near(modules[at + 1], '次')}
     <a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:20px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  ${FOOTER}
 </article>`;
 
   modHtml = modHtml.replace('<div id="root"></div>', `<div id="root">${seoContentHtml}</div>`);
@@ -238,13 +252,13 @@ for (const mod of modules) {
 // 試験ガイドは画面と同じ部品（ExamGuide）から作る。文面を2か所に持つと、片方だけ古くなるため。
 const examGuideHtml = renderToStaticMarkup(createElement(ExamGuide));
 
-const TOP_BAR = '<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div>';
 const simplePage = (title: string, updated: string, html: string) => `${TOP_BAR}<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:8px">${title}</h1>
   <p style="color:#555;font-size:0.9rem;margin-bottom:24px">最終更新：${jpDate(updated)}</p>
 ${html}
   <p style="margin-top:32px"><a href="/stats-g2/" style="color:#2563eb">← ホームへ戻る</a></p>
+  ${FOOTER}
 </article>`;
 
 // 全範囲クイズの問いと答え。画面では1問ずつ順番を変えて出す（noindex、sitemap には載せない）
@@ -259,6 +273,7 @@ ${comprehensiveQuizQuestions.map((q) => `    <li style="margin-bottom:24px">
       <details><summary>答えと解説</summary><p style="margin:6px 0">${renderInlineMath(q.options[q.correctAnswer])}</p><p style="margin:6px 0">${renderInlineMath(q.explanation)}</p><p style="margin:6px 0"><a href="/stats-g2/${q.moduleId}/" style="color:#2563eb">${q.moduleTitle}</a></p></details>
     </li>`).join('\n')}
   </ol>
+  ${FOOTER}
 </article>`;
 
 const staticPageContents: Record<PageKey, string> = {
@@ -267,6 +282,7 @@ const staticPageContents: Record<PageKey, string> = {
 ${examGuideHtml}
 
   <p style="margin-top:16px"><a href="/stats-g2/" style="color:#2563eb">← ホームへ戻る</a></p>
+  ${FOOTER}
 </article>`,
   quiz: quizHtml,
   about: simplePage(PAGES.about.title, PAGE_UPDATED.about, ABOUT_HTML),
@@ -280,7 +296,7 @@ for (const [page, bodyHtml] of Object.entries(staticPageContents) as [PageKey, s
   }
 
 
-  let pageHtml = withMeta(page, subDirTemplateHtml);
+  let pageHtml = withMeta(page, AD_FREE.includes(page) ? withoutAds(subDirTemplateHtml) : subDirTemplateHtml);
 
   pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`);
 
