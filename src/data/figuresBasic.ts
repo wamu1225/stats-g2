@@ -131,16 +131,6 @@ function correlation(): string {
   return svg(214, '相関係数の4パターン：強い正・相関なし・強い負・非線形（U字でr≈0）', out);
 }
 
-function venn(): string {
-  const big = (x: number, s: string, color: string) => tx(x, 62, s, { anchor: 'middle', color, bold: true, size: 17 });
-  return svg(172, '加法定理のベン図：A∪B は A と B を足して重なり A∩B を引く',
-    `<circle cx="118" cy="84" r="64" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="1.8" /><circle cx="182" cy="84" r="64" fill="#dd5b2a" fill-opacity="0.14" stroke="#dd5b2a" stroke-width="1.8" />` +
-    big(78, 'A', '#0b5a54') + big(222, 'B', '#b8461c') +
-    tx(150, 80, 'A∩B', { anchor: 'middle', color: '#33302c', bold: true }) +
-    tx(150, 96, '（重なり）', { anchor: 'middle' }) +
-    tx(150, 166, 'P(A∪B) ＝ P(A) ＋ P(B) − P(A∩B)', { anchor: 'middle', color: '#33302c', bold: true, size: 12.5 }));
-}
-
 // 二項分布 B(10, 0.3)
 function binomial(): string {
   const nB = 10, pB = 0.3;
@@ -164,6 +154,5 @@ export const BASIC_FIGURES: Record<string, string> = {
   skewshape: fig(skewshape(), '正の歪度（右に長い裾）では、裾に引っ張られる平均が最も右へ動き、最頻値＜中央値＜平均の順に並びます。負の歪度ではこの並びが左右反転し、平均＜中央値＜最頻値になります。「歪度の符号＝平均が引っ張られる方向」と覚えると迷いません。'),
   lorenz: fig(lorenz(), 'ローレンツ曲線は「累積人口比率（横）」に対する「累積所得比率（縦）」を描きます。全員が同じ所得なら対角線（完全平等線）と一致し、格差があるほど曲線は下へ垂れ下がります。ジニ係数はこのすき間の面積 S の2倍（G ＝ 2S）で、0 に近いほど平等・1 に近いほど不平等を表します。'),
   correlation: fig(correlation(), '散布図と相関係数 r の対応。点が右上がりに揃うほど r は +1 に、右下がりに揃うほど −1 に近づきます。散らばって傾向がなければ r ≈ 0 です。ただし右下の U 字のように、はっきりした関係があっても r が測るのは<strong>線形</strong>の傾きだけなので r ≈ 0 になります。r=0 は「線形関係がない」であって「無関係」ではありません。'),
-  venn: fig(venn(), '「A または B」（A∪B）の確率は、A と B をそのまま足すと重なり A∩B を<strong>二重に数えて</strong>しまいます。だから重なりの分 P(A∩B) を1回引きます。これが加法定理です。A と B が排反（重なりなし＝A∩B が空）なら引く分がゼロなので、単純な足し算になります。'),
   binomial: fig(binomial(), 'n＝10 回試して成功確率 p＝0.3 のときの「成功回数 k」の分布。棒の高さが各 k の起こりやすさ P(X＝k) です。平均 np＝3 のあたりが最も高く、そこから離れるほど低くなります。p＝0.3 は 0.5 より小さいので左右対称にならず、右にやや裾を引きます（p＝0.5 なら左右対称です）。'),
 };

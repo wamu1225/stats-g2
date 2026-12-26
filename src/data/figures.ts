@@ -274,41 +274,6 @@ function diceEventsSvg(): string {
   </svg>`;
 }
 
-// 2.1 節3：トランプ52枚。スペードを1枚引くと、分母が52から51になる
-function cardsConditionSvg(): string {
-  const cw = 20;
-  const x0 = 56;
-  const grid = (top: number, removed: boolean) => {
-    let out = '';
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 13; c++) {
-        const x = x0 + c * cw;
-        const y = top + r * 18;
-        if (r === 0 && c === 0 && removed) {
-          out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="none" stroke="${GRAY}" stroke-dasharray="2 2" /><text x="${x + 9}" y="${y + 12}" text-anchor="middle" font-size="11.5" fill="${GRAY}">×</text>`;
-        } else if (r === 0) {
-          out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="${TEAL}" fill-opacity="0.6" stroke="${TEAL}" />`;
-        } else {
-          out += `<rect x="${x}" y="${y}" width="${cw - 2}" height="16" fill="#f3efe9" stroke="#cfc9c0" />`;
-        }
-      }
-    }
-    return out;
-  };
-  return `<svg viewBox="0 0 330 262" role="img" aria-label="トランプ52枚のうちスペードは13枚で13/52。スペードを1枚引いた後は残り51枚のうちスペードは12枚で12/51。条件が付くと分母が変わる" class="g2-fig-svg">
-    <text x="8" y="16" font-size="12" font-weight="700" fill="${INK}">最初：52枚のうちスペードは13枚 → 13/52</text>
-    ${grid(26, false)}
-    <text x="4" y="39" font-size="11.5" fill="${TEAL}">スペード</text>
-    <text x="4" y="75" font-size="11.5" fill="#615d59">ほか</text><text x="4" y="89" font-size="11.5" fill="#615d59">39枚</text>
-    <text x="8" y="132" font-size="12" font-weight="700" fill="${INK}">スペードを1枚引いた後：残り51枚 → 12/51</text>
-    ${grid(142, true)}
-    <text x="4" y="155" font-size="11.5" fill="${TEAL}">スペード</text>
-    <text x="4" y="191" font-size="11.5" fill="#615d59">ほか</text><text x="4" y="205" font-size="11.5" fill="#615d59">39枚</text>
-    <text x="8" y="240" font-size="12" fill="${INK}">「引いた」という情報で、</text>
-    <text x="8" y="256" font-size="12" font-weight="700" fill="${ORANGE}">全体（分母）が 52 → 51、当たりが 13 → 12</text>
-  </svg>`;
-}
-
 // 2.2 節1：工場A・Bの木。原因ごとに枝分かれし、不良の枝を足すと全確率
 function factoryTreeSvg(): string {
   const node = (x: number, y: number, w: number, label: string, c: string, strong = false) =>
@@ -857,7 +822,6 @@ export const FIGURE_TABLE: Record<string, string> = {
   'f-factory-tree': fig(factoryTreeSvg(), '原因（工場）ごとに枝分かれさせ、各枝の確率を掛けます。不良に届く枝を足したものが全確率の公式の答えです。'),
   'f-factory-posterior': fig(factoryPosteriorSvg(), '不良品だけを集めて内訳を見直すのがベイズの定理です。工場B₂の生産割合は40%でも、不良品に限ると62.5%になります。'),
   'f-dice-events': fig(diceEventsSvg(), 'サイコロ1つの例。2の目は A にも B にも入るので、足すと二重に数えます。足し算から重なり1つ分を引くのが加法定理、どちらにも入らない目が余事象です。'),
-  'f-cards-condition': fig(cardsConditionSvg(), '条件付き確率は「起きた後の世界」を新しい全体にして数え直したものです。当たり（スペード）も全体も1枚ずつ減るので、確率は 13/52 から 12/51 に変わります。'),
   'f-zscore': fig(zscoreLaneSvg(), '数学80点（平均60・SD10）と英語75点（平均70・SD5）。素点の目盛りは別々でも、z得点の物差しに載せると並べて比べられます。数学は平均から2SD上（z=2）、英語は1SD上（z=1）です。'),
   'f-cv-band': fig(cvBandSvg(), '平均を1にそろえると、黒線（平均）から帯の端までの長さ（帯の幅の半分）が変動係数です。単位（kgと円）が違っても、帯の広い小遣いの方が相対的にばらついています。'),
   'f-index-base': fig(indexBaseSvg(), '棒の高さは同じ。基準にした年を100として読み替えるので、基準を変えると同じデータでも指数が変わります。'),

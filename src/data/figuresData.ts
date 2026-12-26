@@ -101,15 +101,146 @@ print(f"intercept={r.intercept:.3f}")
 print(f"stderr={r.stderr:.3f}")
 print(f"p={r.pvalue:.5f}")
 print(f"R2={r.rvalue**2:.4f}")`;
-const PY_T = `x = [48, 50, 51, 47, 53, 52, 49, 50]
-print(np.var(x), np.var(x, ddof=1))
-t = stats.ttest_1samp(x, popmean=49)
-ci = t.confidence_interval(0.95)
-print(f"t={t.statistic:.3f}")
-print(f"p={t.pvalue:.3f}")
-print(f"({ci.low:.2f}, {ci.high:.2f})")`;
+
+// 2.1 令和7年簡易生命表の生存数（10万人あたり）
+const LIFE = { 男: { l65: 89892, l90: 26705 }, 女: { l65: 94533, l90: 50819 } } as const;
+const num = (v: number) => String(v).replace(/\B(?=(\d{3})+$)/g, ',');
+const p3 = (v: number) => v.toFixed(3);
+
+// 2.1 節3：90歳まで生きる人数は同じで、全体（分母）だけが変わる
+function lifeConditionSvg(): string {
+  const W = 284;
+  const one = (sex: '男' | '女', top: number) => {
+    const { l65, l90 } = LIFE[sex];
+    const w65 = (l65 / 100000) * W;
+    const w90 = (l90 / 100000) * W;
+    const bar = (y: number, whole: number, p: number) =>
+      box(8, y, whole, 26, GRAY, 0.14) + box(8, y, w90, 26, TEAL, 0.42) + tx(8 + w90 / 2, y + 18, p3(p), { anchor: 'middle', color: INK, bold: true, size: 13 });
+    return (
+      head(top, `${sex}：90歳まで生きるのは ${num(l90)}人`, TEAL) +
+      tx(8, top + 20, '生まれた 100,000人を全体にすると', { color: INK }) +
+      bar(top + 26, W, l90 / 100000) +
+      tx(8, top + 70, `65歳まで生きた ${num(l65)}人を全体にすると`, { color: INK }) +
+      bar(top + 76, w65, l90 / l65) +
+      `<rect x="${(8 + w65).toFixed(1)}" y="${top + 76}" width="${(W - w65).toFixed(1)}" height="26" fill="none" stroke="${GRAY}" stroke-dasharray="3 3" />`
+    );
+  };
+  return svg(256, '90歳まで生きる確率。男は生まれた10万人のうち0.267、65歳まで生きた89892人のうち0.297。女は0.508と0.538', one('男', 16) + one('女', 146));
+}
+
+// 2.1 節4：夫婦2人が90歳を迎えるかどうかの4通りを、面積で表す（独立とみなした場合）
+function coupleSvg(): string {
+  const h = LIFE.男.l90 / LIFE.男.l65;
+  const w = LIFE.女.l90 / LIFE.女.l65;
+  const x0 = 62;
+  const y0 = 42;
+  const W = 226;
+  const H = 180;
+  const a = h * W;
+  const b = w * H;
+  const cell = (cx: number, cy: number, s: string, v: number) =>
+    tx(cx, cy - 3, s, { anchor: 'middle', color: INK }) + tx(cx, cy + 14, p3(v), { anchor: 'middle', color: INK, bold: true, size: 13 });
+  return svg(
+    250,
+    '夫が90歳を迎える確率0.297を横、妻が迎える確率0.538を縦にとった正方形。2人とも0.160、夫だけ0.137、妻だけ0.378、どちらも迎えない0.325',
+    tx(x0 + a / 2, 18, '夫が迎える', { anchor: 'middle', color: ORANGE_TEXT, bold: true }) +
+      tx(x0 + a / 2, 34, p3(h), { anchor: 'middle', color: ORANGE_TEXT, bold: true }) +
+      tx(x0 + a + (W - a) / 2, 18, '夫は迎えない', { anchor: 'middle' }) +
+      tx(x0 + a + (W - a) / 2, 34, p3(1 - h), { anchor: 'middle' }) +
+      tx(x0 - 6, y0 + b / 2 - 10, '妻が', { anchor: 'end', color: TEAL, bold: true }) +
+      tx(x0 - 6, y0 + b / 2 + 5, '迎える', { anchor: 'end', color: TEAL, bold: true }) +
+      tx(x0 - 6, y0 + b / 2 + 20, p3(w), { anchor: 'end', color: TEAL, bold: true }) +
+      tx(x0 - 6, y0 + b + (H - b) / 2 - 10, '妻は', { anchor: 'end' }) +
+      tx(x0 - 6, y0 + b + (H - b) / 2 + 5, '迎えない', { anchor: 'end' }) +
+      tx(x0 - 6, y0 + b + (H - b) / 2 + 20, p3(1 - w), { anchor: 'end' }) +
+      box(x0, y0, a, b, TEAL, 0.5, false) +
+      box(x0 + a, y0, W - a, b, TEAL, 0.2, false) +
+      box(x0, y0 + b, a, H - b, ORANGE, 0.25, false) +
+      box(x0 + a, y0 + b, W - a, H - b, GRAY, 0.12, false) +
+      ln(x0 + a, y0, x0 + a, y0 + H, '#ffffff', 2) +
+      ln(x0, y0 + b, x0 + W, y0 + b, '#ffffff', 2) +
+      cell(x0 + a / 2, y0 + b / 2, '2人とも', h * w) +
+      cell(x0 + a + (W - a) / 2, y0 + b / 2, '妻だけ', (1 - h) * w) +
+      cell(x0 + a / 2, y0 + b + (H - b) / 2, '夫だけ', h * (1 - w)) +
+      cell(x0 + a + (W - a) / 2, y0 + b + (H - b) / 2, 'どちらも迎えない', (1 - h) * (1 - w)) +
+      tx(x0 + W / 2, y0 + H + 20, '正方形の面積を1とした4つの確率', { anchor: 'middle' }),
+  );
+}
+
+// 6.2 節2：同じ8個を3通りの決め方で4等分した箱
+function softQuartSvg(): string {
+  const xs = [47, 48, 49, 50, 50, 51, 52, 53];
+  const X = (v: number) => 26 + (v - 46.5) * 38;
+  const rows: [string, string, number, number, string][] = [
+    ['1番目から8番目までを4等分', 'QUARTILE.INC、R の quantile、NumPy', 48.75, 51.25, TEAL],
+    ['半分に分けて中央値を取る', '手計算、この8個での R の boxplot', 48.5, 51.5, INK],
+    ['0番目から9番目までを4等分', 'QUARTILE.EXC、Python の statistics', 48.25, 51.75, ORANGE],
+  ];
+  const seen = new Map<number, number>();
+  const dots = xs
+    .map((v) => {
+      const k = seen.get(v) ?? 0;
+      seen.set(v, k + 1);
+      return dot(X(v), 34 - k * 11, 4.4, INK);
+    })
+    .join('');
+  return svg(
+    322,
+    '8個のデータの第1四分位数と第3四分位数。1番目から8番目を4等分すると48.75と51.25、半分に分けると48.5と51.5、0番目から9番目を4等分すると48.25と51.75',
+    dots +
+      ln(X(46.6), 44, X(53.4), 44) +
+      [47, 48, 49, 50, 51, 52, 53].map((v) => ln(X(v), 44, X(v), 48) + tx(X(v), 61, String(v), { anchor: 'middle' })).join('') +
+      rows
+        .map(([how, who, q1, q3, c], i) => {
+          const y = 86 + i * 80;
+          return (
+            tx(8, y, how, { color: INK, bold: true }) +
+            tx(8, y + 16, who) +
+            box(X(q1), y + 24, X(q3) - X(q1), 24, c, 0.22) +
+            ln(X(50), y + 24, X(50), y + 48, c, 2) +
+            tx(X(q1) - 5, y + 41, String(q1), { anchor: 'end', color: INK }) +
+            tx(X(q3) + 5, y + 41, String(q3), { color: INK })
+          );
+        })
+        .join(''),
+  );
+}
+
+const R_TTEST = `x &lt;- c(48,50,51,47,53,52,49,50)
+y &lt;- c(49,54,55,58)
+t.test(x, y)`;
+const PY_TTEST = `from scipy import stats
+x = [48,50,51,47,53,52,49,50]
+y = [49,54,55,58]
+stats.ttest_ind(x, y)`;
 
 export const DATA_FIGURES: Record<string, string> = {
+  'f-life-condition': fig(lifeConditionSvg(), '令和7年簡易生命表の生存数から計算しました。緑の人数は上下の帯で同じです。65歳になる前に亡くなった人（点線）を全体から外すので、割合が上がります。'),
+  'f-couple': fig(coupleSvg(), '夫と妻が独立なら、4つの確率は縦と横の長さの積になります。少なくとも1人が迎える確率は、右下を除いた3つの面積の合計で、0.675です。'),
+  'f-soft-var': fig(
+    table(
+      ['関数（何も指定しないとき）', '割る数', '答え'],
+      [
+        ['表計算 VAR.S', '7', '4.0'],
+        ['表計算 VAR.P', '8', '3.5'],
+        ['R　var', '7', '4.0'],
+        ['Python　pandas の var', '7', '4.0'],
+        ['Python　NumPy の np.var', '8', '3.5'],
+      ],
+    ),
+    '同じ8個を入れて実行した結果です。表計算は LibreOffice Calc 24.2 で、関数の名前と計算は Excel と同じです。R は4.3.3、pandas は3.0.5、NumPy は2.5.3です。',
+  ),
+  'f-soft-quart': fig(softQuartSvg(), '上の点が8個のデータ、箱の両端が第1四分位数と第3四分位数です。中央値はどれも50ですが、箱の幅は2.5、3.0、3.5と違います。'),
+  'f-soft-ttest': fig(
+    code(R_TTEST) +
+      '<div style="height:4px"></div>' +
+      code('Welch Two Sample t-test\nt = -2, df = 3.8844, p-value = 0.1182') +
+      '<div style="height:14px"></div>' +
+      code(PY_TTEST) +
+      '<div style="height:4px"></div>' +
+      code('statistic=-2.469\npvalue=0.0332, df=10.0'),
+    '上が R 4.3.3、下が Python（SciPy 1.18.1）のコードと結果です。結果は、t 値、自由度、p 値だけを抜き出しました。',
+  ),
   'f-income-hist': fig(incomeSvg(), '灰色の棒は「2000万円以上」をまとめた階級なので、幅がほかの階級と違います。平均の線は、いちばん高い山よりかなり右にあります。'),
   'f-temp-ice': fig(iceSvg(), '橙の点が、下の手計算で使う1月、4月、7月、10月です。点線は、この4か月の平均（17.275℃、1038.25円）です。'),
   'f-temp-ice-table': fig(
@@ -190,5 +321,4 @@ export const DATA_FIGURES: Record<string, string> = {
     code(PY_REG) + '<div style="height:8px"></div>' + code('slope=4.800\nintercept=45.600\nstderr=0.346\np=0.00081\nR2=0.9846'),
     '上がコード、下が実行結果です（SciPy 1.18.1）。',
   ),
-  'f-py-t': fig(code(PY_T) + '<div style="height:8px"></div>' + code('3.5 4.0\nt=1.414\np=0.200\n(48.33, 51.67)'), '前のコードの続きです。1行目の3.5が n 割り、4.0が n−1 割りの分散です。'),
 };
