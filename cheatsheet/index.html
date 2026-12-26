@@ -1,72 +1,9 @@
 <!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>公式集 | 統計検定 2級 学習リファレンス</title>
-    <meta name="description" content="統計検定2級の重要公式を一覧にまとめました。確率分布・推定・検定・回帰分析・相関の公式をすばやく確認できます。" />
-    <meta property="og:title" content="公式集 | 統計検定 2級 学習リファレンス" />
-    <meta property="og:description" content="統計検定2級の重要公式を一覧にまとめました。確率分布・推定・検定・回帰分析・相関の公式をすばやく確認できます。" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://study-apps.com/stats-g2/cheatsheet/" />
-    <link rel="canonical" href="https://study-apps.com/stats-g2/cheatsheet/" />
-    <meta property="og:image" content="https://study-apps.com/stats-g2/ogp.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="公式集 | 統計検定 2級 学習リファレンス" />
-    <meta name="twitter:description" content="統計検定2級の重要公式を一覧にまとめました。確率分布・推定・検定・回帰分析・相関の公式をすばやく確認できます。" />
-    <meta name="twitter:image" content="https://study-apps.com/stats-g2/ogp.png" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G6K27V3P4S"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-G6K27V3P4S');
-    </script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9102538151148380"
-     crossorigin="anonymous"></script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-g2/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-g2' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-CaLvqHx5.js"></script>
-    <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
-    <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
-    <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
-    <link rel="modulepreload" crossorigin href="../assets/recharts-CEOToPBk.js">
-    <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
-    <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-ZEG45Pmj.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"公式集","description":"統計検定2級の重要公式を一覧にまとめました。確率分布・推定・検定・回帰分析・相関の公式をすばやく確認できます。","url":"https://study-apps.com/stats-g2/cheatsheet/","inLanguage":"ja","isPartOf":{"@type":"WebSite","name":"統計検定 2級 学習リファレンス","url":"https://study-apps.com/stats-g2/"}}</script>
-  </head>
-  <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="/stats-g2/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:20px">公式集</h1>
-  <p style="color:#555;margin-bottom:24px">統計検定2級の重要公式を分野別にまとめています。</p>
-  <h2 style="font-size:1.2rem;font-weight:700;margin:20px 0 8px">正規分布・標準化</h2>
-  <p style="color:#444">正規分布N(μ,σ²)において、Z=(X−μ)/σで標準化すると標準正規分布N(0,1)に従います。</p>
-  <h2 style="font-size:1.2rem;font-weight:700;margin:20px 0 8px">信頼区間（母平均）</h2>
-  <p style="color:#444">母標準偏差既知の場合の95%信頼区間：標本平均 ± 1.96 × (σ/√n)。未知の場合はt分布を使用。</p>
-  <h2 style="font-size:1.2rem;font-weight:700;margin:20px 0 8px">最尤推定法</h2>
-  <p style="color:#444">尤度関数L(θ)を最大化するパラメータθを推定値とする手法。対数尤度の微分をゼロとおいて解を求めます。</p>
-  <h2 style="font-size:1.2rem;font-weight:700;margin:20px 0 8px">回帰分析</h2>
-  <p style="color:#444">最小二乗法でy = β0 + β1x + εの係数を推定。決定係数R²はモデルの当てはまりの良さを表します。</p>
-  <h2 style="font-size:1.2rem;font-weight:700;margin:20px 0 8px">カイ二乗検定</h2>
-  <p style="color:#444">観測度数と期待度数の差を検定する手法。独立性の検定・適合度検定に利用されます。</p>
-  <p style="margin-top:24px"><a href="/stats-g2/" style="color:#2563eb">← ホームへ戻る</a></p>
-</article></div>
-  </body>
-</html>
+<html lang="ja"><head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="https://study-apps.com/stats-g2/guide/" />
+<meta http-equiv="refresh" content="0;url=https://study-apps.com/stats-g2/guide/#formulas" />
+<title>ページが移動しました | 統計検定 2級 学習リファレンス</title>
+<script>window.location.replace('https://study-apps.com/stats-g2/guide/#formulas');</script>
+</head><body><p><a href="https://study-apps.com/stats-g2/guide/#formulas">こちらのページへ移動しました</a></p></body></html>
